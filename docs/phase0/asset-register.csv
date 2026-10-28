@@ -1,0 +1,16 @@
+nama,sumber,url,lisensi,atribusi,tanggal_verifikasi,boleh_komersial,dipakai_di
+"Archivo (variabel, wght dan wdth)",Fontsource lewat npm @fontsource-variable/archivo 5.3.0,https://registry.npmjs.org/@fontsource-variable/archivo,OFL-1.1 (field lisensi registry npm),tidak wajib; sertakan berkas lisensi,2026-10-25,ya (OFL mengizinkan penggunaan komersial) [Terverifikasi untuk field registry; baca teks OFL penuh sebelum rilis],"huruf utama, self-host, subset latin"
+Lucide (lucide-react 1.61.0),npm,https://registry.npmjs.org/lucide-react,ISC (field lisensi registry npm),tidak wajib; pertahankan pemberitahuan lisensi,2026-10-25,ya,ikon antarmuka
+"Motion (motion 14.6.0, entri motion/mini)",npm,https://registry.npmjs.org/motion,MIT (field lisensi registry npm),tidak wajib,2026-10-25,ya,animasi snap dan umpan balik aksi
+Tailwind CSS 4.3.3,npm,https://registry.npmjs.org/tailwindcss,MIT (field lisensi registry npm),tidak wajib,2026-10-25,ya,sistem gaya
+Next.js 16.4.3,npm,https://registry.npmjs.org/next,MIT (field lisensi registry npm),tidak wajib,2026-10-25,ya,kerangka situs
+shadcn/ui dan Radix UI,pustaka komponen sumber terbuka,belum dicatat,[Belum diketahui] belum diverifikasi pada sesi ini,[Belum diketahui],belum diverifikasi,[Belum diketahui],primitif aksesibel (dipakai bila lisensi terverifikasi)
+"Komponen dan bentuk Rakit (chamfer, takik, konektor, bingkai perangkat)",dibuat sendiri (CSS dan SVG),tidak ada,milik Andika Putra Dev,tidak ada,2026-10-25,ya,seluruh situs
+GSAP 3.15.0 dan ScrollTrigger,npm,https://registry.npmjs.org/gsap,lisensi Standard no charge (field registry; teks di https://gsap.com/standard-license),[Belum diketahui],2026-10-25 (hanya field registry),[Belum diketahui] baca syarat penuh,"tidak dipakai pada tahap awal (45,1 KB gzip terukur)"
+Lenis 1.3.27,npm,https://registry.npmjs.org/lenis,MIT (field lisensi registry npm),tidak wajib,2026-10-25,ya,tidak dipakai (risiko aksesibilitas dan performa)
+Magic UI dan Aceternity UI,sumber inspirasi komponen,belum dicatat,[Belum diketahui],[Belum diketahui],belum diverifikasi,[Belum diketahui],"tidak dipakai; hanya inspirasi, wajib dimodifikasi"
+"Rive, Lottie, LottieFiles",animasi vektor,belum dicatat,[Belum diketahui],[Belum diketahui],belum diverifikasi,[Belum diketahui],tidak dipakai (tidak dibutuhkan konsep Rakit)
+"Three.js, React Three Fiber, Spline",grafik 3D,belum dicatat,[Belum diketahui],[Belum diketahui],belum diverifikasi,[Belum diketahui],tidak dipakai (anggaran performa)
+"unDraw, Storyset",ilustrasi,belum dicatat,[Belum diketahui],[Belum diketahui],belum diverifikasi,[Belum diketahui],tidak dipakai (tampilan generik)
+"Unsplash, Pexels",foto stok,belum dicatat,[Belum diketahui],[Belum diketahui],belum diverifikasi,[Belum diketahui],tidak dipakai (foto stok dilarang pada konsep; pesaing rujukan memakainya)
+Phosphor Icons,ikon,belum dicatat,[Belum diketahui],[Belum diketahui],belum diverifikasi,[Belum diketahui],tidak dipakai (Lucide dipilih)

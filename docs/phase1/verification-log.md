@@ -1,11 +1,11 @@
 # Log Verifikasi Fase 1
 
 - Status: siap disetujui
-- Tanggal: 2026-10-27
+- Tanggal: 2026-10-28
 - Sumber: keluaran perintah yang dijalankan di lingkungan kerja agen (dicatat otomatis oleh pembungkus; kata sandi basis data uji disamarkan)
 - Alat: Node 24.22.1 (paket npm `node`), pnpm 12.15.0, PostgreSQL 16 lokal, Playwright, gitleaks 8.30.0, TypeScript 6.0.3 dan 7.0.2
 
-Setiap baris di bawah adalah perintah yang benar-benar dijalankan beserta kode keluar dan ringkasan keluarannya. Langkah bertanda "(ditolak)" memang diharapkan gagal; kode keluar bukan nol di sana adalah hasil lulus.
+Setiap baris di bawah adalah perintah yang benar-benar dijalankan beserta kode keluar dan ringkasan keluarannya. Langkah bertanda "(ditolak sesuai harapan)" memang diharapkan gagal; kode keluar bukan nol di sana adalah hasil lulus.
 
 ## Lingkungan verifikasi
 
@@ -20,41 +20,47 @@ Batasan lingkungan: Postgres lokal versi 16 (bukan Neon Singapura); tanpa peramb
 
 ## Ringkasan
 
-| No  | Langkah                                                                | Perintah                                                                    | Kode keluar | Detik | Hasil                          |
-| --- | ---------------------------------------------------------------------- | --------------------------------------------------------------------------- | ----------- | ----- | ------------------------------ |
-| 1   | versi toolchain                                                        | `node -v && pnpm -v && git --version && psql --version`                     | 0           | 0.0   | lulus                          |
-| 2   | instalasi beku (lockfile)                                              | `pnpm install --frozen-lockfile`                                            | 0           | 24.0  | lulus                          |
-| 3   | format:check                                                           | `pnpm format:check`                                                         | 1           | 4.8   | GAGAL                          |
-| 4   | check:typography                                                       | `pnpm check:typography`                                                     | 0           | 0.2   | lulus                          |
-| 5   | typecheck (TypeScript 6.0.3)                                           | `pnpm typecheck`                                                            | 0           | 11.4  | lulus                          |
-| 6   | lint (ESLint 9.39.5, strictTypeChecked)                                | `pnpm lint`                                                                 | 0           | 19.5  | lulus                          |
-| 7   | knip (overcommit sandbox diaktifkan)                                   | `echo 1 > /proc/sys/vm/overcommit_memory; pnpm knip`                        | 0           | 3.6   | lulus                          |
-| 8   | depcruise                                                              | `pnpm depcruise`                                                            | 0           | 2.0   | lulus                          |
-| 9   | db:check                                                               | `pnpm db:check`                                                             | 0           | 1.0   | lulus                          |
-| 10  | unit dan komponen dengan cakupan                                       | `pnpm exec vitest run --project unit --project component --coverage`        | 0           | 9.5   | lulus                          |
-| 11  | integrasi (Postgres 16 nyata)                                          | `pnpm test:integration`                                                     | 0           | 7.7   | lulus                          |
-| 12  | format:check (ulang setelah perbaikan README)                          | `pnpm format:check`                                                         | 0           | 3.9   | lulus                          |
-| 13  | build produksi Next.js 16.4.2                                          | `pnpm build`                                                                | 0           | 21.3  | lulus                          |
-| 14  | migrasi ulang (idempoten)                                              | `pnpm db:migrate`                                                           | 0           | 1.0   | lulus                          |
-| 15  | seed pertama                                                           | `pnpm db:seed`                                                              | 0           | 1.3   | lulus                          |
-| 16  | seed kedua (idempoten)                                                 | `pnpm db:seed`                                                              | 0           | 1.1   | lulus                          |
-| 17  | e2e smoke terhadap hasil build                                         | `pnpm test:e2e`                                                             | 0           | 3.3   | lulus                          |
-| 18  | audit dependensi produksi (ambang high)                                | `pnpm audit --prod --audit-level=high`                                      | 0           | 0.2   | lulus                          |
-| 19  | SBOM CycloneDX (pnpm sbom bawaan)                                      | `pnpm sbom:generate && node /tmp/sbomcheck.cjs && wc -c sbom.cdx.json`      | 0           | 0.1   | lulus                          |
-| 20  | gitleaks 8.30.0 (checksum terverifikasi), mode direktori               | `/tmp/gitleaks dir . --config .gitleaks.toml --redact --no-banner`          | 0           | 2.7   | lulus                          |
-| 21  | TypeScript 7.0.2 canary (tidak memblokir)                              | `pnpm dlx typescript@7.0.2 --version; pnpm dlx typescript@7.0.2 --noEmi...` | 0           | 3.3   | lulus                          |
-| 22  | commitlint: pesan valid                                                | `printf "%s\n" "feat(db): tambah skema layanan dan paket" / pnpm exec c...` | 0           | 0.9   | lulus                          |
-| 23  | commitlint: type tidak dikenal ditolak                                 | `printf "%s\n" "update: ubah sesuatu" / pnpm exec commitlint`               | 1           | 0.7   | lulus (ditolak sesuai harapan) |
-| 24  | commitlint: em dash ditolak                                            | `printf "feat(db): tambah skema \342\200\224 layanan\n" / pnpm exec com...` | 1           | 0.7   | lulus (ditolak sesuai harapan) |
-| 25  | latihan pemulihan: pg_dump, kehilangan skema, pg_restore, hitung baris | `sh /tmp/drill.sh`                                                          | 0           | 2.1   | lulus                          |
-| 26  | komit 1 dengan hook husky: toolchain (M1)                              | `git add package.json pnpm-lock.yaml pnpm-workspace.yaml .nvmrc .editor...` | 0           | 27.2  | lulus                          |
-| 27  | komit 2 dengan hook husky: kerangka aplikasi (M2)                      | `git add src/app src/components src/lib/utils.ts public design src/serv...` | 0           | 13.4  | lulus                          |
-| 28  | komit 3 dengan hook husky: konfigurasi dan env (M3)                    | `git add src/config ':!*.test.ts' && git commit -m 'feat(config): tamba...` | 0           | 9.0   | lulus                          |
-| 29  | komit 4 dengan hook husky: database (M4)                               | `git add src/server/db drizzle scripts ':!*.test.ts' && git commit -m '...` | 0           | 12.5  | lulus                          |
-| 30  | komit 5 dengan hook husky: tes                                         | `git add tests e2e vitest.config.ts playwright.config.ts '*.test.ts' '*...` | 0           | 12.8  | lulus                          |
-| 31  | komit 6 dengan hook husky: dokumentasi                                 | `git add docs && git commit -m 'docs: tambah dokumentasi Fase 0 dan Fas...` | 0           | 2.5   | lulus                          |
-| 32  | git log dan status bersih                                              | `git log --oneline; git status --short / wc -l`                             | 0           | 0.0   | lulus                          |
-| 33  | gitleaks 8.30.0 mode riwayat git                                       | `/tmp/gitleaks git --config .gitleaks.toml --redact --no-banner`            | 0           | 2.6   | lulus                          |
+| No  | Langkah                                                                | Kode keluar | Detik | Hasil                          |
+| --- | ---------------------------------------------------------------------- | ----------- | ----- | ------------------------------ |
+| 1   | versi toolchain                                                        | 0           | 0.0   | lulus                          |
+| 2   | instalasi beku (lockfile)                                              | 0           | 24.0  | lulus                          |
+| 3   | format:check                                                           | 1           | 4.8   | GAGAL                          |
+| 4   | check:typography                                                       | 0           | 0.2   | lulus                          |
+| 5   | typecheck (TypeScript 6.0.3)                                           | 0           | 11.4  | lulus                          |
+| 6   | lint (ESLint 9.39.5, strictTypeChecked)                                | 0           | 19.5  | lulus                          |
+| 7   | knip (overcommit sandbox diaktifkan)                                   | 0           | 3.6   | lulus                          |
+| 8   | depcruise                                                              | 0           | 2.0   | lulus                          |
+| 9   | db:check                                                               | 0           | 1.0   | lulus                          |
+| 10  | unit dan komponen dengan cakupan                                       | 0           | 9.5   | lulus                          |
+| 11  | integrasi (Postgres 16 nyata)                                          | 0           | 7.7   | lulus                          |
+| 12  | format:check (ulang setelah perbaikan README)                          | 0           | 3.9   | lulus                          |
+| 13  | build produksi Next.js 16.4.2                                          | 0           | 21.3  | lulus                          |
+| 14  | migrasi ulang (idempoten)                                              | 0           | 1.0   | lulus                          |
+| 15  | seed pertama                                                           | 0           | 1.3   | lulus                          |
+| 16  | seed kedua (idempoten)                                                 | 0           | 1.1   | lulus                          |
+| 17  | e2e smoke terhadap hasil build                                         | 0           | 3.3   | lulus                          |
+| 18  | audit dependensi produksi (ambang high)                                | 0           | 0.2   | lulus                          |
+| 19  | SBOM CycloneDX (pnpm sbom bawaan)                                      | 0           | 0.1   | lulus                          |
+| 20  | gitleaks 8.30.0 (checksum terverifikasi), mode direktori               | 0           | 2.7   | lulus                          |
+| 21  | TypeScript 7.0.2 canary (tidak memblokir)                              | 0           | 3.3   | lulus                          |
+| 22  | commitlint: pesan valid                                                | 0           | 0.9   | lulus                          |
+| 23  | commitlint: type tidak dikenal ditolak                                 | 1           | 0.7   | lulus (ditolak sesuai harapan) |
+| 24  | commitlint: em dash ditolak                                            | 1           | 0.7   | lulus (ditolak sesuai harapan) |
+| 25  | latihan pemulihan: pg_dump, kehilangan skema, pg_restore, hitung baris | 0           | 2.1   | lulus                          |
+| 26  | komit 1 dengan hook husky: toolchain (M1)                              | 0           | 27.2  | lulus                          |
+| 27  | komit 2 dengan hook husky: kerangka aplikasi (M2)                      | 0           | 13.4  | lulus                          |
+| 28  | komit 3 dengan hook husky: konfigurasi dan env (M3)                    | 0           | 9.0   | lulus                          |
+| 29  | komit 4 dengan hook husky: database (M4)                               | 0           | 12.5  | lulus                          |
+| 30  | komit 5 dengan hook husky: tes                                         | 0           | 12.8  | lulus                          |
+| 31  | komit 6 dengan hook husky: dokumentasi                                 | 0           | 2.5   | lulus                          |
+| 32  | git log dan status bersih                                              | 0           | 0.0   | lulus                          |
+| 33  | gitleaks 8.30.0 mode riwayat git                                       | 0           | 2.6   | lulus                          |
+| 34  | klon bersih: instalasi beku dari komit HEAD                            | 0           | 8.2   | lulus                          |
+| 35  | klon bersih: typecheck                                                 | 0           | 8.5   | lulus                          |
+| 36  | klon bersih: lint                                                      | 0           | 16.4  | lulus                          |
+| 37  | klon bersih: tes unit dan komponen                                     | 0           | 6.9   | lulus                          |
+| 38  | klon bersih: tes integrasi                                             | 0           | 6.5   | lulus                          |
+| 39  | klon bersih: build produksi                                            | 0           | 31.5  | lulus                          |
 
 ## Keluaran per langkah
 
@@ -491,9 +497,91 @@ Waktu: 2026-10-28T12:21:19Z, kode keluar 0
 12:21PM INF no leaks found
 ```
 
+### 34. klon bersih: instalasi beku dari komit HEAD
+
+Perintah: `git log --oneline | wc -l && pnpm install --frozen-lockfile`  
+Waktu: 2026-10-28T23:17:13Z, kode keluar 0
+
+```
++ tsx 4.23.15
++ typescript 6.0.3
++ typescript-eslint 8.71.2
++ vitest 5.0.5
+Done in 8.2s using pnpm v12.15.0
+```
+
+### 35. klon bersih: typecheck
+
+Perintah: `pnpm typecheck`  
+Waktu: 2026-10-28T23:17:22Z, kode keluar 0
+
+```
+$ tsc --noEmit
+```
+
+### 36. klon bersih: lint
+
+Perintah: `pnpm lint`  
+Waktu: 2026-10-28T23:17:38Z, kode keluar 0
+
+```
+$ eslint .
+```
+
+### 37. klon bersih: tes unit dan komponen
+
+Perintah: `pnpm test`  
+Waktu: 2026-10-28T23:17:45Z, kode keluar 0
+
+```
+ ✓  unit  src/server/services/health-service.test.ts (2 tests) 4ms
+ ✓  unit  src/server/db/pg-errors.test.ts (2 tests) 4ms
+ ✓  unit  src/lib/typography.test.ts (2 tests) 4ms
+ Test Files  11 passed (11)
+      Tests  44 passed (44)
+   Start at  23:17:40
+   Duration  5.36s (environment 45%, import 22%, tests 15%, setup 9%, transform 6%, worker 3%)
+$ vitest run --project unit --project component
+```
+
+### 38. klon bersih: tes integrasi
+
+Perintah: `pnpm test:integration`  
+Waktu: 2026-10-28T23:17:51Z, kode keluar 0
+
+```
+ ✓  integration  tests/integration/faq.test.ts (5 tests) 177ms
+ ✓  integration  tests/integration/seed.test.ts (3 tests) 247ms
+ ✓  integration  tests/integration/container.test.ts (1 test) 139ms
+ Test Files  5 passed (5)
+      Tests  22 passed (22)
+   Start at  23:17:45
+   Duration  6.08s (import 60%, tests 34%, transform 6%)
+$ vitest run --project integration
+```
+
+### 39. klon bersih: build produksi
+
+Perintah: `pnpm build`  
+Waktu: 2026-10-28T23:18:23Z, kode keluar 0
+
+```
+┌ ○ /
+├ ○ /_not-found
+├ ƒ /api/health
+├ ƒ /api/health/ready
+├ ○ /apple-icon.png
+├ ○ /icon.svg
+└ ○ /robots.txt
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+$ node --conditions=react-server --import tsx scripts/build.ts
+```
+
 ## Kesimpulan
 
-- 33 langkah dijalankan. Satu langkah menyimpang: `format:check` pertama gagal karena README belum dirapikan; diperbaiki dan dijalankan ulang pada langkah berikutnya (lulus).
+- 39 langkah dijalankan. Langkah yang menyimpang: 1. `format:check` pertama gagal karena README belum dirapikan; diperbaiki dan dijalankan ulang pada langkah berikutnya (lulus).
+- Klon bersih dari komit HEAD (instalasi beku, typecheck, lint, tes unit, komponen, integrasi, build) lulus: repositori mandiri.
 - Yang tidak dibuktikan oleh log ini: deploy otomatis ke Vercel sin1, CI hijau di GitHub, Neon Singapura, login 2FA (M5), irisan FAQ sampai UI admin, CSP, Sentry. Lihat plan.md bagian status kriteria.
 
 Catatan: 1 karakter em dash pada keluaran alat diganti tanda hubung agar sesuai aturan tipografi.

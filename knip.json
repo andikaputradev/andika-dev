@@ -1,0 +1,6 @@
+{
+  "entry": ["scripts/*.ts", "tests/integration/*.test.ts", "e2e/*.spec.ts"],
+  "project": ["src/**/*.{ts,tsx,css}", "scripts/**/*.ts", "tests/**/*.ts", "e2e/**/*.ts"],
+  "ignore": ["src/components/ui/**"],
+  "ignoreDependencies": ["shadcn"]
+}

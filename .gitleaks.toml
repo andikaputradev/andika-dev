@@ -1,0 +1,14 @@
+title = "andikadev"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Berkas turunan dan aset yang bukan sumber rahasia"
+paths = [
+  '''node_modules''',
+  '''\.next''',
+  '''pnpm-lock\.yaml''',
+  '''design/brand/source''',
+  '''coverage''',
+]

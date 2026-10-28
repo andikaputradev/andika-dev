@@ -1,0 +1,66 @@
+/** @type {import('dependency-cruiser').IConfiguration} */
+module.exports = {
+  forbidden: [
+    {
+      name: 'no-circular',
+      severity: 'error',
+      comment: 'Siklus dependensi tidak diizinkan.',
+      from: {},
+      to: { circular: true },
+    },
+    {
+      name: 'client-no-server',
+      severity: 'error',
+      comment: 'Komponen dan UI fitur tidak boleh mengimpor modul server.',
+      from: { path: '^src/(components|features/[^/]+/components)/' },
+      to: { path: '^src/server/' },
+    },
+    {
+      name: 'domain-pure',
+      severity: 'error',
+      comment: 'Logika domain murni tidak boleh bergantung pada framework atau database.',
+      from: { path: '^src/features/[^/]+/domain/' },
+      to: { path: 'node_modules/(next|react|react-dom|drizzle-orm|pg)/' },
+    },
+    {
+      name: 'repositories-no-services',
+      severity: 'error',
+      comment: 'Dependensi mengarah ke dalam: repository tidak mengenal service.',
+      from: { path: '^src/server/repositories/' },
+      to: { path: '^src/server/services/' },
+    },
+    {
+      name: 'services-no-container',
+      severity: 'error',
+      comment: 'Hanya lapisan handler yang boleh memakai composition root.',
+      from: { path: '^src/server/(services|repositories|db)/' },
+      to: { path: '^src/server/(app-)?container' },
+    },
+    {
+      name: 'schema-only-in-data-layer',
+      severity: 'error',
+      comment: 'Skema Drizzle hanya diimpor oleh lapisan data, skrip, dan tes.',
+      from: {
+        pathNot: '^(src/server/(db|repositories)/|scripts/|tests/|drizzle\\.config\\.ts)',
+      },
+      to: { path: '^src/server/db/schema/' },
+    },
+    {
+      name: 'no-test-in-production',
+      severity: 'error',
+      comment: 'Kode produksi tidak boleh mengimpor berkas tes.',
+      from: { path: '^src/', pathNot: '\\.(test|spec)\\.[tj]sx?$' },
+      to: { path: '\\.(test|spec)\\.[tj]sx?$|^tests/' },
+    },
+  ],
+  options: {
+    doNotFollow: { path: 'node_modules' },
+    tsConfig: { fileName: 'tsconfig.json' },
+    tsPreCompilationDeps: true,
+    exclude: { path: '\\.next|coverage' },
+    enhancedResolveOptions: {
+      exportsFields: ['exports'],
+      conditionNames: ['import', 'require', 'node', 'default', 'types'],
+    },
+  },
+};

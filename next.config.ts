@@ -2,6 +2,8 @@ import type { NextConfig } from 'next';
 
 const indexingEnabled = process.env.SITE_INDEXING === 'enabled';
 
+const noindexHeader = { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' };
+
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
   { key: 'X-Frame-Options', value: 'DENY' },
@@ -12,7 +14,7 @@ const securityHeaders = [
   },
   { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
   { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' },
-  ...(indexingEnabled ? [] : [{ key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' }]),
+  ...(indexingEnabled ? [] : [noindexHeader]),
 ];
 
 const nextConfig: NextConfig = {
@@ -22,7 +24,10 @@ const nextConfig: NextConfig = {
   typedRoutes: true,
   images: { remotePatterns: [] },
   headers() {
-    return Promise.resolve([{ source: '/:path*', headers: securityHeaders }]);
+    return Promise.resolve([
+      { source: '/:path*', headers: securityHeaders },
+      ...(indexingEnabled ? [{ source: '/design/:path*', headers: [noindexHeader] }] : []),
+    ]);
   },
 };
 

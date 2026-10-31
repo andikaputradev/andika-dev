@@ -21,3 +21,4 @@
 | 012 | Header keamanan dasar dan rencana CSP                   | sedang                                                  |
 | 013 | Tabel articles dan pilihan MDX atau database            | sedang                                                  |
 | 014 | Komponen shadcn ditulis tangan                          | sedang                                                  |
+| 015 | SITE_STAGE dan gerbang rute internal /design            | tinggi untuk logika, sedang untuk perilaku di Vercel    |

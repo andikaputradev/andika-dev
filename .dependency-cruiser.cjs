@@ -46,6 +46,23 @@ module.exports = {
       to: { path: '^src/server/db/schema/' },
     },
     {
+      name: 'content-no-components',
+      severity: 'error',
+      comment: 'Modul konten tertipe tidak boleh mengimpor komponen atau rute.',
+      from: { path: '^src/content/' },
+      to: { path: '^src/(components|features/[^/]+/components|app)/' },
+    },
+    {
+      name: 'fixtures-only-design',
+      severity: 'error',
+      comment: 'Fixture contoh hanya boleh diimpor rute /design, tes, dan fixture itu sendiri.',
+      from: {
+        pathNot:
+          '^src/app/\\(internal\\)/design/|\\.(test|spec)\\.[tj]sx?$|^tests/|^src/design-fixtures/',
+      },
+      to: { path: '^src/design-fixtures/' },
+    },
+    {
       name: 'no-test-in-production',
       severity: 'error',
       comment: 'Kode produksi tidak boleh mengimpor berkas tes.',

@@ -1,0 +1,16 @@
+import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
+import { requireDesignGallery } from './gate';
+
+export async function generateMetadata(): Promise<Metadata> {
+  await requireDesignGallery();
+  return {
+    title: 'Galeri desain',
+    robots: { index: false, follow: false, nocache: true },
+  };
+}
+
+export default async function DesignLayout({ children }: Readonly<{ children: ReactNode }>) {
+  await requireDesignGallery();
+  return children;
+}

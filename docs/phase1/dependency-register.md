@@ -73,3 +73,26 @@ Rilis berumur kurang dari 7 hari pada daftar terpasang: 0 (tidak ada).
 ## Dihapus dari daftar brief
 
 - `@cyclonedx/cyclonedx-npm` 6.0.1: gagal berjalan di bawah pnpm 12 (galat "Unexpected npmJsPath"); digantikan `pnpm sbom` bawaan (ADR-011).
+
+## Perluasan Fase 2: hasil verifikasi registry (2026-10-30)
+
+- Sumber: registry npm (https://registry.npmjs.org, dibaca lewat HTTP pada 2026-10-30); umur dihitung terhadap 2026-10-30; lisensi dan peer dependency dari metadata versi.
+- Aturan Fase 1 tetap berlaku: versi dipin persis, umur rilis minimal 7 hari (ADR-001). Kolom "Terbaru" adalah dist-tag `latest` saat dibaca; versi minimum brief Fase 2 dipakai selama memenuhi aturan umur.
+- Hanya paket yang dibutuhkan modul aktif yang dipasang. Sisanya dicatat sebagai kandidat dan baru dipasang pada modul terkait setelah verifikasi ulang.
+
+| Paket                        | Versi brief | Terbaru | Rilis versi brief | Umur (hari) | Lisensi                         | Peer dependency                  | Keputusan                                                                                             |
+| ---------------------------- | ----------- | ------- | ----------------- | ----------- | ------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| culori                       | 4.0.2       | 4.0.2   | 2025-06-27        | 489,8       | MIT                             | tanpa                            | dipasang pada N3 (prod; dipakai rute /design); modul ESM tanpa tipe bawaan                            |
+| @types/culori                | belum ada   | 4.0.1   | tidak diperiksa   | 422,9       | MIT                             | tanpa                            | dipasang pada N3 (dev) karena culori 4.0.2 tidak menyertakan tipe                                     |
+| @fontsource-variable/archivo | belum ada   | 5.3.0   | 2026-07-19        | 103,3       | OFL-1.1                         | tanpa                            | sumber berkas font; tidak dipasang, diunduh sementara untuk membuat subset (N4)                       |
+| @axe-core/playwright         | 4.14.0      | 4.14.0  | 2026-10-15        | 14,9        | MPL-2.0                         | playwright-core >= 1.0.0         | dipasang pada C1 (dev) untuk pemeriksaan axe; MPL-2.0 berlaku per berkas, dipakai tanpa modifikasi    |
+| lucide-react                 | 1.61.0      | 1.65.0  | 2026-10-21        | 9,2         | ISC                             | react ^16.5.1 sampai ^19         | dinaikkan dari 1.59.0 ke 1.61.0 pada N1 (D2-08)                                                       |
+| web-vitals                   | 6.2.3       | 6.2.3   | tidak diperiksa   | 25,1        | Apache-2.0                      | tanpa                            | kandidat N11                                                                                          |
+| svgo                         | 4.1.0       | 4.1.0   | tidak diperiksa   | 67,0        | MIT                             | tanpa                            | kandidat N5 dan N10                                                                                   |
+| motion                       | 14.6.0      | 14.8.0  | tidak diperiksa   | 8,2         | MIT                             | react ^18 atau ^19               | kandidat N6; 14.6.0 memenuhi 7 hari, versi terbaru belum diperiksa umurnya                            |
+| sonner                       | 2.0.8       | 2.0.8   | tidak diperiksa   | 82,1        | MIT                             | react ^18 atau ^19               | kandidat N5                                                                                           |
+| gsap                         | 3.15.0      | 3.15.0  | tidak diperiksa   | 199,9       | Standard "no charge" (gsap.com) | tanpa                            | kandidat N6 hanya bila lolos matriks; teks lisensi dan Prohibited Uses belum dibaca [Belum diketahui] |
+| @gsap/react                  | 2.1.2       | 2.1.2   | tidak diperiksa   | 652,6       | lihat gsap.com/standard-license | gsap ^3.12.5, react >=17         | kandidat N6 dengan syarat yang sama dengan gsap                                                       |
+| lenis                        | 1.3.27      | 1.3.27  | tidak diperiksa   | 14,8        | MIT                             | vue, react, @nuxt/kit (opsional) | default mati; dievaluasi hanya atas permintaan pemilik dengan ADR                                     |
+
+Tidak diperiksa pada putaran ini: lottie-web, @rive-app/react-canvas, @splinetool/react-spline, three, @react-three/fiber. Semuanya membutuhkan ADR sebelum dipakai (brief bagian 3). [Belum diketahui]

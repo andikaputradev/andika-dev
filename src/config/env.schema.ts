@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+export const siteStages = ['coming-soon', 'preview', 'live'] as const;
+
 const postgresUrl = z.string().refine((value) => /^postgres(ql)?:\/\//.test(value), {
   message: 'harus berupa URL postgres:// atau postgresql://',
 });
@@ -11,6 +13,7 @@ export const serverEnvShape = {
   BETTER_AUTH_URL: z.url(),
   SITE_URL: z.url(),
   SITE_INDEXING: z.enum(['disabled', 'enabled']).default('disabled'),
+  SITE_STAGE: z.enum(siteStages).default('coming-soon'),
   SENTRY_DSN: z.url().optional(),
   SENTRY_AUTH_TOKEN: z.string().min(1).optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
@@ -24,7 +27,10 @@ export const serverEnvSchema = z.object(serverEnvShape);
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
 
 export function findEnvInvariantViolations(
-  env: Pick<ServerEnv, 'SITE_INDEXING' | 'VERCEL_ENV' | 'DATABASE_URL' | 'DATABASE_URL_UNPOOLED'>,
+  env: Pick<
+    ServerEnv,
+    'SITE_INDEXING' | 'SITE_STAGE' | 'VERCEL_ENV' | 'DATABASE_URL' | 'DATABASE_URL_UNPOOLED'
+  >,
 ): string[] {
   const violations: string[] = [];
   if (
@@ -33,6 +39,19 @@ export function findEnvInvariantViolations(
     env.VERCEL_ENV !== 'production'
   ) {
     violations.push('SITE_INDEXING=enabled hanya boleh pada lingkungan produksi');
+  }
+  if (env.SITE_INDEXING === 'enabled' && env.SITE_STAGE !== 'live') {
+    violations.push('SITE_INDEXING=enabled mensyaratkan SITE_STAGE=live');
+  }
+  if (env.SITE_STAGE === 'preview' && env.VERCEL_ENV === 'production') {
+    violations.push('SITE_STAGE=preview tidak boleh dipakai pada lingkungan produksi');
+  }
+  if (
+    env.SITE_STAGE === 'live' &&
+    env.VERCEL_ENV !== undefined &&
+    env.VERCEL_ENV !== 'production'
+  ) {
+    violations.push('SITE_STAGE=live hanya boleh pada lingkungan produksi');
   }
   if (env.DATABASE_URL === env.DATABASE_URL_UNPOOLED && env.VERCEL_ENV === 'production') {
     violations.push(

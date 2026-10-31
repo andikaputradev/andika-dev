@@ -13,6 +13,7 @@ describe('serverEnvSchema', () => {
   it('menerima konfigurasi valid dan memakai bawaan aman', () => {
     const parsed = serverEnvSchema.parse(valid);
     expect(parsed.SITE_INDEXING).toBe('disabled');
+    expect(parsed.SITE_STAGE).toBe('coming-soon');
     expect(parsed.LOG_LEVEL).toBe('info');
   });
 
@@ -33,24 +34,60 @@ describe('serverEnvSchema', () => {
 });
 
 describe('findEnvInvariantViolations', () => {
-  const base = { ...valid, SITE_INDEXING: 'disabled' as const, VERCEL_ENV: undefined };
+  const base = {
+    ...valid,
+    SITE_INDEXING: 'disabled' as const,
+    SITE_STAGE: 'coming-soon' as const,
+    VERCEL_ENV: undefined,
+  };
 
   it('melarang indeks aktif pada preview', () => {
     const violations = findEnvInvariantViolations({
       ...base,
       SITE_INDEXING: 'enabled',
+      SITE_STAGE: 'live',
       VERCEL_ENV: 'preview',
     });
-    expect(violations).toHaveLength(1);
+    expect(violations).toContain('SITE_INDEXING=enabled hanya boleh pada lingkungan produksi');
   });
 
-  it('mengizinkan indeks aktif pada produksi', () => {
+  it('mengizinkan indeks aktif pada produksi bertahap live', () => {
+    const violations = findEnvInvariantViolations({
+      ...base,
+      SITE_INDEXING: 'enabled',
+      SITE_STAGE: 'live',
+      VERCEL_ENV: 'production',
+    });
+    expect(violations).toHaveLength(0);
+  });
+
+  it('mewajibkan tahap live bila indeks aktif', () => {
     const violations = findEnvInvariantViolations({
       ...base,
       SITE_INDEXING: 'enabled',
       VERCEL_ENV: 'production',
     });
-    expect(violations).toHaveLength(0);
+    expect(violations).toEqual(['SITE_INDEXING=enabled mensyaratkan SITE_STAGE=live']);
+  });
+
+  it('melarang tahap preview pada produksi', () => {
+    const violations = findEnvInvariantViolations({
+      ...base,
+      SITE_STAGE: 'preview',
+      VERCEL_ENV: 'production',
+    });
+    expect(violations).toEqual(['SITE_STAGE=preview tidak boleh dipakai pada lingkungan produksi']);
+  });
+
+  it('melarang tahap live di luar produksi tetapi mengizinkannya saat lokal', () => {
+    expect(
+      findEnvInvariantViolations({ ...base, SITE_STAGE: 'live', VERCEL_ENV: 'preview' }),
+    ).toEqual(['SITE_STAGE=live hanya boleh pada lingkungan produksi']);
+    expect(findEnvInvariantViolations({ ...base, SITE_STAGE: 'live' })).toEqual([]);
+  });
+
+  it('menolak tahap di luar daftar', () => {
+    expect(serverEnvSchema.safeParse({ ...valid, SITE_STAGE: 'beta' }).success).toBe(false);
   });
 
   it('mewajibkan URL pooled dan tanpa pool berbeda pada produksi', () => {

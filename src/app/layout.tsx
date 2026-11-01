@@ -1,8 +1,10 @@
 import type { Metadata, Viewport } from 'next';
 import { ThemeProvider } from 'next-themes';
 import type { ReactNode } from 'react';
+import { ThemeColorSync } from '@/components/theme/theme-color-sync';
 import { env } from '@/config/env';
 import { siteConfig } from '@/config/site';
+import { themeColors } from '@/config/theme';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -22,8 +24,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   colorScheme: 'light dark',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#0a0a0a' },
+    { media: '(prefers-color-scheme: light)', color: themeColors.light },
+    { media: '(prefers-color-scheme: dark)', color: themeColors.dark },
   ],
 };
 
@@ -31,12 +33,16 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="id" suppressHydrationWarning>
       <body className="min-h-dvh font-sans antialiased">
+        <a href="#konten-utama" className="skip-link">
+          Lewati ke konten utama
+        </a>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
         >
+          <ThemeColorSync />
           {children}
         </ThemeProvider>
       </body>

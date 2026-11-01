@@ -1,3 +1,4 @@
+import { ThemeToggle } from '@/components/theme/theme-toggle';
 import { env } from '@/config/env';
 import { requireDesignGallery } from './gate';
 
@@ -16,6 +17,7 @@ export default async function DesignPage() {
         <dt className="font-medium">Lingkungan</dt>
         <dd data-testid="site-env">{env.VERCEL_ENV ?? 'lokal'}</dd>
       </dl>
+      <ThemeToggle className="mt-8" />
     </main>
   );
 }

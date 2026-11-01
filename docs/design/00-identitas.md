@@ -115,8 +115,9 @@ Tiap tema adalah komposisi sendiri. Nilai OKLCH adalah sumber kebenaran (src/sty
 | signal-ink     | tinta-900             | tinta-900            | teks pada signal                          |
 | success        | hijau-700             | hijau-300            | pesan berhasil                            |
 | danger         | merah-700             | merah-300            | pesan galat                               |
-| focus-outer    | kuning-400            | kuning-400           | lapisan luar cincin fokus                 |
-| focus-inner    | tinta-900             | kobalt-100           | lapisan dalam cincin fokus                |
+| focus-accent | kuning-400 | kuning-400 | lapisan dalam cincin fokus (menempel pada komponen) |
+| focus-ring | tinta-900 | kobalt-100 | lapisan luar cincin fokus (berkontras tinggi terhadap latar) |
+| danger-ink | semen-50 | tinta-950 | teks pada latar danger |
 
 **Kontras terhitung (rumus WCAG 2.x, culori 4.0.2, 2026-10-30).** [Terverifikasi: dihitung; diulang oleh tes N3]
 
@@ -125,6 +126,7 @@ Tiap tema adalah komposisi sendiri. Nilai OKLCH adalah sumber kebenaran (src/sty
 | ink pada page                  | 13,90  | 16,10 | 4,5   | teks  |
 | ink pada surface               | 15,99  | 14,08 | 4,5   | teks  |
 | ink pada raised                | 15,99  | 9,34  | 4,5   | teks  |
+| ink pada slot | 12,17 | 14,98 | 4,5 | teks |
 | ink-muted pada page            | 5,67   | 11,84 | 4,5   | teks  |
 | ink-muted pada raised          | 6,52   | 6,87  | 4,5   | teks  |
 | link pada page                 | 5,50   | 7,77  | 4,5   | teks  |
@@ -132,18 +134,19 @@ Tiap tema adalah komposisi sendiri. Nilai OKLCH adalah sumber kebenaran (src/sty
 | action-ink pada action         | 6,33   | 7,77  | 4,5   | teks  |
 | action-ink pada action-hover   | 8,22   | 12,19 | 4,5   | teks  |
 | signal-ink pada signal         | 10,87  | 10,87 | 4,5   | teks  |
-| success pada page              | 4,87   | 9,98  | 4,5   | teks  |
-| success pada surface           | 5,61   | 8,73  | 4,5   | teks  |
+| danger-ink pada danger | 6,19 | 7,95 | 4,5 | teks |
+| success pada page | 4,87 | 9,97 | 4,5 | teks |
+| success pada surface | 5,61 | 8,72 | 4,5 | teks |
 | danger pada page               | 5,38   | 7,95  | 4,5   | teks  |
 | danger pada surface            | 6,19   | 6,95  | 4,5   | teks  |
 | line pada page                 | 13,90  | 7,77  | 3     | UI    |
 | action pada page               | 5,50   | 7,77  | 3     | UI    |
-| focus-inner pada page          | 13,90  | 14,74 | 3     | UI    |
-| focus-outer pada page          | 1,28   | 11,68 | tidak berlaku | pendamping |
+| focus-ring pada page | 13,90 | 14,74 | 3 | UI |
+| focus-accent pada page | 1,28 | 11,68 | tidak berlaku | pendamping |
 
-Catatan: `focus-outer` (kuning) pada latar terang hanya 1,28, jadi cincin fokus selalu dua lapis: lapisan dalam (`focus-inner`) membawa kontras 13,90 terhadap latar; kuning hanya memperkaya pada tema gelap. Kuning tidak pernah menjadi teks atau garis tunggal pada latar terang. Pasangan dekoratif yang sengaja berkontras rendah (tidak membawa informasi): line-soft pada page 1,26 (terang) dan 2,64 (gelap); hole pada page 1,39 (terang) dan 1,14 (gelap); slot pada page 1,14 (terang). Karena itu keadaan modul tidak boleh hanya bergantung pada warna slot: teks "terpasang" atau "pasang" dan bentuk modul selalu menyertainya.
+Catatan: `focus-accent` (kuning) pada latar terang hanya 1,28, jadi cincin fokus selalu dua lapis dengan urutan dari komponen ke luar: kuning 2 px (`focus-accent`), lalu lapisan berkontras tinggi 3 px (`focus-ring`, 13,90 pada terang dan 14,74 pada gelap terhadap latar). Urutan ini membalik rancangan Fase 0 (kuning di luar) karena lapisan terluar yang bersentuhan dengan latar harus selalu memenuhi 3:1 (WCAG 1.4.11); kuning tetap memisahkan cincin dari komponen gelap. Kuning tidak pernah menjadi teks atau garis tunggal pada latar terang. Pasangan dekoratif yang sengaja berkontras rendah (tidak membawa informasi): line-soft pada page 1,26 (terang) dan 2,64 (gelap); hole pada page 1,39 (terang) dan 1,14 (gelap); slot pada page 1,14 (terang). Karena itu keadaan modul tidak boleh hanya bergantung pada warna slot: teks "terpasang" atau "pasang" dan bentuk modul selalu menyertainya.
 
-**Keluarga skala OKLCH** dibangun dengan culori: kecerahan (L) ditetapkan per langkah, chroma dan hue mengikuti warna dasar keluarga, lalu chroma dijepit ke gamut sRGB; langkah yang bertepatan dengan warna merek dipaku persis pada nilai merek. Skrip penurunan disimpan pada repositori (N3).
+**Keluarga skala OKLCH** dibangun dengan culori: kecerahan (L) ditetapkan per langkah, chroma dan hue mengikuti warna dasar keluarga, lalu chroma dijepit ke gamut sRGB; langkah yang bertepatan dengan warna merek dipaku persis pada nilai merek. Modul penurunan (src/lib/design/palette.ts) dan skripnya (`pnpm tokens:palette`) ada di repositori; tes memastikan tokens.css identik dengan hasil penurunan. Daftar lengkap token dan seluruh matriks kontras ada di docs/design/01-token.md (dibangkitkan dari CSS oleh `pnpm tokens:docs`).
 
 ## 6. Tipografi
 

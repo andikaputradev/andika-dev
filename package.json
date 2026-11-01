@@ -29,7 +29,9 @@
     "depcruise": "depcruise src scripts tests --config .dependency-cruiser.cjs",
     "check:typography": "node --import tsx scripts/check-typography.ts",
     "sbom:generate": "pnpm sbom --sbom-format cyclonedx --sbom-type application --prod --out sbom.cdx.json",
-    "prepare": "husky"
+    "prepare": "husky",
+    "tokens:palette": "node --import tsx scripts/design/derive-palette.ts",
+    "tokens:docs": "node --import tsx scripts/design/gen-token-docs.ts"
   },
   "dependencies": {
     "@t3-oss/env-nextjs": "0.13.11",

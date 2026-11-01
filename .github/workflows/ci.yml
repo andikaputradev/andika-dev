@@ -59,6 +59,7 @@ jobs:
       - run: pnpm test:integration
       - run: pnpm build
       - run: pnpm db:migrate
+      - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
       - run: pnpm audit --prod --audit-level=high
       - run: pnpm sbom:generate

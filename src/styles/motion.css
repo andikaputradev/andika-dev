@@ -1,0 +1,82 @@
+:root {
+  --motion-dur-instant: 100ms;
+  --motion-dur-fast: 150ms;
+  --motion-dur-medium: 240ms;
+  --motion-dur-slow: 400ms;
+  --motion-dur-fade: 120ms;
+  --motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --motion-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --motion-ease-click: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --motion-stagger: 40ms;
+  --click-rise: 1.5rem;
+  --click-run: calc(var(--click-rise) * var(--cut-run));
+}
+
+:root[data-motion='reduced'],
+:root[data-motion='minimal'] {
+  --motion-dur-instant: 0.01ms;
+  --motion-dur-fast: 0.01ms;
+  --motion-dur-medium: 0.01ms;
+  --motion-dur-slow: 0.01ms;
+  --motion-stagger: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-dur-instant: 0.01ms;
+    --motion-dur-fast: 0.01ms;
+    --motion-dur-medium: 0.01ms;
+    --motion-dur-slow: 0.01ms;
+    --motion-stagger: 0ms;
+  }
+
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+:root[data-motion='reduced'] *,
+:root[data-motion='reduced'] ::before,
+:root[data-motion='reduced'] ::after,
+:root[data-motion='minimal'] *,
+:root[data-motion='minimal'] ::before,
+:root[data-motion='minimal'] ::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}
+
+@layer components {
+  .klik-module {
+    transform: translate(var(--click-run), calc(var(--click-rise) * -1));
+    transition: transform var(--motion-dur-medium) var(--motion-ease-click);
+  }
+
+  .klik-module::after {
+    transition: background-color var(--motion-dur-fast) linear calc(var(--motion-dur-medium) * 0.6);
+  }
+
+  .klik-input:checked + .klik-stage .klik-module {
+    --module-fill: var(--c-module-fill-on);
+    --module-ink: var(--c-module-ink-on);
+    transform: translate(0, 0);
+  }
+
+  .klik-input:focus-visible + .klik-stage {
+    outline: var(--bw-ring) solid transparent;
+    outline-offset: 2px;
+    box-shadow:
+      0 0 0 var(--bw-ring-accent) var(--c-ring-accent),
+      0 0 0 calc(var(--bw-ring-accent) + var(--bw-ring)) var(--c-ring);
+  }
+}

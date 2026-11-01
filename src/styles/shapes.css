@@ -1,0 +1,206 @@
+@layer components {
+  .cut-plate {
+    --_cut: var(--cut, var(--cut-md));
+    --_run: calc(var(--_cut) * var(--cut-run));
+    --_cut-in: calc(var(--_cut) - var(--bw-line) * 0.703);
+    --_run-in: calc(var(--_run) - var(--bw-line) * 0.457);
+    position: relative;
+    isolation: isolate;
+  }
+
+  .cut-plate::before,
+  .cut-plate::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .cut-plate::before {
+    inset: 0;
+    background-color: var(--plate-fill, var(--c-plate-fill));
+    clip-path: polygon(
+      var(--_run) 0,
+      100% 0,
+      100% calc(100% - var(--_cut)),
+      calc(100% - var(--_run)) 100%,
+      0 100%,
+      0 var(--_cut)
+    );
+  }
+
+  .cut-plate:not(.outlined)::after {
+    display: none;
+  }
+
+  .cut-plate.outlined::before {
+    background-color: var(--plate-line, var(--c-plate-line));
+  }
+
+  .cut-plate.outlined::after {
+    inset: var(--bw-line);
+    background-color: var(--plate-fill, var(--c-plate-fill));
+    clip-path: polygon(
+      var(--_run-in) 0,
+      100% 0,
+      100% calc(100% - var(--_cut-in)),
+      calc(100% - var(--_run-in)) 100%,
+      0 100%,
+      0 var(--_cut-in)
+    );
+  }
+
+  .cut-sm {
+    --cut: var(--cut-sm);
+  }
+
+  .cut-md {
+    --cut: var(--cut-md);
+  }
+
+  .cut-lg {
+    --cut: var(--cut-lg);
+  }
+
+  .module-piece {
+    --_slant: calc(var(--module-height) * var(--cut-run));
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    block-size: var(--module-height);
+    padding-inline: calc(var(--_slant) * 0.6 + 0.75rem);
+    color: var(--module-ink, var(--ink));
+    font-weight: var(--wght-label);
+    font-stretch: var(--wdth-label);
+    white-space: nowrap;
+  }
+
+  .module-piece::before,
+  .module-piece::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .module-piece::before {
+    inset: 0;
+    background-color: var(--c-module-line);
+    clip-path: polygon(var(--_slant) 0, 100% 0, calc(100% - var(--_slant)) 100%, 0 100%);
+  }
+
+  .module-piece::after {
+    inset: var(--bw-line);
+    background-color: var(--module-fill, var(--c-module-fill));
+    clip-path: polygon(
+      calc(var(--_slant) - var(--bw-line) * 0.458) 0,
+      calc(100% - var(--bw-line) * 0.842) 0,
+      calc(100% - var(--_slant) + var(--bw-line) * 0.458) 100%,
+      calc(var(--bw-line) * 0.842) 100%
+    );
+  }
+
+  .ap-tag {
+    --_h: 1.75rem;
+    --_slant: calc(var(--_h) * var(--cut-run));
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--_h);
+    padding-block: 0.125rem;
+    padding-inline: calc(var(--_slant) * 0.6 + 0.5rem) 0.875rem;
+    border-radius: 0 var(--round-full) var(--round-full) 0;
+    background-color: var(--tag-fill, var(--c-tag-fill));
+    color: var(--tag-ink, var(--c-tag-ink));
+    clip-path: polygon(var(--_slant) 0, 100% 0, 100% 100%, 0 100%);
+    font-weight: var(--wght-label);
+    font-stretch: var(--wdth-label);
+    line-height: var(--lh-label);
+    white-space: nowrap;
+  }
+
+  .slot-well {
+    background-color: var(--c-slot-fill);
+  }
+
+  .rail {
+    position: relative;
+    border-block-start: var(--bw-line) solid var(--line);
+  }
+
+  .rail::after {
+    content: '';
+    position: absolute;
+    inset-block-start: var(--bw-line);
+    inset-inline-start: var(--rail-key-x, 1.5rem);
+    inline-size: var(--notch-width);
+    block-size: var(--notch-depth);
+    background-color: var(--line);
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      calc(100% - var(--notch-depth) * var(--cut-run)) 100%,
+      calc(var(--notch-depth) * var(--cut-run)) 100%
+    );
+  }
+
+  .ink-1 {
+    filter: drop-shadow(var(--ink-offset-1) var(--ink-offset-1) 0 var(--c-shadow-ink));
+  }
+
+  .ink-2 {
+    filter: drop-shadow(var(--ink-offset-2) var(--ink-offset-2) 0 var(--c-shadow-ink));
+  }
+
+  .pegboard {
+    background-image: radial-gradient(
+      circle at center,
+      var(--hole) var(--hole-radius),
+      transparent calc(var(--hole-radius) + 0.5px)
+    );
+    background-size: var(--hole-pitch) var(--hole-pitch);
+  }
+}
+
+@media (forced-colors: active) {
+  .cut-plate::before,
+  .cut-plate::after,
+  .module-piece::before,
+  .module-piece::after {
+    forced-color-adjust: none;
+  }
+
+  .cut-plate::before,
+  .module-piece::before {
+    background-color: CanvasText;
+  }
+
+  .cut-plate::after,
+  .module-piece::after {
+    background-color: Canvas;
+  }
+
+  .cut-plate:not(.outlined)::before {
+    background-color: Canvas;
+  }
+
+  .module-piece {
+    color: CanvasText;
+  }
+
+  .ap-tag {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+    color: Canvas;
+  }
+
+  .rail::after {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+
+  .pegboard {
+    background-image: none;
+  }
+}

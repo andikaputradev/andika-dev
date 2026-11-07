@@ -15,7 +15,7 @@ output_font="$2"
 work_dir="$(mktemp -d)"
 trap 'rm -rf "$work_dir"' EXIT
 
-python3 -m fontTools.varLib.instancer "$source_font" wdth=85:112 wght=400:800 \
+python3 -m fontTools.varLib.instancer "$source_font" wdth=85:100:112 wght=400:400:800 \
   -o "$work_dir/instanced.woff2" > /dev/null
 
 python3 -m fontTools.subset "$work_dir/instanced.woff2" \

@@ -1,7 +1,7 @@
 # 01 Token
 
 - Status: dibangkitkan dari src/styles/tokens.css oleh `pnpm tokens:docs`; jangan disunting manual
-- Tanggal: 2026-10-30
+- Tanggal: 2026-11-07
 - Sumber: src/styles/tokens.css; kontras dihitung dengan culori 4.0.2 (rumus WCAG 2.x)
 - Alat: culori 4.0.2, Node 24
 
@@ -128,7 +128,7 @@ Tiga lapis: primitif (skala dan ukuran mentah), semantik (peran, berbeda per tem
 | `z-overlay` | `40` |
 | `z-modal` | `100` |
 | `z-toast` | `1000` |
-| `font-stack` | `var(--font-archivo, system-ui), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif` |
+| `font-stack` | `var(--font-archivo, system-ui), 'Archivo Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif` |
 | `wght-display` | `800` |
 | `wght-heading` | `700` |
 | `wght-body` | `400` |
@@ -160,6 +160,7 @@ Tiga lapis: primitif (skala dan ukuran mentah), semantik (peran, berbeda per tem
 | `ink-muted` pada `page` | teks | 4,50 | 5,67 (lulus) | 11,84 (lulus) |
 | `ink-muted` pada `surface` | teks | 4,50 | 6,52 (lulus) | 10,36 (lulus) |
 | `ink-muted` pada `raised` | teks | 4,50 | 6,52 (lulus) | 6,87 (lulus) |
+| `ink-muted` pada `slot` | teks | 4,50 | 4,96 (lulus) | 11,02 (lulus) |
 | `link` pada `page` | teks | 4,50 | 5,50 (lulus) | 7,77 (lulus) |
 | `link` pada `surface` | teks | 4,50 | 6,33 (lulus) | 6,80 (lulus) |
 | `action-ink` pada `action` | teks | 4,50 | 6,33 (lulus) | 7,77 (lulus) |

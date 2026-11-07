@@ -62,8 +62,8 @@
   --z-modal: 100;
   --z-toast: 1000;
   --font-stack:
-    var(--font-archivo, system-ui), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto,
-    'Helvetica Neue', Arial, sans-serif;
+    var(--font-archivo, system-ui), 'Archivo Fallback', ui-sans-serif, system-ui, -apple-system,
+    'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --wght-display: 800;
   --wght-heading: 700;
   --wght-body: 400;

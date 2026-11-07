@@ -1,0 +1,8 @@
+@font-face {
+  font-family: 'Archivo Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Arimo');
+  size-adjust: 98.67%;
+  ascent-override: 88.99%;
+  descent-override: 21.28%;
+  line-gap-override: 0%;
+}

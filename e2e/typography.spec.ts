@@ -92,15 +92,38 @@ test.describe('tipografi', () => {
     expect(await readLayoutShift(page)).toBeLessThan(layoutShiftLimit);
   });
 
+  test('seluler dengan jaringan lambat dan CPU diperlambat: pergantian huruf tetap dalam anggaran pergeseran', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const session = await page.context().newCDPSession(page);
+    await session.send('Network.enable');
+    await session.send('Network.emulateNetworkConditions', {
+      offline: false,
+      latency: 150,
+      downloadThroughput: (1.6 * 1024 * 1024) / 8,
+      uploadThroughput: (750 * 1024) / 8,
+    });
+    await session.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await page.addInitScript(observeLayoutShift);
+    await page.goto('/design', { waitUntil: 'load' });
+    const faces = await readFontFaces(page);
+    expect(faces).toContainEqual({ weight: '400 800', stretch: '85% 112%', status: 'loaded' });
+    await page.waitForTimeout(1500);
+    expect(await readLayoutShift(page)).toBeLessThan(layoutShiftLimit);
+  });
+
   test('huruf gagal dimuat: halaman tetap terbaca, tanpa luapan datar, dan pergeseran terbatas', async ({
     page,
   }) => {
     await page.route('**/*.woff2', (route) => route.abort());
     await openDesign(page);
 
-    const faces = await readFontFaces(page);
-    expect(faces.some((face) => face.status === 'loaded')).toBe(false);
-    expect(faces.some((face) => face.status === 'error')).toBe(true);
+    const archivoFaces = (await readFontFaces(page)).filter(
+      (face) => face.weight === '400 800' && face.stretch === '85% 112%',
+    );
+    expect(archivoFaces).toHaveLength(1);
+    expect(archivoFaces[0]?.status).toBe('error');
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );

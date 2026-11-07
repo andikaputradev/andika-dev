@@ -6,7 +6,7 @@ export const archivo = localFont({
   display: 'swap',
   weight: '400 800',
   style: 'normal',
-  adjustFontFallback: 'Arial',
+  adjustFontFallback: false,
   declarations: [{ prop: 'font-stretch', value: '85% 112%' }],
   preload: true,
 });

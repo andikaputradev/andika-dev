@@ -55,6 +55,7 @@
   --hole-pitch: 1.5rem;
   --scroll-offset: 5rem;
   --measure: 68ch;
+  --container: 75rem;
   --z-base: 0;
   --z-raised: 10;
   --z-sticky: 20;

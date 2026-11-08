@@ -22,6 +22,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
   typedRoutes: true,
+  outputFileTracingIncludes: {
+    '/design': ['./src/styles/tokens.css', './src/styles/motion.css', './src/assets/fonts/*.woff2'],
+  },
   images: { remotePatterns: [] },
   headers() {
     return Promise.resolve([

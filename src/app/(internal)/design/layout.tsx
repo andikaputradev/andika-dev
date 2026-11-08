@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { requireDesignGallery } from './gate';
+import './board.css';
 
 export async function generateMetadata(): Promise<Metadata> {
   await requireDesignGallery();

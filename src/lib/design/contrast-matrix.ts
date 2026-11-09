@@ -26,6 +26,7 @@ export const contrastPairs: readonly ContrastPair[] = [
   { foreground: 'ink-muted', background: 'page', kind: 'teks' },
   { foreground: 'ink-muted', background: 'surface', kind: 'teks' },
   { foreground: 'ink-muted', background: 'raised', kind: 'teks' },
+  { foreground: 'ink-muted', background: 'slot', kind: 'teks' },
   { foreground: 'link', background: 'page', kind: 'teks' },
   { foreground: 'link', background: 'surface', kind: 'teks' },
   { foreground: 'action-ink', background: 'action', kind: 'teks' },
@@ -52,7 +53,7 @@ export const contrastPairs: readonly ContrastPair[] = [
   { foreground: 'c-field-line', background: 'c-field-fill', kind: 'ui' },
 ];
 
-function contrastBetween(
+export function contrastBetween(
   sheet: TokenSheet,
   theme: ThemeName,
   foreground: string,

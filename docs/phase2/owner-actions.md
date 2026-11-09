@@ -1,7 +1,7 @@
 # Daftar Tindakan Pemilik Fase 2
 
 - Status: berlaku sejak C1 (diperbarui tiap checkpoint)
-- Tanggal: 2026-10-30
+- Tanggal: 2026-11-08
 - Sumber: brief Fase 2 bagian 2, 5, dan 7; docs/phase2/plan.md; keluaran perintah pada verification-log.md
 - Alat: tinjauan meja
 
@@ -19,3 +19,4 @@ Rahasia tidak pernah dikirim lewat percakapan atau berkas: dimasukkan langsung k
 | 8   | Siapkan bahan konten untuk C3: foto profil, tangkapan layar proyek berizin (izin tertulis klien), testimoni nyata beserta arsip pendukung. Tanpa itu modul portofolio dan bukti sosial tidak dirender                                                         | larangan konten fiktif (brief bagian 4 dan 10; ADR-009)                                                                                        | berkas dan izin tersedia; `evidence_records` terisi saat Fase 3 atau 4                                                  |
 | 9   | Jalankan CI di GitHub (tindakan 2 Fase 1) agar baseline terbukti hijau di luar sandbox, termasuk e2e pada peramban resmi Playwright 1.64.1                                                                                                                    | hasil di sandbox memakai Chromium 141 [K-07]                                                                                                   | status check `verify` hijau pada cabang `phase2/c1`                                                                     |
 | 10  | Kirim sisa brief Fase 1 (M5 sampai M13) atau perintahkan lanjut berdasarkan kriteria keberhasilan Fase 1                                                                                                                                                      | gerbang masuk Fase 2 belum terpenuhi [K-01, K-09]                                                                                              | konfirmasi di percakapan                                                                                                |
+| 11  | Putuskan ADR-016: setujui anggaran JS awal rute `/` sebesar 200 KB gzip atau minta alternatif; baseline terukur 190,7 KB sudah melampaui asumsi 170 KB                                                                                                        | brief melarang pelonggaran anggaran tanpa ADR dan persetujuan pemilik; keputusan menentukan gerbang N12 [D2-16]                                |

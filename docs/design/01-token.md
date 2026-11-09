@@ -1,7 +1,7 @@
 # 01 Token
 
 - Status: dibangkitkan dari src/styles/tokens.css oleh `pnpm tokens:docs`; jangan disunting manual
-- Tanggal: 2026-11-07
+- Tanggal: 2026-11-08
 - Sumber: src/styles/tokens.css; kontras dihitung dengan culori 4.0.2 (rumus WCAG 2.x)
 - Alat: culori 4.0.2, Node 24
 
@@ -122,6 +122,7 @@ Tiga lapis: primitif (skala dan ukuran mentah), semantik (peran, berbeda per tem
 | `hole-pitch` | `1.5rem` |
 | `scroll-offset` | `5rem` |
 | `measure` | `68ch` |
+| `container` | `75rem` |
 | `z-base` | `0` |
 | `z-raised` | `10` |
 | `z-sticky` | `20` |

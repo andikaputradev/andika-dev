@@ -22,3 +22,4 @@
 | 013 | Tabel articles dan pilihan MDX atau database            | sedang                                                  |
 | 014 | Komponen shadcn ditulis tangan                          | sedang                                                  |
 | 015 | SITE_STAGE dan gerbang rute internal /design            | tinggi untuk logika, sedang untuk perilaku di Vercel    |
+| 016 | Anggaran JS awal rute / berdasarkan baseline terukur    | tinggi untuk pengukuran, sedang untuk angka (diusulkan) |

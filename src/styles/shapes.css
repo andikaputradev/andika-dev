@@ -50,6 +50,14 @@
     );
   }
 
+  .plate-raised {
+    --plate-fill: var(--c-plate-raised-fill);
+  }
+
+  .plate-slot {
+    --plate-fill: var(--c-slot-fill);
+  }
+
   .cut-sm {
     --cut: var(--cut-sm);
   }
@@ -102,6 +110,20 @@
     );
   }
 
+  .module-on {
+    --module-fill: var(--c-module-fill-on);
+    --module-ink: var(--c-module-ink-on);
+  }
+
+  .module-ghost {
+    --module-fill: var(--c-slot-fill);
+    --module-ink: var(--ink-muted);
+  }
+
+  .module-ghost::before {
+    background-color: var(--line-soft);
+  }
+
   .ap-tag {
     --_h: 1.75rem;
     --_slant: calc(var(--_h) * var(--cut-run));
@@ -143,6 +165,71 @@
       calc(100% - var(--notch-depth) * var(--cut-run)) 100%,
       calc(var(--notch-depth) * var(--cut-run)) 100%
     );
+  }
+
+  .dimension-bar {
+    --_h: 1rem;
+    --_run: calc(var(--_h) * var(--cut-run));
+    position: relative;
+    display: block;
+    block-size: var(--_h);
+    background-image: linear-gradient(var(--line), var(--line));
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 100% var(--bw-line);
+  }
+
+  .dimension-bar::before,
+  .dimension-bar::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inline-size: calc(var(--_run) + var(--bw-line));
+    background-color: var(--line);
+    clip-path: polygon(
+      var(--_run) 0,
+      calc(var(--_run) + var(--bw-line)) 0,
+      var(--bw-line) 100%,
+      0 100%
+    );
+  }
+
+  .dimension-bar::before {
+    inset-inline-start: 0;
+  }
+
+  .dimension-bar::after {
+    inset-inline-end: 0;
+  }
+
+  .dimension-bar[data-open='end']::after {
+    display: none;
+  }
+
+  .mounting-holes {
+    --_hole: calc(var(--hole-radius) * 3);
+    --_edge: 0.5rem;
+    background-image:
+      radial-gradient(
+        circle at var(--_edge) var(--_edge),
+        var(--line) var(--_hole),
+        transparent calc(var(--_hole) + 0.5px)
+      ),
+      radial-gradient(
+        circle at calc(100% - var(--_edge)) var(--_edge),
+        var(--line) var(--_hole),
+        transparent calc(var(--_hole) + 0.5px)
+      ),
+      radial-gradient(
+        circle at var(--_edge) calc(100% - var(--_edge)),
+        var(--line) var(--_hole),
+        transparent calc(var(--_hole) + 0.5px)
+      ),
+      radial-gradient(
+        circle at calc(100% - var(--_edge)) calc(100% - var(--_edge)),
+        var(--line) var(--_hole),
+        transparent calc(var(--_hole) + 0.5px)
+      );
   }
 
   .ink-1 {
@@ -201,6 +288,10 @@
   }
 
   .pegboard {
+    background-image: none;
+  }
+
+  .mounting-holes {
     background-image: none;
   }
 }

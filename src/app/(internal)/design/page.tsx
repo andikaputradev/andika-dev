@@ -1,23 +1,35 @@
-import { ThemeToggle } from '@/components/theme/theme-toggle';
-import { env } from '@/config/env';
+import { BoardHeader } from './_board/board-header';
+import { IconsSection } from './_board/icons-section';
+import { LogoSection } from './_board/logo-section';
+import { MotionSection } from './_board/motion-section';
+import { PaletteSection } from './_board/palette-section';
+import { PriceSection } from './_board/price-section';
+import { ShapesSection } from './_board/shapes-section';
+import { TypographySection } from './_board/typography-section';
 import { requireDesignGallery } from './gate';
+import { loadFontBytes, loadMotionTokens, loadTokenSheet } from './tokens-source';
 
 export default async function DesignPage() {
   await requireDesignGallery();
+  const [sheet, motionTokens, fontBytes] = await Promise.all([
+    loadTokenSheet(),
+    loadMotionTokens(),
+    loadFontBytes(),
+  ]);
   return (
-    <main id="konten-utama" className="mx-auto max-w-3xl px-6 py-16">
-      <h1 className="text-3xl font-semibold tracking-tight">Galeri desain</h1>
-      <p className="mt-4 text-muted-foreground">
-        Halaman internal untuk meninjau token, tipografi, dan komponen. Tidak tersedia di produksi
-        dan tidak diindeks mesin pencari.
-      </p>
-      <dl className="mt-8 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2 text-sm">
-        <dt className="font-medium">Tahap situs</dt>
-        <dd data-testid="site-stage">{env.SITE_STAGE}</dd>
-        <dt className="font-medium">Lingkungan</dt>
-        <dd data-testid="site-env">{env.VERCEL_ENV ?? 'lokal'}</dd>
-      </dl>
-      <ThemeToggle className="mt-8" />
+    <main id="konten-utama" className="board pegboard">
+      <div className="board-shell">
+        <div className="board-stack">
+          <BoardHeader />
+          <LogoSection sheet={sheet} />
+          <PaletteSection sheet={sheet} />
+          <TypographySection sheet={sheet} fontBytes={fontBytes} />
+          <ShapesSection />
+          <MotionSection tokens={motionTokens} />
+          <IconsSection />
+          <PriceSection />
+        </div>
+      </div>
     </main>
   );
 }

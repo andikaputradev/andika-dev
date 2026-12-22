@@ -10,6 +10,7 @@ import {
 } from '../../src/server/errors';
 import { createDatabaseJobLock } from '../../src/server/services/job-lock';
 import { createUnitOfWork, MissingAuditError } from '../../src/server/unit-of-work';
+import { publicRedirects } from '../../src/server/repositories/redirect-repository';
 import { createTestApp, owner, type TestApp } from './app';
 import { migratedDatabase } from './helpers';
 
@@ -101,6 +102,11 @@ describe('redirect', () => {
     expect(preview.rows.at(-1)).toMatchObject({ to: '/jasa' });
     expect((await pool.query('select 1 from redirects')).rowCount).toBe(0);
     expect(await redirects.importCsv(owner, csv)).toBe(3);
+    expect(await publicRedirects(handle.db)).toEqual([
+      { fromPath: '/lama', toPath: null, statusCode: 410 },
+      { fromPath: '/layanan', toPath: '/jasa', statusCode: 301 },
+      { fromPath: '/lompat', toPath: '/jasa', statusCode: 302 },
+    ]);
     const audit = await pool.query<{ metadata: unknown }>(
       "select metadata from audit_logs where action = 'redirect.import' order by created_at desc limit 1",
     );

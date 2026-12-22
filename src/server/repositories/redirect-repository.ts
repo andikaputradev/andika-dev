@@ -50,6 +50,20 @@ export async function redirectMap(db: DbExecutor): Promise<Map<string, string | 
   return new Map(rows.map((row) => [row.from, row.to]));
 }
 
+/** @public Kontrak baca Fase 4, lihat docs/phase3/handoff.md */
+export async function publicRedirects(
+  db: DbExecutor,
+): Promise<Pick<RedirectRecord, 'fromPath' | 'toPath' | 'statusCode'>[]> {
+  return db
+    .select({
+      fromPath: redirects.fromPath,
+      toPath: redirects.toPath,
+      statusCode: redirects.statusCode,
+    })
+    .from(redirects)
+    .orderBy(redirects.fromPath);
+}
+
 export async function findRedirect(
   db: DbExecutor,
   id: string,

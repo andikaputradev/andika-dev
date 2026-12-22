@@ -1,5 +1,6 @@
 import type { Pool } from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { serviceCategories } from '../../src/features/content/entities';
 import type { DatabaseHandle } from '../../src/server/db/database';
 import { expectSqlState, migratedDatabase } from './helpers';
 
@@ -175,6 +176,15 @@ describe('skema database', () => {
       ),
       '23514',
     );
+  });
+
+  it('menyamakan jenis layanan pada basis data dan aplikasi', async () => {
+    const result = await pool.query<{ name: string }>(
+      `select unnest(enum_range(null::service_category))::text as name`,
+    );
+    expect(result.rows.map((row) => row.name)).toEqual([...serviceCategories]);
+    expect(serviceCategories).toContain('keamanan_siber');
+    expect(serviceCategories).toContain('web3_blockchain');
   });
 
   it('melarang proyek portofolio terbit tanpa izin tercatat', async () => {

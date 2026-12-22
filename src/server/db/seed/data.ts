@@ -44,6 +44,24 @@ export const serviceSeeds: ServiceSeed[] = [
     sortOrder: 4,
     status: 'published',
   },
+  {
+    slug: 'keamanan-siber',
+    category: 'keamanan_siber',
+    name: 'Keamanan Siber Defensif',
+    summary:
+      'Tinjauan keamanan aplikasi web dan API, tinjauan kode, dan pengerasan konfigurasi dengan acuan OWASP. Hanya untuk sistem milik klien atau yang berizin tertulis.',
+    sortOrder: 5,
+    status: 'draft',
+  },
+  {
+    slug: 'web3-blockchain',
+    category: 'web3_blockchain',
+    name: 'Pengembangan Web3 dan Smart Contract',
+    summary:
+      'Smart contract Solidity, pengujian, integrasi dApp, dan tinjauan keamanan awal. Tidak menggantikan audit independen dan tidak mencakup nasihat investasi.',
+    sortOrder: 6,
+    status: 'draft',
+  },
 ];
 
 export const packageSeeds: PackageSeed[] = [

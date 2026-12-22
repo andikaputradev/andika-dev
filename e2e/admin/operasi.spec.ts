@@ -82,8 +82,8 @@ test('redirect yang membentuk putaran ditolak dan CSV situs lama dapat diimpor',
       Buffer.from('/admin/curang,/jasa,301\n'),
     ]),
   });
-  await expect(page.getByText('4 dari 5 baris siap diimpor.')).toBeVisible();
-  await page.getByRole('button', { name: 'Impor 4 redirect' }).click();
+  await expect(page.getByText('6 dari 7 baris siap diimpor.')).toBeVisible();
+  await page.getByRole('button', { name: 'Impor 6 redirect' }).click();
   await expect(page.getByText('/layanan/pembuatan-website').first()).toBeVisible();
 });
 

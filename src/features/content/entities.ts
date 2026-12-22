@@ -88,6 +88,8 @@ export const serviceCategories = [
   'aplikasi_android',
   'upload_play_store',
   'joki_koding',
+  'keamanan_siber',
+  'web3_blockchain',
 ] as const;
 export type ServiceCategory = (typeof serviceCategories)[number];
 
@@ -96,4 +98,6 @@ export const serviceCategoryLabels: Record<ServiceCategory, string> = {
   aplikasi_android: 'Pembuatan Aplikasi Android',
   upload_play_store: 'Upload Play Store',
   joki_koding: 'Joki Koding',
+  keamanan_siber: 'Keamanan Siber',
+  web3_blockchain: 'Web3 dan Blockchain',
 };

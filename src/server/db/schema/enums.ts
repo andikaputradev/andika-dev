@@ -11,6 +11,8 @@ export const serviceCategory = pgEnum('service_category', [
   'aplikasi_android',
   'upload_play_store',
   'joki_koding',
+  'keamanan_siber',
+  'web3_blockchain',
 ]);
 export const priceUnit = pgEnum('price_unit', [
   'per_project',

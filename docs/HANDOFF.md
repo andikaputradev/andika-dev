@@ -1,6 +1,6 @@
 # Ringkasan Serah Terima Proyek Andika Putra Dev
 
-- Status: siap digunakan untuk melanjutkan pekerjaan
+- Status: bagian 1 sampai 5 dan 9 tetap berlaku; bagian 6, 7, 10, dan 11 menggambarkan akhir Oktober 2026 dan **digantikan** docs/phase1/handoff.md serta docs/phase3/handoff.md
 - Tanggal: 2026-10-28
 - Sumber: seluruh berkas pada repositori ini (docs/phase0, docs/phase1, kode, riwayat git) dan keluaran perintah pada docs/phase1/verification-log.md
 - Alat: dokumen ini menggantikan konteks percakapan; verifikasi ulang apa pun yang bertanda [Belum diketahui] atau [Inferensi] sebelum dijadikan dasar keputusan

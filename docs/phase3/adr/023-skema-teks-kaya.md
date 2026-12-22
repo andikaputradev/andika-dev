@@ -15,7 +15,7 @@ ADR-013 membiarkan pilihan MDX atau basis data terbuka. Pemilik menulis dari pan
 - Batas: kedalaman 12, 5.000 simpul, 200.000 karakter.
 - Dua profil: `full` untuk artikel, `limited` untuk FAQ, layanan, dan produk.
 - Heading H2 sampai H4. H1 selalu judul halaman.
-- Teks polos, daftar isi, jumlah kata, dan waktu baca diturunkan di server saat menyimpan.
+- Jumlah kata dan waktu baca artikel dihitung server saat menyimpan. Teks polos dan daftar isi diturunkan dari dokumen lewat `deriveContent` saat diperlukan, sehingga tidak pernah berbeda dari isinya.
 - Satu renderer React tanpa `dangerouslySetInnerHTML`, dipakai pratinjau dan nanti halaman publik.
 - Gambar merujuk `mediaId`, bukan URL.
 

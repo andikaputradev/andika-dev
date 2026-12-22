@@ -33,7 +33,7 @@ export function LeadFilters() {
       role="search"
       aria-label="Saring leads"
       aria-busy={pending}
-      className="grid items-end gap-3 md:grid-cols-3 lg:grid-cols-6"
+      className="grid grid-cols-[repeat(auto-fit,minmax(min(11rem,100%),1fr))] items-end gap-3"
       onSubmit={(event) => {
         event.preventDefault();
         void setParams({ ...draft, q: draft.q.trim(), utm: draft.utm.trim(), page: 1 });

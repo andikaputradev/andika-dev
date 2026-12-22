@@ -72,3 +72,35 @@ for (const theme of ['light', 'dark'] as const) {
     }
   }
 }
+
+for (const width of [768, 1024, 1280]) {
+  test(`isian tidak saling bertumpuk pada lebar ${String(width)}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const route of routes) {
+      const path = typeof route === 'string' ? route : route();
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+      const collisions = await page.evaluate(() => {
+        const controls = [...document.querySelectorAll<HTMLElement>('main input, main select')]
+          .filter((control) => control.checkVisibility() && control.offsetWidth > 1)
+          .map((control) => ({
+            name: control.getAttribute('name') ?? control.id,
+            box: control.getBoundingClientRect(),
+          }));
+        return controls.flatMap((a, index) =>
+          controls
+            .slice(index + 1)
+            .filter(
+              (b) =>
+                a.box.left < b.box.right - 0.5 &&
+                b.box.left < a.box.right - 0.5 &&
+                a.box.top < b.box.bottom - 0.5 &&
+                b.box.top < a.box.bottom - 0.5,
+            )
+            .map((b) => `${a.name} dengan ${b.name}`),
+        );
+      });
+      expect(collisions, `isian bertumpuk pada ${path}`).toEqual([]);
+    }
+  });
+}

@@ -20,6 +20,7 @@
 | [025](025-riwayat-versi.md)                   | Riwayat versi berupa salinan penuh, 20 terakhir                                | diterima                         | tinggi                                                                         |
 | [026](026-titik-fokus.md)                     | Titik fokus otomatis, bukan manual                                             | diterima, ditinjau ulang pada C1 | sedang                                                                         |
 | [027](027-jalur-mutasi-tunggal.md)            | Satu jalur mutasi: defineAction, layanan, uow.mutate, dan tag cache            | diterima                         | tinggi                                                                         |
+| [028](028-layanan-keamanan-siber-dan-web3.md) | Keamanan Siber dan Web3 dipertahankan sebagai jenis layanan                    | diterima, diputuskan pemilik     | tinggi untuk skema, [Belum diketahui] untuk kesiapan operasional               |
 
 | ADR lama                                               | Hubungan              |
 | ------------------------------------------------------ | --------------------- |

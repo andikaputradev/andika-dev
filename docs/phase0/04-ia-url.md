@@ -1,6 +1,6 @@
 # 04 Arsitektur Informasi dan Peta URL
 
-- Status: siap disetujui (keputusan gerbang 2: peta URL)
+- Status: siap disetujui (keputusan gerbang 2: peta URL); jumlah halaman layanan diubah menjadi enam oleh ADR-028 (docs/phase3/adr)
 - Tanggal: 2026-10-25
 - Sumber: brief Fase 0 (WP5); registry npm untuk versi Next.js 16.4.3 (https://registry.npmjs.org, diakses 2026-10-25); analisis struktur naz-media.com (https://naz-media.com, diakses 2026-10-25, hanya struktur)
 - Alat: web_fetch, tinjauan meja

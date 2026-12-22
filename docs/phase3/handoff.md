@@ -2,7 +2,7 @@
 
 - Status: kode dan dokumentasi selesai; checkpoint C1 sampai C3 menunggu pemilik
 - Tanggal: 2026-12-22
-- Sumber: kode pada cabang `claude/nifty-gauss-m1wbqa`; ADR 017 sampai 027
+- Sumber: kode pada cabang `claude/nifty-gauss-m1wbqa`; ADR 017 sampai 028
 - Alat: tinjauan kode, pengujian lokal
 
 Dokumen ini adalah kontrak antara panel admin dan halaman publik. Fase 4 memakai fungsi di bawah dan tidak menulis kueri konten sendiri.
@@ -80,9 +80,10 @@ Panel hanya membaca dan menindaklanjuti. Fase 4 menulis jalur masuknya: formulir
 1. Seluruh halaman publik, metadata, JSON-LD, sitemap, dan robots.
 2. Rute `/api/pratinjau` dan penerapan redirect.
 3. Formulir leads dan kebijakan privasi, termasuk transfer data ke luar Indonesia.
-4. Pemindahan empat artikel situs lama.
-5. Peninjauan CSP publik (ADR-018).
-6. Peralihan domain menurut `docs/runbooks/08-peralihan-domain.md`.
+4. Pemindahan empat artikel situs lama, serta naskah dan tanya jawab dua halaman layanan (Keamanan Siber, Web3).
+5. Enam halaman layanan, bukan empat seperti peta URL Fase 0 (ADR-028). Formulir leads menanyakan kepemilikan atau izin tertulis bila layanan yang dipilih Keamanan Siber.
+6. Peninjauan CSP publik (ADR-018).
+7. Peralihan domain menurut `docs/runbooks/08-peralihan-domain.md`.
 
 ## 11. Yang belum terbukti
 

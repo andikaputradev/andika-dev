@@ -1,6 +1,6 @@
 # Log Verifikasi Fase 3
 
-- Status: gerbang teknis lokal lulus pada SHA 55e990c; gerbang yang memerlukan pemilik [Belum diketahui]
+- Status: gerbang teknis lokal lulus pada SHA 0f702c9; gerbang yang memerlukan pemilik [Belum diketahui]
 - Tanggal: 2026-12-22
 - Sumber: keluaran perintah di sandbox agen dan GitHub Actions
 - Alat: Node 24.24.0, pnpm 12.15.0, PostgreSQL 16 lokal, npm registry, GitHub REST API, Vercel API (hanya baca)
@@ -133,7 +133,7 @@ Satu kegagalan e2e pada pengurutan FAQ dengan papan ketik pernah muncul sekali s
 | Axe semua rute admin, dua tema, 390 dan 1440                       | lulus lokal       | e2e `aksesibilitas.spec.ts`                                                                                                        |
 | Nol pelanggaran CSP                                                | lulus lokal       | setiap tes e2e admin gagal bila peristiwa `securitypolicyviolation` muncul; build uji, bukan preview                               |
 | Cakupan, laporan bundel, editor di luar rute lain                  | lulus lokal       | bagian 4                                                                                                                           |
-| Dokumentasi P16 dan ADR                                            | selesai           | docs/admin, docs/runbooks, docs/security, docs/privacy, ADR-017 sampai ADR-027                                                     |
+| Dokumentasi P16 dan ADR                                            | selesai           | docs/admin, docs/runbooks, docs/security, docs/privacy, ADR-017 sampai ADR-028                                                     |
 | GitHub Actions                                                     | [Belum diketahui] | alur hanya berjalan pada pull request dan `main`                                                                                   |
 | Uji kontrak Cloudinary langsung                                    | [Belum diketahui] | kredensial milik pemilik; host ditolak sandbox. Dampak: unggah, tanda tangan, dan transformasi nyata belum terbukti                |
 | Pengaturan Console Cloudinary                                      | [Belum diketahui] | hanya pemilik yang dapat memeriksa. Dampak: tanpa Strict Transformations, transformasi bebas dapat menghabiskan kuota              |
@@ -143,3 +143,16 @@ Satu kegagalan e2e pada pengurutan FAQ dengan papan ketik pernah muncul sekali s
 | Persetujuan C1, C2, dan C3                                         | [Belum diketahui] | docs/phase3/tinjauan                                                                                                               |
 
 Semua baris [Belum diketahui] tercantum pada docs/phase3/owner-actions.md.
+
+## 8. Tambahan layanan Keamanan Siber dan Web3 (ADR-028)
+
+SHA 0f702c9, 2026-12-22. Simulasi CI diulang pada klon bersih; langkah yang tidak saling bergantung dijalankan bersamaan, isinya tetap sama.
+
+| Pemeriksaan                                                      | Hasil                                                                                                               |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Tes baru pada kode lama                                          | keluar 1: 4 gagal, 14 lulus, sesuai harapan                                                                         |
+| Tes yang sama pada kode baru                                     | keluar 0: 18 lulus                                                                                                  |
+| Migrasi dan seed di atas basis data versi sebelumnya yang berisi | keluar 0; sidik isi keempat layanan lama sama sebelum dan sesudah; dua layanan baru berstatus draf dengan nol paket |
+| Seluruh langkah alur CI, kecuali pemasangan peramban             | keluar 0: 602 tes, 71 e2e, cakupan baris 89,85%                                                                     |
+
+Jumlah pada bagian 5 (4 layanan, 4 migrasi) kini menjadi 6 layanan dan 5 migrasi.

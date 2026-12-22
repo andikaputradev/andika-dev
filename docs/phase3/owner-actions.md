@@ -69,25 +69,27 @@ openssl rand -base64 48
 
 ## D. Keputusan konten
 
-| No  | Keputusan                                                          | Alasan                                                     |
-| --- | ------------------------------------------------------------------ | ---------------------------------------------------------- |
-| 15  | Path publik produk digital, atau produk tidak punya halaman publik | tidak ada di peta URL Fase 0; agen dilarang mengarang path |
-| 16  | Setuju bahwa jumlah layanan dapat ditambah                         | batas satu layanan per kategori sudah dilonggarkan (D3-19) |
-| 17  | Tujuan redirect untuk URL situs lama yang tidak punya padanan      | lihat tabel berikut                                        |
+| No  | Keputusan                                                                                                                                        | Alasan                                                                    |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| 15  | Path publik produk digital, atau produk tidak punya halaman publik                                                                               | tidak ada di peta URL Fase 0; agen dilarang mengarang path                |
+| 16  | Setuju bahwa jumlah layanan dapat ditambah                                                                                                       | batas satu layanan per kategori sudah dilonggarkan (D3-19)                |
+| 17  | Tujuan redirect untuk `/hwpos`                                                                                                                   | satu-satunya alamat lama yang belum punya padanan                         |
+| 35  | Isi paket, harga, dan SEO untuk **Keamanan Siber** dan **Web3**, lalu terbitkan                                                                  | keduanya masih draf; tanpa ini redirect dari situs lama berakhir pada 404 |
+| 36  | Pastikan kesanggupan yang tertulis di situs lama: tingkat OWASP ASVS yang dapat dikerjakan, dan alat uji smart contract yang benar-benar dipakai | situs lama menandai keduanya belum diverifikasi                           |
 
 Rute situs lama dibaca dari kode repositori `andikaputradev/andikadev` SHA 1618ca1. Kolom padanan adalah usulan. [Inferensi]
 
-| URL lama                                                  | Usulan tujuan                      |
-| --------------------------------------------------------- | ---------------------------------- |
-| `/layanan`                                                | `/jasa`                            |
-| `/layanan/pembuatan-website`                              | `/jasa/pembuatan-website`          |
-| `/layanan/pembuatan-aplikasi`                             | `/jasa/pembuatan-aplikasi-android` |
-| `/layanan/upload-play-store`                              | `/jasa/upload-play-store`          |
-| `/layanan/keamanan-siber`                                 | belum ada padanan, putuskan        |
-| `/layanan/web3-blockchain`                                | belum ada padanan, putuskan        |
-| `/hwpos`                                                  | belum ada padanan, putuskan        |
-| `/blog/<slug>` (empat artikel)                            | path sama bila artikel dipindahkan |
-| `/`, `/blog`, `/tentang`, `/kontak`, `/kebijakan-privasi` | path sama                          |
+| URL lama                                                  | Usulan tujuan                               |
+| --------------------------------------------------------- | ------------------------------------------- |
+| `/layanan`                                                | `/jasa`                                     |
+| `/layanan/pembuatan-website`                              | `/jasa/pembuatan-website`                   |
+| `/layanan/pembuatan-aplikasi`                             | `/jasa/pembuatan-aplikasi-android`          |
+| `/layanan/upload-play-store`                              | `/jasa/upload-play-store`                   |
+| `/layanan/keamanan-siber`                                 | `/jasa/keamanan-siber` (diputuskan, D3-34)  |
+| `/layanan/web3-blockchain`                                | `/jasa/web3-blockchain` (diputuskan, D3-34) |
+| `/hwpos`                                                  | belum ada padanan, putuskan                 |
+| `/blog/<slug>` (empat artikel)                            | path sama bila artikel dipindahkan          |
+| `/`, `/blog`, `/tentang`, `/kontak`, `/kebijakan-privasi` | path sama                                   |
 
 ## E. Pembuktian pada layanan nyata (membuka C1)
 
@@ -134,10 +136,10 @@ Ulangi tugas 25 hanya dengan papan ketik, dan sekali lagi dengan pembaca layar (
 
 ## G. Peninjauan akhir (membuka C3)
 
-| No  | Tindakan                                                                   | Alasan                                              |
-| --- | -------------------------------------------------------------------------- | --------------------------------------------------- |
-| 30  | Baca `docs/security/threat-model.md`, bagian risiko residual               | lima risiko diterima atas nama Anda                 |
-| 31  | Putuskan masa simpan leads dan log audit                                   | 12 bulan dan 24 bulan masih [Asumsi]                |
-| 32  | Putuskan pemantauan galat (Sentry atau log Vercel saja)                    | memengaruhi penerima data dan CSP                   |
-| 33  | Impor `docs/phase3/redirect-situs-lama.csv` setelah tindakan 17 diputuskan | redirect tersimpan sekarang, bekerja setelah Fase 4 |
-| 34  | Setujui atau tolak paket tinjauan pada `docs/phase3/tinjauan`              | persetujuan dicatat pada decision-log.md            |
+| No  | Tindakan                                                                       | Alasan                                              |
+| --- | ------------------------------------------------------------------------------ | --------------------------------------------------- |
+| 30  | Baca `docs/security/threat-model.md`, bagian risiko residual                   | lima risiko diterima atas nama Anda                 |
+| 31  | Putuskan masa simpan leads dan log audit                                       | 12 bulan dan 24 bulan masih [Asumsi]                |
+| 32  | Putuskan pemantauan galat (Sentry atau log Vercel saja)                        | memengaruhi penerima data dan CSP                   |
+| 33  | Impor `docs/phase3/redirect-situs-lama.csv` setelah tindakan 17 dan 35 selesai | redirect tersimpan sekarang, bekerja setelah Fase 4 |
+| 34  | Setujui atau tolak paket tinjauan pada `docs/phase3/tinjauan`                  | persetujuan dicatat pada decision-log.md            |

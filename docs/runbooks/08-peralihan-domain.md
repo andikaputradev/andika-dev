@@ -8,7 +8,8 @@ Keadaan pada 2026-12-22: andikadev.com dilayani proyek Vercel `andikadev` dari r
 
 - [ ] Halaman publik Fase 4 selesai, `SITE_STAGE=live` diuji di preview.
 - [ ] Keempat artikel situs lama sudah dipindahkan dengan slug yang sama.
-- [ ] Tujuan untuk `/layanan/keamanan-siber`, `/layanan/web3-blockchain`, dan `/hwpos` sudah diputuskan.
+- [ ] Layanan Keamanan Siber dan Web3 sudah **terbit**. Selama masih draf, redirect dari alamat lamanya berakhir pada 404.
+- [ ] Tujuan untuk `/hwpos` sudah diputuskan.
 - [ ] `docs/phase3/redirect-situs-lama.csv` diimpor ke basis data produksi lewat panel.
 - [ ] Pemulihan Neon pernah diuji.
 - [ ] TTL DNS diperiksa; akses ke registrar dan Vercel siap.

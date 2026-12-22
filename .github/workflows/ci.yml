@@ -130,5 +130,6 @@ jobs:
           node-version: 24.x
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm exec next typegen
       - name: Typecheck dengan TypeScript 7 (tidak memblokir)
         run: pnpm dlx typescript@7.0.2 --noEmit -p tsconfig.json

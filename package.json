@@ -13,7 +13,7 @@
     "build": "node --conditions=react-server --import tsx scripts/build.ts",
     "build:e2e": "node --import tsx scripts/build-e2e.ts",
     "start": "next start",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

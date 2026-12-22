@@ -23,7 +23,7 @@ export function AuditFilters({
       role="search"
       aria-label="Saring log audit"
       aria-busy={pending}
-      className="grid grid-cols-[repeat(auto-fit,minmax(min(11rem,100%),1fr))] items-end gap-3"
+      className="grid items-end gap-3 md:grid-cols-3 xl:grid-cols-5"
       onSubmit={(event) => {
         event.preventDefault();
         void setParams({ dari, sampai, page: 1 });

@@ -53,6 +53,7 @@ const actionLabels: Readonly<Record<string, string>> = {
   'auth.backup_codes_regenerated': 'Membuat ulang kode pemulihan',
   'auth.other_sessions_revoked': 'Mengeluarkan sesi lain',
   'auth.owner_created': 'Membuat akun pemilik',
+  'auth.owner_reset': 'Mengatur ulang akun pemilik',
   'auth.totp_enabled': 'Mengaktifkan autentikator',
 };
 

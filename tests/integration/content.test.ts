@@ -9,6 +9,11 @@ import { emptyTestimonial } from '../../src/features/testimonials/schemas';
 import { docFromText } from '../../src/features/content/rich-text/transform';
 import type { DatabaseHandle } from '../../src/server/db/database';
 import { ConflictError, NotFoundError, ValidationError } from '../../src/server/errors';
+import {
+  findVisible,
+  listVisible,
+  sitemapEntries,
+} from '../../src/server/repositories/content/public-reads';
 import { createTestApp, owner, uploadImage, type TestApp } from './app';
 import { migratedDatabase } from './helpers';
 
@@ -660,5 +665,91 @@ describe('gerbang khusus entitas', () => {
         'publicationPermission',
       ]),
     );
+  });
+});
+
+describe('kontrak baca publik', () => {
+  const at = (value: string) => new Date(value);
+  const page = { page: 1, pageSize: 10 };
+
+  it('hanya memperlihatkan konten yang sudah waktunya, tepat pada batas detik', async () => {
+    const { content } = app.services;
+    const cover = await uploadImage(app);
+    const scheduled = await content.save(owner, {
+      entity: 'article',
+      id: null,
+      version: null,
+      input: article(cover.id),
+      intent: { kind: 'schedule', at: at('2026-12-02T03:00:00.000Z') },
+    });
+    await content.save(owner, {
+      entity: 'article',
+      id: null,
+      version: null,
+      input: article(cover.id, { title: 'Masih Draf Saja', slug: 'masih-draf' }),
+      intent: { kind: 'save' },
+    });
+    const before = at('2026-12-02T02:59:59.999Z');
+    const due = at('2026-12-02T03:00:00.000Z');
+    expect((await listVisible(handle.db, 'article', { ...page, now: before })).total).toBe(0);
+    expect(await findVisible(handle.db, 'article', 'cara-memilih-domain', before)).toBeUndefined();
+    const visible = await listVisible(handle.db, 'article', { ...page, now: due });
+    expect(visible.items).toMatchObject([
+      { id: scheduled.id, publishedAt: due, content: { title: 'Cara Memilih Domain' } },
+    ]);
+    expect(await findVisible(handle.db, 'article', 'cara-memilih-domain', due)).toMatchObject({
+      slug: 'cara-memilih-domain',
+    });
+    expect(await findVisible(handle.db, 'article', 'masih-draf', due)).toBeUndefined();
+    await content.transition(
+      owner,
+      { entity: 'article', id: scheduled.id, version: 1 },
+      { kind: 'trash' },
+    );
+    expect((await listVisible(handle.db, 'article', { ...page, now: due })).total).toBe(0);
+  });
+
+  it('membuang bukti persetujuan dan data internal dari testimoni', async () => {
+    await app.services.content.save(owner, {
+      entity: 'testimonial',
+      id: null,
+      version: null,
+      input: {
+        ...emptyTestimonial,
+        authorName: 'Contoh Pemberi',
+        quote: 'Kalimat contoh khusus untuk pengujian.',
+        consentStatus: 'granted',
+        consentDate: '2026-11-30',
+        consentNote: 'Catatan izin internal',
+        evidenceRef: 'arsip/uji-001',
+      },
+      intent: { kind: 'publish' },
+    });
+    const now = app.clock.now();
+    const { items } = await listVisible(handle.db, 'testimonial', { ...page, now });
+    expect(items).toHaveLength(1);
+    expect(JSON.stringify(items)).not.toMatch(/arsip|izin internal|consent|evidence/);
+    expect(await findVisible(handle.db, 'testimonial', 'apa-saja', now)).toBeUndefined();
+  });
+
+  it('menyusun sitemap tanpa noindex, canonical ke halaman lain, dan produk', async () => {
+    const { content } = app.services;
+    const cover = await uploadImage(app);
+    const publish = (slug: string, patch: Partial<ArticleInput>) =>
+      content.save(owner, {
+        entity: 'article',
+        id: null,
+        version: null,
+        input: article(cover.id, { title: `Artikel ${slug}`, slug, seoTitle: slug, ...patch }),
+        intent: { kind: 'publish' },
+      });
+    await publish('biasa', {});
+    await publish('canonical-sendiri', {
+      canonicalUrl: 'https://andikadev.test/blog/canonical-sendiri',
+    });
+    await publish('canonical-lain', { canonicalUrl: 'https://andikadev.test/blog/biasa' });
+    await publish('tanpa-indeks', { noindex: true });
+    const entries = await sitemapEntries(handle.db, 'https://andikadev.test', app.clock.now());
+    expect(entries.map((entry) => entry.path)).toEqual(['/blog/biasa', '/blog/canonical-sendiri']);
   });
 });

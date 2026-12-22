@@ -125,7 +125,6 @@ function metaColumns(entity: ContentEntity) {
   };
 }
 
-/** @public Kontrak baca Fase 4, lihat docs/phase3/handoff.md */
 export function visibleNow(entity: ContentEntity, now: Date): SQL | undefined {
   const table = tableOf(entity);
   return and(
@@ -133,6 +132,78 @@ export function visibleNow(entity: ContentEntity, now: Date): SQL | undefined {
     inArray(table.status, ['scheduled', 'published']),
     lte(table.publishedAt, now),
   );
+}
+
+export type VisibleItem = Pick<RecordMeta, 'id' | 'title' | 'slug' | 'updatedAt'> & {
+  publishedAt: Date;
+};
+
+const visibleOrder = (entity: ContentEntity): SQL[] => {
+  const table = tableOf(entity);
+  return entity === 'article'
+    ? [desc(table.publishedAt), desc(table.id)]
+    : [asc(table.sortOrder), desc(table.publishedAt), desc(table.id)];
+};
+
+function visibleColumns(entity: ContentEntity) {
+  const table = tableOf(entity);
+  return {
+    id: table.id,
+    title: titleOf(entity),
+    slug: slugOf(entity),
+    updatedAt: table.updatedAt,
+    publishedAt: sql<Date>`${table.publishedAt}`.mapWith(table.publishedAt),
+  };
+}
+
+export async function visiblePage(
+  db: DbExecutor,
+  entity: ContentEntity,
+  query: PageRequest & { now: Date },
+): Promise<Page<VisibleItem>> {
+  const table = tableOf(entity);
+  const where = visibleNow(entity, query.now);
+  return paginate(
+    query,
+    () => db.$count(table, where),
+    (limit, offset) =>
+      db
+        .select(visibleColumns(entity))
+        .from(table)
+        .where(where)
+        .orderBy(...visibleOrder(entity))
+        .limit(limit)
+        .offset(offset),
+  );
+}
+
+export async function visibleBySlug(
+  db: DbExecutor,
+  entity: ContentEntity,
+  slug: string,
+  now: Date,
+): Promise<VisibleItem | undefined> {
+  const table = tableOf(entity);
+  if (tables[entity].slug === null) return undefined;
+  const rows = await db
+    .select(visibleColumns(entity))
+    .from(table)
+    .where(and(eq(table.slug, slug), visibleNow(entity, now)))
+    .limit(1);
+  return rows[0];
+}
+
+export async function indexableItems(
+  db: DbExecutor,
+  entity: (typeof seoEntities)[number],
+  now: Date,
+): Promise<{ slug: string; updatedAt: Date; canonicalUrl: string | null }[]> {
+  const table = tableOf(entity);
+  return db
+    .select({ slug: table.slug, updatedAt: table.updatedAt, canonicalUrl: table.canonicalUrl })
+    .from(table)
+    .where(and(visibleNow(entity, now), eq(table.noindex, false)))
+    .orderBy(asc(table.slug));
 }
 
 export async function getMeta(
@@ -579,7 +650,7 @@ export async function publicTargets(
   return found;
 }
 
-const seoEntities = ['service', 'product', 'project', 'article'] as const;
+export const seoEntities = ['service', 'product', 'project', 'article'] as const;
 
 export async function duplicateFacts(
   db: DbExecutor,

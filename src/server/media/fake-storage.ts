@@ -28,14 +28,14 @@ const storedSchema = z.object({
   createdAt: z.coerce.date(),
 });
 
-export interface FakeUpload {
+interface FakeUpload {
   params: Record<string, string>;
   apiKey: string;
   signature: string;
   file: Buffer;
 }
 
-export type FakeUploadResult =
+type FakeUploadResult =
   { ok: true; resource: StoredResource } | { ok: false; status: number; message: string };
 
 export interface FakeMediaStorage extends MediaStorage {
@@ -43,7 +43,7 @@ export interface FakeMediaStorage extends MediaStorage {
   readFile: (publicId: string) => Promise<{ bytes: Buffer; type: string } | undefined>;
 }
 
-export function assertFakeAllowed(deployed: boolean): void {
+function assertFakeAllowed(deployed: boolean): void {
   if (deployed) {
     throw new Error('Penyimpanan media palsu dilarang pada preview dan produksi');
   }
@@ -78,7 +78,9 @@ export function createFakeStorage(
 
   async function allMeta(): Promise<StoredResource[]> {
     await mkdir(directory, { recursive: true });
-    const names = (await readdir(directory)).filter((name) => name.endsWith('.json')).sort();
+    const names = (await readdir(/* turbopackIgnore: true */ directory))
+      .filter((name) => name.endsWith('.json'))
+      .sort();
     const items = await Promise.all(names.map((name) => readMeta(join(directory, name))));
     return items.filter((item) => item !== undefined);
   }

@@ -7,7 +7,7 @@ import { emptySeo, seoShape } from '@/features/content/seo-input';
 import { optionalText, rupiahField, slugField, sortOrderField, text } from '@/lib/validation';
 import { priceUnits } from './model';
 
-export const packageInputSchema = z
+const packageInputSchema = z
   .object({
     id: z.uuid().nullable(),
     name: text(2, 80),

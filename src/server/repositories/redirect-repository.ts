@@ -6,7 +6,7 @@ import { likePattern } from './content/lifecycle';
 import { paginate, type Page, type PageRequest } from './pagination';
 
 export type RedirectRecord = typeof redirects.$inferSelect;
-export type RedirectSource = RedirectRecord['source'];
+type RedirectSource = RedirectRecord['source'];
 
 export interface RedirectListQuery extends PageRequest {
   q: string;

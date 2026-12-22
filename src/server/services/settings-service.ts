@@ -150,5 +150,3 @@ export function createSettingsService({ uow, clock }: { uow: UnitOfWork; clock: 
     },
   };
 }
-
-export type SettingsService = ReturnType<typeof createSettingsService>;

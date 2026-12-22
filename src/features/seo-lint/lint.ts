@@ -10,7 +10,7 @@ import { SLUG_PATTERN } from '@/lib/slug';
 import { characterCount, isHttpsUrl } from '@/lib/validation';
 import { genericAnchors, seoThresholds } from './config';
 
-export interface LintImage {
+interface LintImage {
   field: string;
   alt: string | null;
   decorative: boolean;

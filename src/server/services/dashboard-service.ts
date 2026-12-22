@@ -85,5 +85,3 @@ export function createDashboardService(deps: {
       ),
   };
 }
-
-export type DashboardService = ReturnType<typeof createDashboardService>;

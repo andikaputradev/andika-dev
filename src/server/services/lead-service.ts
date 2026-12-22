@@ -83,7 +83,7 @@ function cellFor(lead: LeadRecord, column: LeadExportColumn): string | null {
   }
 }
 
-export function replyMessage(lead: LeadRecord, brandName: string): string {
+function replyMessage(lead: LeadRecord, brandName: string): string {
   const firstName = lead.name.trim().split(/\s+/)[0] ?? '';
   const topic =
     lead.serviceCategory === null ? '' : ` tentang ${serviceCategoryLabels[lead.serviceCategory]}`;

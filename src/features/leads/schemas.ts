@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { text } from '@/lib/validation';
 import { leadExportColumns, leadStatuses } from './model';
 
-export const leadFilterSchema = z.object({
+const leadFilterSchema = z.object({
   q: z.string().max(100),
   status: z.enum(leadStatuses).nullable(),
   from: z.iso.date().nullable(),

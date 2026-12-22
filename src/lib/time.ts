@@ -1,4 +1,4 @@
-export const SITE_TIME_ZONE = 'Asia/Jakarta';
+const SITE_TIME_ZONE = 'Asia/Jakarta';
 const OFFSET = '+07:00';
 const DAY_MS = 86_400_000;
 

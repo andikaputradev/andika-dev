@@ -4,7 +4,7 @@ import { RateLimitedError } from '@/server/errors';
 import type { RateLimiter } from '@/server/ports/rate-limiter';
 import { incrementWindow } from '@/server/repositories/rate-limit-repository';
 
-export function windowStartFor(now: Date, windowSeconds: number): Date {
+function windowStartFor(now: Date, windowSeconds: number): Date {
   const size = windowSeconds * 1000;
   return new Date(Math.floor(now.getTime() / size) * size);
 }

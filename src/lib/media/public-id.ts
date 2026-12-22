@@ -55,7 +55,7 @@ export function assertPublicIdInEnv(publicId: string, namespace: MediaNamespace)
   }
 }
 
-export function stripExtension(fileName: string): string {
+function stripExtension(fileName: string): string {
   return fileName.replace(/\.[A-Za-z0-9]{1,5}$/, '');
 }
 

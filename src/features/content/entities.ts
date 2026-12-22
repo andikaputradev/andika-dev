@@ -1,7 +1,6 @@
 import type { ContentEntity } from '@/lib/routes';
 
-export const contentStatuses = ['draft', 'scheduled', 'published', 'archived'] as const;
-export type ContentStatus = (typeof contentStatuses)[number];
+export type ContentStatus = 'draft' | 'scheduled' | 'published' | 'archived';
 
 export interface EntityInfo {
   label: string;

@@ -1,4 +1,4 @@
-export interface JobLease {
+interface JobLease {
   runId: string;
 }
 

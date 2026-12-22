@@ -15,13 +15,13 @@ export interface DeliverableAsset {
 
 const FAKE_BASE = '/api/test/media-file';
 
-export function deliveryBase(cloudName: string): string {
+function deliveryBase(cloudName: string): string {
   return cloudName === FAKE_CLOUD_NAME
     ? FAKE_BASE
     : `https://res.cloudinary.com/${encodeURIComponent(cloudName)}`;
 }
 
-export function encodePublicId(publicId: string): string {
+function encodePublicId(publicId: string): string {
   return publicId.split('/').map(encodeURIComponent).join('/');
 }
 

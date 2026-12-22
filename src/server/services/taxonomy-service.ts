@@ -109,5 +109,3 @@ export function createTaxonomyService({ uow, clock }: { uow: UnitOfWork; clock: 
     },
   };
 }
-
-export type TaxonomyService = ReturnType<typeof createTaxonomyService>;

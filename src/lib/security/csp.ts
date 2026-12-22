@@ -1,4 +1,4 @@
-export type CspVariant = 'public' | 'admin' | 'preview';
+type CspVariant = 'public' | 'admin' | 'preview';
 
 interface CspOptions {
   variant: CspVariant;

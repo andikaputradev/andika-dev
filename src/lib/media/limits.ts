@@ -1,5 +1,5 @@
-export const imageFormats = ['jpg', 'jpeg', 'png', 'webp', 'avif'] as const;
-export const videoFormats = ['mp4', 'webm'] as const;
+const imageFormats = ['jpg', 'jpeg', 'png', 'webp', 'avif'] as const;
+const videoFormats = ['mp4', 'webm'] as const;
 
 export type MediaKind = 'image' | 'video';
 

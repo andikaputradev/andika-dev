@@ -302,5 +302,3 @@ export function createJobService(deps: JobServiceDeps) {
     },
   };
 }
-
-export type JobService = ReturnType<typeof createJobService>;

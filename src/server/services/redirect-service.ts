@@ -296,5 +296,3 @@ export function createRedirectService({ uow, clock }: { uow: UnitOfWork; clock: 
       }),
   };
 }
-
-export type RedirectService = ReturnType<typeof createRedirectService>;

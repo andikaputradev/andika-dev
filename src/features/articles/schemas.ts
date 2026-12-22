@@ -7,9 +7,9 @@ import { emptySeo, seoShape } from '@/features/content/seo-input';
 import { slugify } from '@/lib/slug';
 import { optionalId, optionalText, slugField, text } from '@/lib/validation';
 
-export const articleTypes = ['artikel', 'pilar'] as const;
+const articleTypes = ['artikel', 'pilar'] as const;
 
-export function normalizeTag(value: string): string {
+function normalizeTag(value: string): string {
   return value.normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase();
 }
 

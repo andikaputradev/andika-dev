@@ -3,7 +3,7 @@ import { isInternalPath, splitInternalHref } from '@/features/content/rich-text/
 export const redirectCodes = [301, 302, 307, 308, 410] as const;
 export type RedirectCode = (typeof redirectCodes)[number];
 
-export const reservedPrefixes = ['/admin', '/api', '/_next', '/design'] as const;
+const reservedPrefixes = ['/admin', '/api', '/_next', '/design'] as const;
 
 export const allowedRedirectHosts = ['wa.me', 'play.google.com', 'github.com'] as const;
 

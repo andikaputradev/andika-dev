@@ -125,6 +125,7 @@ function metaColumns(entity: ContentEntity) {
   };
 }
 
+/** @public Kontrak baca Fase 4, lihat docs/phase3/handoff.md */
 export function visibleNow(entity: ContentEntity, now: Date): SQL | undefined {
   const table = tableOf(entity);
   return and(
@@ -412,21 +413,6 @@ export async function expiredTrash(
     .where(lte(table.deletedAt, deletedBefore))
     .orderBy(asc(table.deletedAt))
     .limit(limit);
-}
-
-export async function nextScheduledAt(
-  db: DbExecutor,
-  entity: ContentEntity,
-  now: Date,
-): Promise<Date | null> {
-  const table = tableOf(entity);
-  const rows = await db
-    .select({ at: table.publishedAt })
-    .from(table)
-    .where(and(isNull(table.deletedAt), eq(table.status, 'scheduled'), gt(table.publishedAt, now)))
-    .orderBy(asc(table.publishedAt))
-    .limit(1);
-  return rows[0]?.at ?? null;
 }
 
 export interface TaggedMeta extends RecordMeta {

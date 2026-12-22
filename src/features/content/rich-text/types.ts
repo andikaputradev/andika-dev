@@ -23,9 +23,8 @@ export type CodeLanguage = (typeof codeLanguages)[number];
 export const calloutVariants = ['info', 'tips', 'peringatan'] as const;
 export type CalloutVariant = (typeof calloutVariants)[number];
 
-export type SimpleMark =
-  { type: 'bold' } | { type: 'italic' } | { type: 'strike' } | { type: 'code' };
-export interface LinkMark {
+type SimpleMark = { type: 'bold' } | { type: 'italic' } | { type: 'strike' } | { type: 'code' };
+interface LinkMark {
   type: 'link';
   attrs: { href: string };
 }
@@ -36,12 +35,12 @@ export interface TextNode {
   text: string;
   marks?: Mark[] | undefined;
 }
-export interface HardBreakNode {
+interface HardBreakNode {
   type: 'hardBreak';
 }
 export type InlineNode = TextNode | HardBreakNode;
 
-export interface ParagraphNode {
+interface ParagraphNode {
   type: 'paragraph';
   content?: InlineNode[] | undefined;
 }
@@ -54,25 +53,25 @@ export interface ListItemNode {
   type: 'listItem';
   content: BlockNode[];
 }
-export interface BulletListNode {
+interface BulletListNode {
   type: 'bulletList';
   content: ListItemNode[];
 }
-export interface OrderedListNode {
+interface OrderedListNode {
   type: 'orderedList';
   attrs: { start: number };
   content: ListItemNode[];
 }
-export interface BlockquoteNode {
+interface BlockquoteNode {
   type: 'blockquote';
   content: BlockNode[];
 }
-export interface CodeBlockNode {
+interface CodeBlockNode {
   type: 'codeBlock';
   attrs: { language: CodeLanguage };
   content?: { type: 'text'; text: string }[] | undefined;
 }
-export interface HorizontalRuleNode {
+interface HorizontalRuleNode {
   type: 'horizontalRule';
 }
 export interface ImageNode {

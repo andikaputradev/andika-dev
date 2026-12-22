@@ -31,7 +31,7 @@ export interface StoredResource {
   createdAt: Date;
 }
 
-export interface ResourcePage {
+interface ResourcePage {
   resources: StoredResource[];
   nextCursor: string | null;
 }
@@ -45,7 +45,7 @@ export interface UsageReport {
   transformations: number | null;
 }
 
-export interface SyncReport {
+interface SyncReport {
   synced: string[];
   pending: string[];
 }

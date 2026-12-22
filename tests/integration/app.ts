@@ -29,7 +29,7 @@ export const testConfig: AppConfig = {
   },
 };
 
-export class TestClock implements Clock {
+class TestClock implements Clock {
   private current: Date;
 
   constructor(start: string) {
@@ -56,13 +56,17 @@ export const owner: Actor = {
 
 export function createTestApp(
   handle: DatabaseHandle,
-  options: { start?: string; wrapStorage?: (storage: FakeMediaStorage) => FakeMediaStorage } = {},
+  options: {
+    start?: string;
+    mediaDirectory?: string;
+    wrapStorage?: (storage: FakeMediaStorage) => FakeMediaStorage;
+  } = {},
 ) {
   const clock = new TestClock(options.start ?? '2026-12-01T03:00:00.000Z');
   const tags: string[] = [];
   const base = createFakeStorage(testConfig.media, clock, {
     deployed: false,
-    directory: mkdtempSync(join(tmpdir(), 'andikadev-uji-')),
+    directory: options.mediaDirectory ?? mkdtempSync(join(tmpdir(), 'andikadev-uji-')),
   });
   const storage = options.wrapStorage?.(base) ?? base;
   const container = createContainer({
@@ -112,9 +116,15 @@ export function pngHeader(width: number, height: number): Buffer {
 
 export async function uploadImage(
   app: TestApp,
-  options: { name?: string; alt?: string | null; width?: number; height?: number } = {},
+  options: {
+    name?: string;
+    alt?: string | null;
+    width?: number;
+    height?: number;
+    file?: Buffer;
+  } = {},
 ) {
-  const file = pngHeader(options.width ?? 1600, options.height ?? 900);
+  const file = options.file ?? pngHeader(options.width ?? 1600, options.height ?? 900);
   const ticket = await app.services.media.createUploadIntent(owner, {
     kind: 'image',
     entity: 'umum',

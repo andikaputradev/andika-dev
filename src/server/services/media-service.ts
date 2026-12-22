@@ -42,7 +42,7 @@ import {
 import type { Page } from '@/server/repositories/pagination';
 import type { UnitOfWork } from '@/server/unit-of-work';
 
-export const INTENT_MINUTES = 15;
+const INTENT_MINUTES = 15;
 const USAGE_CACHE_MS = 60 * 60 * 1000;
 
 export interface UploadTicket extends SignedUpload {
@@ -73,7 +73,7 @@ interface MediaServiceDeps {
   videoEnabled: boolean;
 }
 
-export function toMediaDto(record: MediaRecord): MediaDto {
+function toMediaDto(record: MediaRecord): MediaDto {
   return {
     id: record.id,
     publicId: record.publicId,
@@ -95,7 +95,7 @@ export function toMediaDto(record: MediaRecord): MediaDto {
   };
 }
 
-export function usageLevel(report: UsageReport | null): UsageMeter['level'] {
+function usageLevel(report: UsageReport | null): UsageMeter['level'] {
   if (report === null || report.usedPercent === null) return 'unknown';
   if (report.usedPercent >= 90) return 'critical';
   if (report.usedPercent >= 70) return 'warning';
@@ -409,5 +409,3 @@ export function createMediaService(deps: MediaServiceDeps) {
     totals: () => mediaTotals(uow.read),
   };
 }
-
-export type MediaService = ReturnType<typeof createMediaService>;

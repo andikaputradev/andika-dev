@@ -2,18 +2,18 @@ import { slugify } from '@/lib/slug';
 import { splitInternalHref } from './links';
 import type { BlockNode, InlineNode, RichTextDoc } from './types';
 
-export interface DerivedHeading {
+interface DerivedHeading {
   id: string;
   level: 2 | 3 | 4;
   text: string;
 }
 
-export interface DerivedImage {
+interface DerivedImage {
   mediaId: string;
   alt: string;
 }
 
-export interface DerivedLink {
+interface DerivedLink {
   href: string;
   text: string;
 }
@@ -29,7 +29,7 @@ export interface DerivedContent {
   internalPaths: string[];
 }
 
-export const WORDS_PER_MINUTE = 200;
+const WORDS_PER_MINUTE = 200;
 
 export function inlineText(nodes: InlineNode[] | undefined): string {
   return (nodes ?? []).map((node) => (node.type === 'text' ? node.text : ' ')).join('');

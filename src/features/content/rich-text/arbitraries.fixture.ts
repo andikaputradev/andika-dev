@@ -13,7 +13,7 @@ const textValue = fc.oneof(
   { weight: 1, arbitrary: fc.constantFrom(...xssPayloads) },
 );
 
-export const safeHref = fc.constantFrom(
+const safeHref = fc.constantFrom(
   '/jasa',
   '/blog/cara-memilih-domain?utm=1#tips',
   'https://contoh.test/a?b=c',

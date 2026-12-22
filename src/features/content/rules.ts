@@ -63,7 +63,7 @@ function packageSetChanges(before: ServiceInput, after: ServiceInput): Record<st
   };
 }
 
-export const entityRules: {
+const entityRules: {
   [Entity in keyof ContentInputs]: EntityRule<ContentInputs[Entity]>;
 } = {
   service: {

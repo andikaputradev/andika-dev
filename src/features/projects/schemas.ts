@@ -102,7 +102,7 @@ export const emptyProject: ProjectInput = {
   ...emptySeo,
 };
 
-export const ANONYMOUS_CLIENT = 'Klien tidak disebutkan';
+const ANONYMOUS_CLIENT = 'Klien tidak disebutkan';
 
 export function publicClientName(
   project: Pick<ProjectInput, 'clientName' | 'clientDisplayConsent'>,

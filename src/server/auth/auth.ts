@@ -10,7 +10,7 @@ import type { Database } from '@/server/db/database';
 
 export const PASSWORD_MIN = 14;
 export const PASSWORD_MAX = 128;
-export const SESSION_SECONDS = 12 * 60 * 60;
+const SESSION_SECONDS = 12 * 60 * 60;
 
 interface AuthDeps {
   db: Database;

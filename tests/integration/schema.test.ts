@@ -31,22 +31,62 @@ async function insertService(slug: string, category: string): Promise<string> {
   return row.id;
 }
 
+describe('log audit', () => {
+  it('menolak perubahan dan penghapusan baris', async () => {
+    await pool.query(`insert into audit_logs (action, entity) values ('uji.catat', 'uji')`);
+    await expectSqlState(pool.query(`update audit_logs set action = 'uji.ubah'`), '42501');
+    await expectSqlState(pool.query('delete from audit_logs'), '42501');
+    await expectSqlState(pool.query('truncate audit_logs'), '42501');
+  });
+});
+
+describe('akun pemilik', () => {
+  it('hanya mengizinkan satu akun', async () => {
+    const insert = (id: string, role = 'owner') =>
+      pool.query(
+        `insert into users (id, name, email, role) values ($1, 'Uji', $1 || '@contoh.test', $2)`,
+        [id, role],
+      );
+    await expectSqlState(insert('a', 'editor'), '23514');
+    await insert('b');
+    await expectSqlState(insert('c'), '23505');
+  });
+});
+
 describe('skema database', () => {
   it('membuat seluruh tabel domain', async () => {
     const result = await pool.query<{ table_name: string }>(
       `select table_name from information_schema.tables where table_schema = 'public' order by table_name`,
     );
     expect(result.rows.map((row) => row.table_name)).toEqual([
+      'accounts',
+      'article_categories',
+      'article_tag_links',
+      'article_tags',
       'articles',
       'audit_logs',
+      'content_revisions',
       'evidence_records',
       'faqs',
+      'job_runs',
+      'lead_notes',
       'leads',
+      'media',
+      'media_upload_intents',
+      'media_usages',
+      'portfolio_gallery',
       'portfolio_projects',
+      'products',
+      'rate_limits',
+      'redirects',
       'service_packages',
       'services',
+      'sessions',
       'site_settings',
       'testimonials',
+      'two_factors',
+      'users',
+      'verifications',
     ]);
   });
 
@@ -118,6 +158,23 @@ describe('skema database', () => {
         `update testimonials set consent_status = 'withdrawn', status = 'archived' where author_name = 'Pengguna Uji'`,
       ),
     ).resolves.toBeDefined();
+  });
+
+  it('melarang testimoni dan proyek dijadwalkan tanpa izin', async () => {
+    await expectSqlState(
+      pool.query(
+        `insert into testimonials (author_name, quote, source_kind, status, published_at)
+         values ('Pengguna Uji', 'Teks uji untuk pengujian skema, bukan testimoni nyata.', 'form', 'scheduled', now())`,
+      ),
+      '23514',
+    );
+    await expectSqlState(
+      pool.query(
+        `insert into portfolio_projects (slug, title, category_label, service_category, summary, status, published_at)
+         values ('proyek-uji', 'Proyek Uji', 'Website', 'website', 'Ringkasan uji', 'scheduled', now())`,
+      ),
+      '23514',
+    );
   });
 
   it('melarang proyek portofolio terbit tanpa izin tercatat', async () => {

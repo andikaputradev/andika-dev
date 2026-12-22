@@ -27,7 +27,12 @@ export async function runSeed(db: Database): Promise<SeedSummary> {
     const knownServiceSlugs = new Set(existingServices.map((row) => row.slug));
     const missingServices = serviceSeeds.filter((seed) => !knownServiceSlugs.has(seed.slug));
     if (missingServices.length > 0) {
-      await tx.insert(services).values(missingServices);
+      await tx.insert(services).values(
+        missingServices.map((seed) => ({
+          ...seed,
+          publishedAt: seed.status === 'published' ? new Date() : null,
+        })),
+      );
     }
 
     const allServices = await tx
@@ -46,7 +51,15 @@ export async function runSeed(db: Database): Promise<SeedSummary> {
       if (serviceId === undefined) {
         throw new Error(`Layanan seed tidak ditemukan: ${serviceSlug}`);
       }
-      return knownPackageKeys.has(`${serviceId}:${values.slug}`) ? [] : [{ ...values, serviceId }];
+      return knownPackageKeys.has(`${serviceId}:${values.slug}`)
+        ? []
+        : [
+            {
+              ...values,
+              serviceId,
+              features: (values.includes ?? []).map((text) => ({ text, included: true })),
+            },
+          ];
     });
     if (missingPackages.length > 0) {
       await tx.insert(servicePackages).values(missingPackages);

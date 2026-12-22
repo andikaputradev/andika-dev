@@ -125,6 +125,7 @@ function metaColumns(entity: ContentEntity) {
   };
 }
 
+/** @public Kontrak baca Fase 4, lihat docs/phase3/handoff.md */
 export function visibleNow(entity: ContentEntity, now: Date): SQL | undefined {
   const table = tableOf(entity);
   return and(

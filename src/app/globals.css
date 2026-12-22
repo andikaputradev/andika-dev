@@ -5,6 +5,7 @@
 @import '../styles/motion.css';
 @import '../styles/base.css';
 @import '../styles/shapes.css';
+@import '../styles/editor.css';
 
 @custom-variant dark (&:is(.dark *, [data-theme='dark'] *));
 

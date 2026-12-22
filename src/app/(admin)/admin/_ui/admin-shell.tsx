@@ -20,6 +20,8 @@ function useHeadingFocus(pathname: string) {
   useEffect(() => {
     if (previous.current === pathname) return;
     previous.current = pathname;
+    const main = document.getElementById('konten-utama');
+    if (main?.contains(document.activeElement) && document.activeElement !== main) return;
     const focusHeading = () => {
       const heading = document.getElementById(PAGE_HEADING_ID);
       heading?.focus();

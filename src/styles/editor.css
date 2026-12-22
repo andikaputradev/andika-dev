@@ -1,0 +1,114 @@
+@layer components {
+  .editor-isi {
+    position: relative;
+    min-height: 16rem;
+    padding: 1rem;
+    outline: none;
+    overflow-wrap: break-word;
+    white-space: pre-wrap;
+    white-space: break-spaces;
+    font-variant-ligatures: none;
+  }
+
+  .editor-isi[data-ringkas='true'] {
+    min-height: 8rem;
+  }
+
+  .editor-isi > * + * {
+    margin-top: 0.75rem;
+  }
+
+  .editor-isi [contenteditable='false'] {
+    white-space: normal;
+  }
+
+  .editor-isi [contenteditable='false'] [contenteditable='true'] {
+    white-space: pre-wrap;
+  }
+
+  .editor-isi ul {
+    list-style: disc;
+    padding-inline-start: 1.5rem;
+  }
+
+  .editor-isi ol {
+    list-style: decimal;
+    padding-inline-start: 1.5rem;
+  }
+
+  .editor-isi h2 {
+    font-size: var(--fs-h3);
+    font-weight: 700;
+  }
+
+  .editor-isi h3 {
+    font-size: var(--fs-lg);
+    font-weight: 700;
+  }
+
+  .editor-isi h4 {
+    font-weight: 700;
+  }
+
+  .editor-isi blockquote {
+    border-inline-start: 4px solid var(--line);
+    padding-inline-start: 1rem;
+  }
+
+  .editor-isi pre {
+    overflow-x: auto;
+    background: var(--slot);
+    padding: 1rem;
+    white-space: pre-wrap;
+  }
+
+  .editor-isi :not(pre) > code {
+    background: var(--slot);
+    padding-inline: 0.25rem;
+  }
+
+  .editor-isi a {
+    color: var(--link);
+    text-decoration: underline;
+  }
+
+  .editor-isi .ProseMirror-selectednode {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .editor-isi .ProseMirror-gapcursor {
+    display: none;
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .editor-isi .ProseMirror-gapcursor::after {
+    content: '';
+    display: block;
+    position: absolute;
+    top: -2px;
+    width: 1.25rem;
+    border-top: 2px solid var(--ink);
+  }
+
+  .editor-isi.ProseMirror-focused .ProseMirror-gapcursor {
+    display: block;
+  }
+
+  .editor-isi .ProseMirror-separator {
+    display: inline;
+    border: none;
+    margin: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .editor-isi p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: inline-start;
+    height: 0;
+    color: var(--ink-muted);
+    pointer-events: none;
+  }
+}

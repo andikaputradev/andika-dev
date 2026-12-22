@@ -46,11 +46,10 @@ test('aksi massal ke sampah, pemulihan, dan hapus permanen dengan kata konfirmas
   await page.getByRole('button', { name: 'Pulihkan' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Pulihkan' }).click();
   await expect(page.getByText('1 konten dipulihkan.').first()).toBeVisible();
+  const purge = page.getByRole('table').getByRole('button', { name: /Hapus permanen/ });
+  await expect(purge).toHaveCount(1);
 
-  await page
-    .getByRole('table')
-    .getByRole('button', { name: /Hapus permanen/ })
-    .click();
+  await purge.click();
   const dialog = page.getByRole('dialog', { name: 'Hapus permanen?' });
   await dialog.getByLabel(/^Ketik/).fill('HAPUS');
   await dialog.getByRole('button', { name: 'Hapus permanen' }).click();

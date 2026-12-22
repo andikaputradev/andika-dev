@@ -18,6 +18,7 @@ export interface AppConfig {
     apiKey: string;
     apiSecret: string;
     videoEnabled: boolean;
+    uploadsEnabled: boolean;
   };
 }
 
@@ -38,6 +39,7 @@ export function configFromEnv(env: ServerEnv): AppConfig {
       apiKey: env.CLOUDINARY_API_KEY,
       apiSecret: env.CLOUDINARY_API_SECRET,
       videoEnabled: env.MEDIA_VIDEO_ENABLED,
+      uploadsEnabled: env.MEDIA_UPLOADS_ENABLED,
     },
   };
 }

@@ -34,7 +34,7 @@ export interface ContainerDeps {
 
 export function createContainer(deps: ContainerDeps) {
   const { config, db, auth, clock, logger, cache, storage } = deps;
-  const { namespace, videoEnabled } = config.media;
+  const { namespace, videoEnabled, uploadsEnabled } = config.media;
   const uow = createUnitOfWork(db, cache);
   const content = createContentService({ uow, clock, siteUrl: config.siteUrl });
   const leads = createLeadService({ uow, clock, tokenSecret: config.previewTokenSecret });
@@ -62,7 +62,15 @@ export function createContainer(deps: ContainerDeps) {
         leads,
       }),
       leads,
-      media: createMediaService({ uow, storage, clock, logger, namespace, videoEnabled }),
+      media: createMediaService({
+        uow,
+        storage,
+        clock,
+        logger,
+        namespace,
+        videoEnabled,
+        uploadsEnabled,
+      }),
       redirects: createRedirectService({ uow, clock }),
       settings: createSettingsService({ uow, clock }),
       taxonomy: createTaxonomyService({ uow, clock }),

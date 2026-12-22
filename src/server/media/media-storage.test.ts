@@ -20,6 +20,7 @@ const media: AppConfig['media'] = {
   apiKey: '123456789012345',
   apiSecret: 'rahasia-uji-kontrak',
   videoEnabled: false,
+  uploadsEnabled: true,
 };
 const clock = { now: () => new Date('2026-12-01T00:00:00.000Z') };
 const api = 'https://api.cloudinary.com/v1_1/akun-uji';

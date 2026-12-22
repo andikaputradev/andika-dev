@@ -84,6 +84,12 @@ describe('niat unggah', () => {
     await expect(attempt({ kind: 'video', format: 'mp4' })).rejects.toBeInstanceOf(ValidationError);
     expect(await intentStatus()).toBeUndefined();
   });
+
+  it('tidak menandatangani apa pun saat sakelar darurat unggahan dimatikan', async () => {
+    const paused = createTestApp(handle, { uploadsEnabled: false });
+    await expect(uploadImage(paused)).rejects.toThrow('dinonaktifkan sementara');
+    expect(await intentStatus()).toBeUndefined();
+  });
 });
 
 describe('registrasi', () => {

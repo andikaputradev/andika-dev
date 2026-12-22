@@ -26,6 +26,7 @@ export const testConfig: AppConfig = {
     apiKey: '000000000000',
     apiSecret: 'uji-integrasi-api-secret',
     videoEnabled: false,
+    uploadsEnabled: true,
   },
 };
 
@@ -59,6 +60,7 @@ export function createTestApp(
   options: {
     start?: string;
     mediaDirectory?: string;
+    uploadsEnabled?: boolean;
     wrapStorage?: (storage: FakeMediaStorage) => FakeMediaStorage;
   } = {},
 ) {
@@ -70,7 +72,10 @@ export function createTestApp(
   });
   const storage = options.wrapStorage?.(base) ?? base;
   const container = createContainer({
-    config: testConfig,
+    config: {
+      ...testConfig,
+      media: { ...testConfig.media, uploadsEnabled: options.uploadsEnabled ?? true },
+    },
     db: handle.db,
     auth: createAuth({
       db: handle.db,

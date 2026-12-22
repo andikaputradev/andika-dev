@@ -71,6 +71,7 @@ interface MediaServiceDeps {
   logger: AppLogger;
   namespace: MediaNamespace;
   videoEnabled: boolean;
+  uploadsEnabled: boolean;
 }
 
 function toMediaDto(record: MediaRecord): MediaDto {
@@ -103,7 +104,7 @@ function usageLevel(report: UsageReport | null): UsageMeter['level'] {
 }
 
 export function createMediaService(deps: MediaServiceDeps) {
-  const { uow, storage, clock, logger, namespace, videoEnabled } = deps;
+  const { uow, storage, clock, logger, namespace, videoEnabled, uploadsEnabled } = deps;
   let cachedMeter: UsageMeter | undefined;
 
   function deliverable(record: MediaRecord): MediaDto {
@@ -181,6 +182,11 @@ export function createMediaService(deps: MediaServiceDeps) {
     videoEnabled,
 
     createUploadIntent: async (actor: Actor, input: UploadIntentInput): Promise<UploadTicket> => {
+      if (!uploadsEnabled) {
+        throw new ConflictError(
+          'Unggah media sedang dinonaktifkan sementara. Media yang sudah ada tetap dapat dipakai.',
+        );
+      }
       const format = input.format.toLowerCase();
       const problems = mediaViolations(
         { kind: input.kind, format, bytes: input.bytes, width: 1, height: 1 },

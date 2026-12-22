@@ -15,6 +15,9 @@ const cloudName = z
   .string()
   .regex(/^[a-z0-9][a-z0-9_-]{1,62}$/i, 'hanya huruf, angka, tanda hubung, dan garis bawah');
 
+const flag = z.enum(['true', 'false']);
+const isTrue = (value: 'true' | 'false') => value === 'true';
+
 export const publicEnvShape = { NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: cloudName } as const;
 
 export const serverEnvShape = {
@@ -33,10 +36,8 @@ export const serverEnvShape = {
     .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'hanya huruf kecil, angka, dan tanda hubung')
     .default('andikadev'),
   MEDIA_DRIVER: z.enum(['cloudinary', 'fake']).default('cloudinary'),
-  MEDIA_VIDEO_ENABLED: z
-    .enum(['true', 'false'])
-    .default('false')
-    .transform((value) => value === 'true'),
+  MEDIA_VIDEO_ENABLED: flag.default('false').transform(isTrue),
+  MEDIA_UPLOADS_ENABLED: flag.default('true').transform(isTrue),
   CRON_SECRET: secret,
   PREVIEW_TOKEN_SECRET: secret,
   SENTRY_DSN: z.url().optional(),

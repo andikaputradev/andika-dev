@@ -27,3 +27,7 @@ export function findForbiddenDashes(text: string): DashFinding[] {
   });
   return findings;
 }
+
+export function normalizeDashes(text: string): string {
+  return text.replace(/[\u2013\u2014]/g, '-');
+}

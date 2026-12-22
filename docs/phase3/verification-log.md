@@ -1,11 +1,11 @@
 # Log Verifikasi Fase 3
 
-- Status: baseline dan pemeriksaan gerbang masuk; belum ada kode Fase 3
+- Status: gerbang teknis lokal lulus pada SHA 55e990c; gerbang yang memerlukan pemilik [Belum diketahui]
 - Tanggal: 2026-12-22
 - Sumber: keluaran perintah di sandbox agen dan GitHub Actions
 - Alat: Node 24.24.0, pnpm 12.15.0, PostgreSQL 16 lokal, npm registry, GitHub REST API, Vercel API (hanya baca)
 
-SHA untuk seluruh langkah: 7621dfc (pohon kerja bersih). Basis data uji bersifat lokal dan sementara; data uji sintetis tidak pernah masuk ke staging atau produksi.
+SHA untuk bagian 1 sampai 3: 7621dfc (pohon kerja bersih, sebelum kode Fase 3). SHA untuk bagian 4 dan seterusnya disebut per tabel. Basis data uji bersifat lokal dan sementara; data uji sintetis tidak pernah masuk ke staging atau produksi.
 
 ## 1. Baseline
 
@@ -56,10 +56,90 @@ ALTER TABLE testimonials ADD CONSTRAINT t_new CHECK (
 | 18  | npm: 21 paket yang disebut brief                              | semua versi ada, lisensi MIT, berumur lebih dari 7 hari; `@tiptap/extensions` 3.32.0 adalah peer wajib yang tidak tercantum                                         |
 | 19  | Paket `cloudinary` 2.11.0: `lib/api.js`, `lib/utils/index.js` | `api_sign_request` mendukung `sha1` dan `sha256`; `create_transformation` hanya mengirim nama dan definisi; `allowed_for_strict` hanya pada `update_transformation` |
 
-## 4. Gerbang bagian 8 brief
+## 4. Simulasi alur CI
 
-| Gerbang                                                              | Status            | Alasan                                                            |
-| -------------------------------------------------------------------- | ----------------- | ----------------------------------------------------------------- |
-| Seluruh gerbang bagian 8                                             | [Belum diketahui] | belum ada kode Fase 3; pelaksanaan tertahan gerbang masuk (D3-01) |
-| Uji kontrak Cloudinary langsung                                      | [Belum diketahui] | akun dan kredensial milik pemilik; host tidak terjangkau sandbox  |
-| Skrip tugas pemilik, pembaca layar, pengaturan Console, C1 sampai C3 | [Belum diketahui] | memerlukan pemilik                                                |
+Alur `.github/workflows/ci.yml` hanya berjalan pada pull request dan `main`, sedangkan pekerjaan ini berada di cabang tanpa pull request. Karena itu perintahnya dijalankan berurutan pada klon bersih di sandbox. **GitHub Actions sendiri belum pernah menjalankan kode Fase 3**; hasilnya [Belum diketahui]. Perbedaan yang diketahui: sandbox memakai PostgreSQL 16, sedangkan alur CI memakai PostgreSQL 17.
+
+| No  | SHA     | Hasil | Penyebab dan tindak lanjut                                                                                                                                                                                           |
+| --- | ------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | d63d044 | gagal | e2e keluar 1: 66 lulus, 1 gagal, 1 tidak berjalan. Tes menekan "Hapus permanen" sebelum tabel disegarkan. Diperbaiki pada tes (b7b3f4a); server memang menolak menghapus permanen konten yang tidak berada di Sampah |
+| 2   | 1149846 | lulus | semua langkah keluar 0; e2e 68 lulus                                                                                                                                                                                 |
+| 3   | ca6d65b | gagal | cakupan keluar 1: perbaikan saringan memakai nilai `rem` mentah yang dilarang aturan token Fase 2. Aturan dipertahankan, kode diganti (55e990c)                                                                      |
+| 4   | 55e990c | lulus | tabel di bawah                                                                                                                                                                                                       |
+
+Hasil simulasi ke-4, SHA 55e990c, 2026-12-22:
+
+| Perintah                              | Kode keluar | Ringkasan                                                                                                                     |
+| ------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm install --frozen-lockfile`      | 0           | lockfile sesuai                                                                                                               |
+| `pnpm format:check`                   | 0           | bersih                                                                                                                        |
+| `pnpm check:typography`               | 0           | tanpa em dash dan en dash                                                                                                     |
+| `pnpm typecheck`                      | 0           | bersih                                                                                                                        |
+| `pnpm lint`                           | 0           | nol peringatan                                                                                                                |
+| `pnpm knip`                           | 0           | bersih                                                                                                                        |
+| `pnpm depcruise`                      | 0           | bersih                                                                                                                        |
+| `pnpm db:check`                       | 0           | bersih                                                                                                                        |
+| `pnpm test:coverage`                  | 0           | 56 berkas, 599 tes (unit, komponen, properti, integrasi)                                                                      |
+| `pnpm build:e2e` dan build produksi   | 0           | sukses                                                                                                                        |
+| `pnpm check:bundle` (dua hasil build) | 0           | 54 berkas klien tanpa rahasia; rute admin 159,7 sampai 215,6 kB gzip, semua di bawah batas; editor tidak ada pada muatan awal |
+| `playwright install`                  | tidak jalan | peramban sudah tersedia di sandbox                                                                                            |
+| `pnpm test:e2e --trace off`           | 0           | 71 lulus                                                                                                                      |
+| `pnpm sbom:generate`                  | 0           | terbentuk                                                                                                                     |
+
+Cakupan baris per ambang:
+
+| Bagian                           | Hasil  | Ambang |
+| -------------------------------- | ------ | ------ |
+| `src/server`                     | 86,00% | 80%    |
+| `src/features`                   | 97,23% | 80%    |
+| `src/server/media`               | 94,77% | 90%    |
+| `src/lib/media`                  | 100%   | 90%    |
+| `src/features/content/rich-text` | 100%   | 90%    |
+| `src/server/auth`                | 100%   | 90%    |
+| seluruh kode yang diukur         | 89,85% | -      |
+
+## 5. Pemeriksaan tambahan
+
+Dijalankan 2026-12-22 pada ca6d65b, kecuali disebut lain. Selisihnya dengan 55e990c hanya dua baris kelas CSS pada saringan leads dan log audit.
+
+| Perintah                                         | Kode keluar | Ringkasan                                                                         |
+| ------------------------------------------------ | ----------- | --------------------------------------------------------------------------------- |
+| `pnpm test:security` (55e990c)                   | 0           | 17 berkas, 264 tes                                                                |
+| `pnpm audit --prod`                              | 0           | tidak ada kerentanan yang diketahui                                               |
+| `pnpm check:licenses`                            | 0           | 249 paket produksi sesuai kebijakan                                               |
+| `pnpm check:deploy`                              | 0           | 2 berkas, 5 job                                                                   |
+| `gitleaks git` 8.30.0                            | 0           | tidak ada kebocoran pada seluruh riwayat                                          |
+| `scripts/check-secret-rules.sh`                  | 0           | aturan mengenali ketiga contoh rahasia dan melewati berkas bersih                 |
+| `pnpm dlx typescript@7.0.2 --noEmit`             | 0           | uji dini TypeScript 7 bersih                                                      |
+| `pnpm media:sync` tanpa `--terapkan`             | 0           | mencetak 32 transformasi; tidak ada yang dikirim                                  |
+| `pnpm db:migrate` pada database kosong, dua kali | 0           | 28 tabel, 4 migrasi; jalan kedua tidak mengubah apa pun                           |
+| `pnpm db:seed` pada database kosong              | 0           | 4 layanan, 19 paket, 8 FAQ, 3 proyek, 2 pengaturan; nol testimoni, leads, artikel |
+
+## 6. Cacat yang ditemukan saat menyusun paket tinjauan
+
+Rekaman layar pada lebar 1280 memperlihatkan isian tanggal di halaman Leads saling bertumpuk. Pengukuran pada 1024 piksel: 42 piksel di Leads dan 18 piksel di Log audit. Axe dan pemeriksaan gulir mendatar tidak menangkapnya karena keduanya hanya berjalan pada 390 dan 1440.
+
+Tes baru memeriksa tumpang tindih isian di semua rute admin pada 768, 1024, dan 1280. Tes itu gagal pada kode lama dan lulus pada kode baru.
+
+Satu kegagalan e2e pada pengurutan FAQ dengan papan ketik pernah muncul sekali saat tes berjalan paralel. Kegagalan itu tidak terulang dan **penyebabnya tidak ditemukan**; bila muncul lagi di CI, perlakukan sebagai cacat nyata, bukan gangguan.
+
+## 7. Gerbang bagian 8 brief
+
+| Gerbang                                                            | Status            | Bukti atau alasan                                                                                                                  |
+| ------------------------------------------------------------------ | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Instalasi beku, typecheck, lint, knip, depcruise, semua tes, build | lulus lokal       | bagian 4                                                                                                                           |
+| Migrasi dari database kosong, `drizzle-kit check`                  | lulus lokal       | bagian 4 dan 5                                                                                                                     |
+| Tes keamanan                                                       | lulus lokal       | `pnpm test:security`, `check:bundle`, e2e `keamanan.spec.ts`                                                                       |
+| Axe semua rute admin, dua tema, 390 dan 1440                       | lulus lokal       | e2e `aksesibilitas.spec.ts`                                                                                                        |
+| Nol pelanggaran CSP                                                | lulus lokal       | setiap tes e2e admin gagal bila peristiwa `securitypolicyviolation` muncul; build uji, bukan preview                               |
+| Cakupan, laporan bundel, editor di luar rute lain                  | lulus lokal       | bagian 4                                                                                                                           |
+| Dokumentasi P16 dan ADR                                            | selesai           | docs/admin, docs/runbooks, docs/security, docs/privacy, ADR-017 sampai ADR-027                                                     |
+| GitHub Actions                                                     | [Belum diketahui] | alur hanya berjalan pada pull request dan `main`                                                                                   |
+| Uji kontrak Cloudinary langsung                                    | [Belum diketahui] | kredensial milik pemilik; host ditolak sandbox. Dampak: unggah, tanda tangan, dan transformasi nyata belum terbukti                |
+| Pengaturan Console Cloudinary                                      | [Belum diketahui] | hanya pemilik yang dapat memeriksa. Dampak: tanpa Strict Transformations, transformasi bebas dapat menghabiskan kuota              |
+| Preview Vercel, Neon, dan cron                                     | [Belum diketahui] | proyek dan database belum ada. Dampak: jadwal terbit dan retensi leads belum terbukti di lingkungan nyata                          |
+| Tinjauan manual papan ketik dan pembaca layar                      | [Belum diketahui] | alur papan ketik diuji otomatis; pembaca layar memerlukan orang. Dampak: kejelasan pengumuman editor dan pengunggah belum terbukti |
+| Skrip tugas pemilik                                                | [Belum diketahui] | memerlukan pemilik. Dampak: ukuran keberhasilan utama fase ini belum terbukti                                                      |
+| Persetujuan C1, C2, dan C3                                         | [Belum diketahui] | docs/phase3/tinjauan                                                                                                               |
+
+Semua baris [Belum diketahui] tercantum pada docs/phase3/owner-actions.md.

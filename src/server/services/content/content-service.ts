@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { auditDiff } from '@/features/content/diff';
 import { entityInfo, MAX_BULK, MAX_REVISIONS } from '@/features/content/entities';
 import { contentInputSchemas, type ContentInputs } from '@/features/content/inputs';
+import { fieldLabel } from '@/features/content/labels';
 import { blockingIssues, type PublishIssue } from '@/features/content/issues';
 import { rewriteInternalLinks } from '@/features/content/rich-text/transform';
 import { mediaRefsOf, ruleFor } from '@/features/content/rules';
@@ -558,8 +559,20 @@ export function createContentService({ uow, clock, siteUrl }: ContentServiceDeps
       entity: ContentEntity,
       id: string | null,
       raw: unknown,
-    ): Promise<PublishIssue[]> =>
-      publishIssues(uow.read, { entity, id, input: parse(entity, raw) }, siteHost),
+    ): Promise<PublishIssue[]> => {
+      const parsed = contentInputSchemas[entity].safeParse(raw);
+      if (parsed.success) {
+        return publishIssues(uow.read, { entity, id, input: parsed.data }, siteHost);
+      }
+      return Object.entries(validationErrorFromZod(parsed.error).fieldErrors).map(
+        ([field, messages]) => ({
+          id: 'isian',
+          level: 'error',
+          field,
+          message: `${fieldLabel(field)}: ${messages.join(', ')}.`,
+        }),
+      );
+    },
 
     save: async <Entity extends ContentEntity>(
       actor: Actor,

@@ -102,6 +102,12 @@ async function auditActions(): Promise<string[]> {
 }
 
 describe('siklus hidup layanan', () => {
+  it('memeriksa isian kosong tanpa melempar dan menyebut setiap isian yang salah', async () => {
+    const issues = await app.services.content.check('service', null, emptyService);
+    expect(issues.every((issue) => issue.level === 'error')).toBe(true);
+    expect(issues.map((issue) => issue.field)).toEqual(expect.arrayContaining(['name', 'slug']));
+  });
+
   it('menyimpan layanan beserta paket dalam satu versi dan mencatat perubahan harga', async () => {
     const { content } = app.services;
     const created = await content.save(owner, {

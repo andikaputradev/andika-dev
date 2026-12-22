@@ -1,12 +1,14 @@
 import 'server-only';
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { cache } from 'react';
 import { getContainer } from '@/server/app-container';
 import type { OwnerSession } from '@/server/services/auth-service';
 
 export const currentSession = cache(async (): Promise<OwnerSession | undefined> => {
-  return getContainer().services.auth.getSession(await headers());
+  const request = new Headers(await headers());
+  request.set('cookie', (await cookies()).toString());
+  return getContainer().services.auth.getSession(request);
 });
 
 export async function requireOwner(): Promise<OwnerSession> {

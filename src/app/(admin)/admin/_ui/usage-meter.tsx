@@ -1,5 +1,5 @@
 import { Badge } from '@/components/admin/badge';
-import { formatBytes } from '@/lib/format';
+import { formatBytes, formatPercent } from '@/lib/format';
 import { formatDateTime } from '@/lib/time';
 import type { UsageMeter } from '@/server/services/media-service';
 
@@ -23,7 +23,7 @@ export function UsageMeterView({ meter }: Readonly<{ meter: UsageMeter }>) {
     <div className="grid gap-3">
       <div className="flex flex-wrap items-center gap-3">
         <span className="text-2xl font-bold tabular-nums">
-          {percent === null ? 'Tidak terbaca' : `${percent.toFixed(1)} persen`}
+          {percent === null ? 'Tidak terbaca' : `${formatPercent(percent)} persen`}
         </span>
         <Badge tone={tones[level]}>
           {

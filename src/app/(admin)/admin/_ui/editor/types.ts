@@ -11,7 +11,7 @@ interface Choice {
   title: string;
 }
 
-export interface EditorChoices {
+interface EditorChoices {
   services: readonly Choice[];
   projects: readonly Choice[];
   relatedFaqs: readonly Choice[];

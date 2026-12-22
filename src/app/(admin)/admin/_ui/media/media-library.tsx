@@ -71,18 +71,18 @@ export function MediaLibrary({
   const router = useRouter();
   const { notify, fail } = useNotices();
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
-  const [opened, setOpened] = useState<MediaDto | null>(null);
+  const [opened, setOpened] = useState<LibraryItem | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [pending, setPending] = useState(false);
   const [failures, setFailures] = useState<readonly { name: string; reason: string }[]>([]);
   const chosen = items.filter((item) => selected.has(item.id));
   const used = chosen.filter((item) => item.usageCount > 0).length;
 
-  async function move() {
+  async function move(targets: readonly LibraryItem[]) {
     setPending(true);
     const result = await callAction(() =>
       moveMedia({
-        items: chosen.map(({ id, version }) => ({ id, version })),
+        items: targets.map(({ id, version }) => ({ id, version })),
         to: trash ? 'active' : 'trash',
       }),
     );
@@ -204,6 +204,13 @@ export function MediaLibrary({
         <MediaDetailDialog
           key={opened.id}
           media={opened}
+          usageCount={opened.usageCount}
+          moving={pending}
+          onMove={() => {
+            void move([opened]).then(() => {
+              setOpened(null);
+            });
+          }}
           onClose={() => {
             setOpened(null);
           }}
@@ -230,7 +237,7 @@ export function MediaLibrary({
           setConfirming(false);
         }}
         onConfirm={() => {
-          void move();
+          void move(chosen);
         }}
       />
     </div>

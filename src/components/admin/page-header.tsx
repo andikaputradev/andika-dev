@@ -11,12 +11,14 @@ export const PAGE_HEADING_ID = 'judul-halaman';
 
 export function PageHeader({
   title,
+  home = false,
   crumbs = [],
   description,
   badge,
   actions,
 }: Readonly<{
   title: string;
+  home?: boolean;
   crumbs?: readonly Crumb[];
   description?: ReactNode;
   badge?: ReactNode;
@@ -24,21 +26,23 @@ export function PageHeader({
 }>) {
   return (
     <header className="grid gap-3">
-      <nav aria-label="Remah roti">
-        <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-          {[{ label: 'Dasbor', href: '/admin' }, ...crumbs].map((crumb) => (
-            <li key={crumb.href} className="flex items-center gap-2">
-              <Link href={crumb.href as Route} className="inline-flex min-h-6 items-center">
-                {crumb.label}
-              </Link>
-              <span aria-hidden="true">/</span>
+      {home ? null : (
+        <nav aria-label="Remah roti">
+          <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+            {[{ label: 'Dasbor', href: '/admin' }, ...crumbs].map((crumb) => (
+              <li key={crumb.href} className="flex items-center gap-2">
+                <Link href={crumb.href as Route} className="inline-flex min-h-6 items-center">
+                  {crumb.label}
+                </Link>
+                <span aria-hidden="true">/</span>
+              </li>
+            ))}
+            <li aria-current="page" className="max-w-lg truncate text-ink-muted">
+              {title}
             </li>
-          ))}
-          <li aria-current="page" className="max-w-lg truncate text-ink-muted">
-            {title}
-          </li>
-        </ol>
-      </nav>
+          </ol>
+        </nav>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex min-w-0 flex-wrap items-center gap-3">
           <h1

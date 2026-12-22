@@ -19,7 +19,7 @@ export interface RichTextContext {
   whatsappHref: (preset: string) => string | null;
 }
 
-export const calloutLabels: Record<CalloutVariant, string> = {
+const calloutLabels: Record<CalloutVariant, string> = {
   info: 'Info',
   tips: 'Tips',
   peringatan: 'Peringatan',
@@ -33,15 +33,25 @@ const calloutTone: Record<CalloutVariant, string> = {
 
 const headingClass = { 2: 'type-h2 mt-4', 3: 'type-h3 mt-2', 4: 'text-lg font-semibold' } as const;
 
+const linkClass = 'text-link underline';
+
 function SafeLink({ href, children }: { href: string; children: ReactNode }) {
   if (!isSafeHref(href)) return <>{children}</>;
-  if (isInternalPath(href)) return <Link href={href as Route}>{children}</Link>;
+  if (isInternalPath(href)) {
+    return (
+      <Link href={href as Route} className={linkClass}>
+        {children}
+      </Link>
+    );
+  }
   return href.startsWith('https://') ? (
-    <a href={href} rel="noopener noreferrer">
+    <a href={href} rel="noopener noreferrer" className={linkClass}>
       {children}
     </a>
   ) : (
-    <a href={href}>{children}</a>
+    <a href={href} className={linkClass}>
+      {children}
+    </a>
   );
 }
 

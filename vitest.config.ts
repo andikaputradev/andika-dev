@@ -16,7 +16,15 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**/*.{ts,tsx}'],
       exclude: ['src/**/*.test.{ts,tsx}', 'src/app/**', 'src/components/ui/**'],
-      reporter: ['text-summary', 'lcov'],
+      reporter: ['text-summary', 'json-summary', 'lcov'],
+      thresholds: {
+        'src/server/**': { lines: 80 },
+        'src/features/**': { lines: 80 },
+        'src/server/media/**': { lines: 90 },
+        'src/lib/media/**': { lines: 90 },
+        'src/features/content/rich-text/**': { lines: 90 },
+        'src/server/auth/**': { lines: 90 },
+      },
     },
     projects: [
       {
@@ -32,6 +40,7 @@ export default defineConfig({
         test: {
           name: 'component',
           environment: 'jsdom',
+          env: { NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: 'contoh-cloud' },
           include: ['src/**/*.test.tsx'],
           setupFiles: ['tests/setup-dom.ts'],
         },

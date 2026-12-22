@@ -314,7 +314,3 @@ export function useContentEditor<Entity extends ContentEntity>({
     },
   };
 }
-
-export type ContentEditorState<Entity extends ContentEntity> = ReturnType<
-  typeof useContentEditor<Entity>
->;

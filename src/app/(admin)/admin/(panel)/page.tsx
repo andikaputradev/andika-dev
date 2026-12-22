@@ -21,7 +21,7 @@ function ContentLink({
     <Link
       href={`${entityInfo[entity].adminPath}/${id}` as Route}
       prefetch={false}
-      className="inline-block min-h-6 font-semibold break-words"
+      className="inline-block min-h-6 underline font-semibold break-words"
     >
       {title}
     </Link>
@@ -53,7 +53,7 @@ export default async function DashboardPage() {
 
   return (
     <>
-      <PageHeader title="Ringkasan" />
+      <PageHeader home title="Dasbor" />
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {summary.map((item) => (
           <div key={item.label} className="rounded-lg border-2 border-line-soft bg-surface p-4">

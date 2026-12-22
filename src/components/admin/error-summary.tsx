@@ -52,6 +52,7 @@ export function ErrorSummary({ errors, labels, focusKey }: ErrorSummaryProps) {
             ) : (
               <a
                 href={`#${fieldId(field)}`}
+                className="underline"
                 onClick={(event) => {
                   event.preventDefault();
                   focusField(field);

@@ -14,7 +14,7 @@ import { useMediaLibrary } from '../media/media-context';
 import { MediaThumb } from '../media/media-thumb';
 import { useEditorSettings } from './presets';
 
-export const calloutNames: Record<CalloutNode['attrs']['variant'], string> = {
+const calloutNames: Record<CalloutNode['attrs']['variant'], string> = {
   info: 'Info',
   tips: 'Tips',
   peringatan: 'Peringatan',

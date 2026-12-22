@@ -263,7 +263,7 @@ function ServiceFields({ form, record, choices }: FieldsProps<'service'>) {
                 <li key={faq.id}>
                   <Link
                     href={`${entityInfo.faq.adminPath}/${faq.id}` as Route}
-                    className="inline-block min-h-6"
+                    className="inline-block min-h-6 underline"
                   >
                     {faq.title}
                   </Link>

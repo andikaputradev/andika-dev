@@ -85,7 +85,6 @@ export function RowsField<Row>({
               size="sm"
               variant="ghost"
               className="justify-self-start text-danger"
-              aria-label={`Hapus ${nameOf(row, index)}`}
               onClick={() => {
                 remove(index);
                 onChange(rows.filter((_, position) => position !== index));
@@ -93,6 +92,7 @@ export function RowsField<Row>({
               }}
             >
               Hapus {noun}
+              <span className="sr-only">, {nameOf(row, index)}</span>
             </Button>
           </div>
         )}

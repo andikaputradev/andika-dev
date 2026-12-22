@@ -40,6 +40,7 @@ export function IssuesPanel({ issues }: Readonly<{ issues: readonly PublishIssue
                   <li key={`${issue.id}-${issue.field}-${issue.message}`}>
                     <a
                       href={`#${fieldId(issue.field)}`}
+                      className="underline"
                       onClick={(event) => {
                         event.preventDefault();
                         focusField(issue.field);

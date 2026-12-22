@@ -38,10 +38,16 @@ function usageLink(usage: Usage): string {
 
 export function MediaDetailDialog({
   media,
+  usageCount,
+  moving,
+  onMove,
   onSaved,
   onClose,
 }: Readonly<{
   media: MediaDto;
+  usageCount: number;
+  moving: boolean;
+  onMove: () => void;
   onSaved: (media: MediaDto) => void;
   onClose: () => void;
 }>) {
@@ -72,7 +78,30 @@ export function MediaDetailDialog({
   }, [media.id]);
 
   return (
-    <Dialog open size="wide" title={`Detail ${media.displayName}`} onClose={onClose}>
+    <Dialog
+      open
+      size="wide"
+      title={`Detail ${media.displayName}`}
+      onClose={onClose}
+      footer={
+        <>
+          {!trashed && usageCount > 0 ? (
+            <p id="alasan-hapus" className="me-auto text-sm text-ink-muted">
+              Media ini masih dipakai, jadi tidak dapat dihapus.
+            </p>
+          ) : null}
+          <Button
+            type="button"
+            variant="outline"
+            aria-describedby={!trashed && usageCount > 0 ? 'alasan-hapus' : undefined}
+            disabled={moving || (!trashed && usageCount > 0)}
+            onClick={onMove}
+          >
+            {trashed ? 'Pulihkan' : 'Pindahkan ke sampah'}
+          </Button>
+        </>
+      }
+    >
       <div className="grid gap-6 md:grid-cols-2">
         <div className="grid content-start gap-4">
           <MediaThumb media={media} />
@@ -104,7 +133,10 @@ export function MediaDetailDialog({
               <ul className="grid gap-1">
                 {usedIn.map((usage) => (
                   <li key={`${usage.entityType}-${usage.entityId}-${usage.field}`}>
-                    <Link href={usageLink(usage) as Route} className="inline-block min-h-6">
+                    <Link
+                      href={usageLink(usage) as Route}
+                      className="inline-block min-h-6 underline"
+                    >
                       {usage.title}
                     </Link>
                     <span className="text-sm text-ink-muted">

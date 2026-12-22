@@ -90,7 +90,7 @@ export default async function LeadsPage({ searchParams }: PageProps<'/admin/lead
                 <Link
                   href={`/admin/leads/${lead.id}` as Route}
                   prefetch={false}
-                  className="inline-block min-h-6 font-semibold break-words"
+                  className="inline-block min-h-6 underline font-semibold break-words"
                 >
                   {lead.name}
                 </Link>

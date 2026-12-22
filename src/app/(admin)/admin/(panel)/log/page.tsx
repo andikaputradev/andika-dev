@@ -116,7 +116,7 @@ export default async function AuditPage({ searchParams }: PageProps<'/admin/log'
                   {entry.entityId === null || params.id !== '' ? null : (
                     <Link
                       href={auditListHref('/admin/log', { id: entry.entityId }) as Route}
-                      className="inline-block min-h-6 text-sm"
+                      className="inline-block min-h-6 underline text-sm"
                     >
                       Riwayat butir ini
                       <span className="sr-only">, {auditEntityLabel(entry.entity)}</span>

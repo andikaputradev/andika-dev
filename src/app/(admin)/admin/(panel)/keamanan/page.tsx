@@ -29,7 +29,7 @@ export default async function SecurityPage() {
           <RevokeSessionsButton />
           <Link
             href={auditListHref('/admin/log', { entitas: 'auth' }) as Route}
-            className="inline-block min-h-6"
+            className="inline-block min-h-6 underline"
           >
             Lihat riwayat masuk
           </Link>

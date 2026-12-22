@@ -51,6 +51,10 @@ export function formatPriceLabel(price: PriceInput): string {
 const sizeFormatter = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
 const sizeUnits = ['B', 'KB', 'MB', 'GB', 'TB'] as const;
 
+export function formatPercent(value: number): string {
+  return sizeFormatter.format(value);
+}
+
 export function formatBytes(bytes: number): string {
   let value = Math.max(0, bytes);
   let unit = 0;

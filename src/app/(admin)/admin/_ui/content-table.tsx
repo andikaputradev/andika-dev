@@ -138,7 +138,7 @@ export function ContentTable({
     <Link
       href={`${info.adminPath}/${row.id}` as Route}
       prefetch={false}
-      className="inline-block min-h-6 font-semibold break-words"
+      className="inline-block min-h-6 underline font-semibold break-words"
     >
       {row.title}
     </Link>

@@ -55,7 +55,7 @@ function ServicePreview({ input, context }: PreviewProps<'service'>) {
   return (
     <>
       <p className="text-ink-muted">{serviceCategoryLabels[input.category]}</p>
-      <h1 className="type-h1">{input.name}</h1>
+      <h1 className="type-display">{input.name}</h1>
       <Paragraphs text={input.summary} />
       <Prose>
         <RichText doc={input.body} context={context} />
@@ -99,7 +99,7 @@ function ServicePreview({ input, context }: PreviewProps<'service'>) {
 function ProductPreview({ input, context }: PreviewProps<'product'>) {
   return (
     <>
-      <h1 className="type-h1">{input.name}</h1>
+      <h1 className="type-display">{input.name}</h1>
       <Paragraphs text={input.summary} />
       <p className="font-bold">
         {formatPriceLabel({
@@ -122,7 +122,7 @@ function ProjectPreview({ input, context }: PreviewProps<'project'>) {
       <p className="text-ink-muted">
         {input.categoryLabel}, {publicClientName(input)}
       </p>
-      <h1 className="type-h1">{input.title}</h1>
+      <h1 className="type-display">{input.title}</h1>
       <Picture id={input.coverMediaId} context={context} eager />
       <Paragraphs text={input.summary} />
       <Section title="Masalah">
@@ -163,7 +163,7 @@ function ArticlePreview({ input, context }: PreviewProps<'article'>) {
   const contents = headings.filter((heading) => heading.level < 4);
   return (
     <>
-      <h1 className="type-h1">{input.title}</h1>
+      <h1 className="type-display">{input.title}</h1>
       <p className="text-ink-muted">
         {input.authorName}, {readingMinutes} menit baca
       </p>
@@ -173,7 +173,7 @@ function ArticlePreview({ input, context }: PreviewProps<'article'>) {
           <ol className="grid gap-1">
             {contents.map((heading) => (
               <li key={heading.id} className={heading.level === 3 ? 'ps-4' : undefined}>
-                <a href={`#${heading.id}`} className="inline-block min-h-6">
+                <a href={`#${heading.id}`} className="inline-block min-h-6 text-link underline">
                   {heading.text}
                 </a>
               </li>

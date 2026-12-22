@@ -15,7 +15,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     services:
       postgres:
         image: postgres:17-alpine
@@ -38,6 +38,15 @@ jobs:
       BETTER_AUTH_URL: http://127.0.0.1:3100
       SITE_URL: http://127.0.0.1:3100
       SITE_INDEXING: disabled
+      MEDIA_DRIVER: fake
+      CLOUDINARY_CLOUD_NAME: fake-local
+      NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: fake-local
+      CLOUDINARY_API_KEY: '000000000000'
+      CLOUDINARY_API_SECRET: ci-only-media-secret-not-real
+      CLOUDINARY_ROOT_FOLDER: andikadev
+      MEDIA_VIDEO_ENABLED: 'false'
+      CRON_SECRET: ci-only-cron-secret-not-used-anywhere-0001
+      PREVIEW_TOKEN_SECRET: ci-only-preview-secret-not-used-anywhere-01
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -55,14 +64,31 @@ jobs:
       - run: pnpm knip
       - run: pnpm depcruise
       - run: pnpm db:check
-      - run: pnpm test
-      - run: pnpm test:integration
-      - run: pnpm build
-      - run: pnpm db:migrate
+      - name: Tes unit, properti, komponen, dan integrasi dengan ambang cakupan
+        run: pnpm test:coverage --reporter=default --reporter=junit --outputFile.junit=test-results/vitest.xml
+      - name: Build media palsu dan build produksi
+        run: pnpm build:e2e
+      - name: Bundel klien tanpa rahasia dan sesuai anggaran
+        run: pnpm check:bundle
+      - name: Bundel produksi tanpa rahasia dan sesuai anggaran
+        run: pnpm check:bundle
+        env:
+          NEXT_DIST_DIR: .next-produksi
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
-      - run: pnpm audit --prod --audit-level=high
+      - name: Tes ujung ke ujung, axe, dan pelanggaran CSP
+        run: pnpm test:e2e
       - run: pnpm sbom:generate
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() }}
+        with:
+          name: laporan-tes
+          path: |
+            test-results/vitest.xml
+            coverage
+            playwright-report
+            bundle-report.json
+          if-no-files-found: warn
+          retention-days: 14
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: sbom

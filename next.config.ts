@@ -1,4 +1,6 @@
 import type { NextConfig } from 'next';
+import { buildCsp } from './src/lib/security/csp';
+import { deliveryWidths } from './src/lib/media/transformations';
 
 const indexingEnabled = process.env.SITE_INDEXING === 'enabled';
 
@@ -6,7 +8,6 @@ const noindexHeader = { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchiv
 
 const securityHeaders = [
   { key: 'X-Content-Type-Options', value: 'nosniff' },
-  { key: 'X-Frame-Options', value: 'DENY' },
   { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
   {
     key: 'Permissions-Policy',
@@ -17,6 +18,20 @@ const securityHeaders = [
   ...(indexingEnabled ? [] : [noindexHeader]),
 ];
 
+const publicHeaders = [
+  { key: 'X-Frame-Options', value: 'DENY' },
+  {
+    key: 'Content-Security-Policy',
+    value: buildCsp({
+      variant: 'public',
+      development: process.env.NODE_ENV === 'development',
+      secure: process.env.SITE_URL?.startsWith('https://') ?? false,
+    }),
+  },
+];
+
+const NON_ADMIN_SOURCE = '/((?!admin$|admin/).*)';
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -25,10 +40,17 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     '/design': ['./src/styles/tokens.css', './src/styles/motion.css', './src/assets/fonts/*.woff2'],
   },
-  images: { remotePatterns: [] },
+  images: {
+    remotePatterns: [],
+    deviceSizes: deliveryWidths.filter((width) => width > 320),
+    imageSizes: [320],
+  },
+  experimental: { serverActions: { bodySizeLimit: '2mb' } },
+  serverExternalPackages: ['cloudinary', 'pino'],
   headers() {
     return Promise.resolve([
       { source: '/:path*', headers: securityHeaders },
+      { source: NON_ADMIN_SOURCE, headers: publicHeaders },
       ...(indexingEnabled ? [{ source: '/design/:path*', headers: [noindexHeader] }] : []),
     ]);
   },

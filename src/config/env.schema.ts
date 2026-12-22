@@ -1,10 +1,21 @@
 import { z } from 'zod';
+import { FAKE_CLOUD_NAME } from '../lib/media/fake-cloud';
 
 export const siteStages = ['coming-soon', 'preview', 'live'] as const;
 
 const postgresUrl = z.string().refine((value) => /^postgres(ql)?:\/\//.test(value), {
   message: 'harus berupa URL postgres:// atau postgresql://',
 });
+
+const secret = z
+  .string()
+  .refine((value) => new TextEncoder().encode(value).length >= 32, 'minimal 32 byte');
+
+const cloudName = z
+  .string()
+  .regex(/^[a-z0-9][a-z0-9_-]{1,62}$/i, 'hanya huruf, angka, tanda hubung, dan garis bawah');
+
+export const publicEnvShape = { NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: cloudName } as const;
 
 export const serverEnvShape = {
   DATABASE_URL: postgresUrl,
@@ -14,6 +25,20 @@ export const serverEnvShape = {
   SITE_URL: z.url(),
   SITE_INDEXING: z.enum(['disabled', 'enabled']).default('disabled'),
   SITE_STAGE: z.enum(siteStages).default('coming-soon'),
+  CLOUDINARY_CLOUD_NAME: cloudName,
+  CLOUDINARY_API_KEY: z.string().regex(/^\d{6,24}$/, 'harus berupa angka'),
+  CLOUDINARY_API_SECRET: z.string().min(16, 'minimal 16 karakter'),
+  CLOUDINARY_ROOT_FOLDER: z
+    .string()
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'hanya huruf kecil, angka, dan tanda hubung')
+    .default('andikadev'),
+  MEDIA_DRIVER: z.enum(['cloudinary', 'fake']).default('cloudinary'),
+  MEDIA_VIDEO_ENABLED: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
+  CRON_SECRET: secret,
+  PREVIEW_TOKEN_SECRET: secret,
   SENTRY_DSN: z.url().optional(),
   SENTRY_AUTH_TOKEN: z.string().min(1).optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
@@ -29,10 +54,37 @@ export type ServerEnv = z.infer<typeof serverEnvSchema>;
 export function findEnvInvariantViolations(
   env: Pick<
     ServerEnv,
-    'SITE_INDEXING' | 'SITE_STAGE' | 'VERCEL_ENV' | 'DATABASE_URL' | 'DATABASE_URL_UNPOOLED'
-  >,
+    | 'SITE_INDEXING'
+    | 'SITE_STAGE'
+    | 'VERCEL_ENV'
+    | 'DATABASE_URL'
+    | 'DATABASE_URL_UNPOOLED'
+    | 'MEDIA_DRIVER'
+    | 'CLOUDINARY_CLOUD_NAME'
+    | 'BETTER_AUTH_SECRET'
+    | 'CRON_SECRET'
+    | 'PREVIEW_TOKEN_SECRET'
+  > & { NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME?: string | undefined },
 ): string[] {
   const violations: string[] = [];
+  const deployed = env.VERCEL_ENV === 'preview' || env.VERCEL_ENV === 'production';
+  if (env.MEDIA_DRIVER === 'fake' && deployed) {
+    violations.push('MEDIA_DRIVER=fake dilarang pada preview dan produksi');
+  }
+  if ((env.MEDIA_DRIVER === 'fake') !== (env.CLOUDINARY_CLOUD_NAME === FAKE_CLOUD_NAME)) {
+    violations.push(
+      `CLOUDINARY_CLOUD_NAME=${FAKE_CLOUD_NAME} hanya dan selalu dipakai bersama MEDIA_DRIVER=fake`,
+    );
+  }
+  if (env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME !== env.CLOUDINARY_CLOUD_NAME) {
+    violations.push('NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME harus sama dengan CLOUDINARY_CLOUD_NAME');
+  }
+  const secrets = [env.BETTER_AUTH_SECRET, env.CRON_SECRET, env.PREVIEW_TOKEN_SECRET];
+  if (new Set(secrets).size !== secrets.length) {
+    violations.push(
+      'BETTER_AUTH_SECRET, CRON_SECRET, dan PREVIEW_TOKEN_SECRET harus berbeda satu sama lain',
+    );
+  }
   if (
     env.SITE_INDEXING === 'enabled' &&
     env.VERCEL_ENV !== undefined &&

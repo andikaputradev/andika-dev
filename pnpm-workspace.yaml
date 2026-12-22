@@ -3,3 +3,6 @@ allowBuilds:
   libxmljs2: false
   unrs-resolver: false
 minimumReleaseAge: 10080
+overrides:
+  semver@6: 6.3.2
+  semver@7: 7.8.6

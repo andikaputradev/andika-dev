@@ -35,11 +35,13 @@ test('robots.txt melarang semua perayap saat indeks nonaktif', async ({ request 
   expect(await response.text()).toContain('Disallow: /');
 });
 
-test('rute admin belum tersedia dan halaman tidak dikenal memberi 404 berbahasa Indonesia', async ({
-  request,
-}) => {
-  const admin = await request.get('/admin');
-  expect(admin.status()).toBe(404);
+test('rute admin mengalihkan tamu ke halaman masuk tanpa membuka isi', async ({ request }) => {
+  const admin = await request.get('/admin', { maxRedirects: 0 });
+  expect(admin.status()).toBe(307);
+  expect(admin.headers()['location']).toContain('/admin/masuk');
+});
+
+test('halaman tidak dikenal memberi 404 berbahasa Indonesia', async ({ request }) => {
   const missing = await request.get('/tidak-ada');
   expect(missing.status()).toBe(404);
   expect(await missing.text()).toContain('Halaman tidak ditemukan');

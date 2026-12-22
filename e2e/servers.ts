@@ -14,12 +14,26 @@ function unpooledVariant(): Record<string, string> {
   return { DATABASE_URL_UNPOOLED: url.toString() };
 }
 
+const fakeMedia = {
+  MEDIA_DRIVER: 'fake',
+  CLOUDINARY_CLOUD_NAME: 'fake-local',
+  NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: 'fake-local',
+} as const;
+
 export const servers = {
-  bawaan: { port: 3100, env: {} },
-  preview: { port: 3101, env: { SITE_STAGE: 'preview' } },
+  bawaan: { port: 3100, env: fakeMedia },
+  preview: { port: 3101, env: { ...fakeMedia, SITE_STAGE: 'preview' } },
   produksi: {
     port: 3102,
-    env: { SITE_STAGE: 'coming-soon', VERCEL_ENV: 'production', ...unpooledVariant() },
+    env: {
+      NEXT_DIST_DIR: '.next-produksi',
+      MEDIA_DRIVER: 'cloudinary',
+      CLOUDINARY_CLOUD_NAME: 'contoh-cloud',
+      NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: 'contoh-cloud',
+      SITE_STAGE: 'coming-soon',
+      VERCEL_ENV: 'production',
+      ...unpooledVariant(),
+    },
   },
 } as const;
 

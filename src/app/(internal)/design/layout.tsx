@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { ThemeRoot } from '@/components/providers/theme-root';
 import { requireDesignGallery } from './gate';
 import './board.css';
 
@@ -13,5 +14,5 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function DesignLayout({ children }: Readonly<{ children: ReactNode }>) {
   await requireDesignGallery();
-  return children;
+  return <ThemeRoot>{children}</ThemeRoot>;
 }

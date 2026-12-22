@@ -22,6 +22,7 @@ interface PublishPanelProps {
   dirty: boolean;
   pending: string | null;
   saveStatus: string;
+  scheduleErrors: readonly string[] | undefined;
   onSave: (intent: EditorIntent) => void;
   onChange: (change: EditorChange) => void;
 }
@@ -32,6 +33,7 @@ export function PublishPanel({
   dirty,
   pending,
   saveStatus,
+  scheduleErrors,
   onSave,
   onChange,
 }: PublishPanelProps) {
@@ -118,11 +120,11 @@ export function PublishPanel({
       {status === 'published' ? null : (
         <div className="grid gap-2 border-t-2 border-line-soft pt-4">
           <TextField
-            name="jadwal"
+            name="scheduleAt"
             type="datetime-local"
             label="Jadwalkan terbit (WIB)"
             value={schedule}
-            errors={scheduleError}
+            errors={scheduleError ?? scheduleErrors}
             onChange={setSchedule}
           />
           <Button

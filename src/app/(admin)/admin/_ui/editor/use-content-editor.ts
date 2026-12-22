@@ -1,5 +1,7 @@
 'use client';
 
+import type { Route } from 'next';
+import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNotices } from '@/components/admin/notices';
 import { useIsClient } from '@/components/theme/use-is-client';
@@ -63,6 +65,7 @@ export function useContentEditor<Entity extends ContentEntity>({
 }: EditorOptions<Entity>) {
   type Input = ContentInputs[Entity];
   const { notify, fail } = useNotices();
+  const router = useRouter();
   const isClient = useIsClient();
   const [record, setRecord] = useState(firstRecord);
   const [value, setValue] = useState<Input>(firstRecord?.input ?? initial);
@@ -128,19 +131,23 @@ export function useContentEditor<Entity extends ContentEntity>({
       busy.current = false;
       setPending(null);
       if (result.ok) {
+        if (id === null) {
+          setSaveStatus('Tersimpan, membuka halaman sunting');
+          setValue(baseline);
+          dropDraftBackup(entity, null);
+          setBackupHandled(true);
+          setPending('created');
+          notify(successMessages[intent.kind]);
+          for (const notice of result.data.notices) notify(notice);
+          router.replace(`${entityInfo[entity].adminPath}/${result.data.record.id}` as Route);
+          return true;
+        }
         accept(result.data.record, sent);
         setSaveStatus(
           `${autosave ? 'Tersimpan otomatis' : 'Tersimpan'} pukul ${formatTime(new Date())}`,
         );
         if (!autosave) notify(successMessages[intent.kind]);
         for (const notice of result.data.notices) notify(notice);
-        if (id === null) {
-          window.history.replaceState(
-            null,
-            '',
-            `${entityInfo[entity].adminPath}/${result.data.record.id}`,
-          );
-        }
         return true;
       }
       const { error } = result;
@@ -165,7 +172,7 @@ export function useContentEditor<Entity extends ContentEntity>({
       }
       return false;
     },
-    [accept, entity, fail, id, notify, record?.version, value],
+    [accept, baseline, entity, fail, id, notify, record?.version, router, value],
   );
 
   const change = useCallback(

@@ -14,8 +14,8 @@ import { contentListHref, loadContentList } from '@/lib/list-params';
 import type { ContentEntity } from '@/lib/routes';
 import { getContainer } from '@/server/app-container';
 import { requireOwner } from '@/server/auth/session';
-import { ContentFilters } from './content-filters';
-import { ContentTable } from './content-table';
+import { ContentFilters } from '../_ui/content-filters';
+import { ContentTable } from '../_ui/content-table';
 
 function readableNote(note: string | null): string | null {
   return note !== null && note in serviceCategoryLabels

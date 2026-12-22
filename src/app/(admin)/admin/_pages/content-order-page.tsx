@@ -3,7 +3,7 @@ import { entityInfo } from '@/features/content/entities';
 import type { ContentEntity } from '@/lib/routes';
 import { getContainer } from '@/server/app-container';
 import { requireOwner } from '@/server/auth/session';
-import { OrderEditor } from './order-editor';
+import { OrderEditor } from '../_ui/order-editor';
 
 const ORDER_LIMIT = 100;
 

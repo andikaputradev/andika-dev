@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { loadEditor } from '../../../_ui/editor/load-editor';
+import { loadEditor } from '../../../_pages/load-editor';
 import { ArticleEditor } from '../../../_ui/entities/article-editor';
 
 export const metadata: Metadata = { title: 'Sunting Artikel' };

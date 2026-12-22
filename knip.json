@@ -3,6 +3,7 @@
     "scripts/*.ts",
     "scripts/design/*.ts",
     "tests/integration/*.test.ts",
+    "tests/live/*.live.ts",
     "e2e/**/*.{spec,setup,penutup}.ts",
     "e2e/support/prepare-database.ts"
   ],

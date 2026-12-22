@@ -27,6 +27,8 @@
     "db:check": "drizzle-kit check && node --import tsx scripts/check-migrations.ts",
     "auth:create-owner": "node --conditions=react-server --import tsx scripts/auth-create-owner.ts",
     "db:seed": "node --conditions=react-server --import tsx scripts/db-seed.ts",
+    "test:cloudinary-live": "vitest run --config vitest.live.config.ts",
+    "media:sync": "node --conditions=react-server --import tsx scripts/sync-cloudinary-transformations.ts",
     "knip": "knip",
     "depcruise": "depcruise src scripts tests --config .dependency-cruiser.cjs",
     "check:typography": "node --import tsx scripts/check-typography.ts",

@@ -13,7 +13,7 @@ import type { ContentEntity } from '@/lib/routes';
 import { getContainer } from '@/server/app-container';
 import { requireOwner } from '@/server/auth/session';
 import { NotFoundError } from '@/server/errors';
-import type { EditorPageProps } from './types';
+import type { EditorPageProps } from '../_ui/editor/types';
 
 const empties: ContentInputs = {
   service: emptyService,

@@ -1,5 +1,6 @@
 const labels: Readonly<Record<string, string>> = {
   _form: 'Formulir',
+  scheduleAt: 'Jadwal terbit',
   title: 'Judul',
   name: 'Nama',
   slug: 'Slug',

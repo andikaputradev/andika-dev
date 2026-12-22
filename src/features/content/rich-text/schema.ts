@@ -30,15 +30,17 @@ const markSchema: z.ZodType<Mark> = z.discriminatedUnion('type', [
   linkMark,
 ]);
 
-const inlineSchema: z.ZodType<InlineNode> = z.discriminatedUnion('type', [
-  z.object({ type: z.literal('text'), text: z.string(), marks: z.array(markSchema).optional() }),
-  z.object({ type: z.literal('hardBreak') }),
-]);
+function inlineSchemaFor(marks: z.ZodType<Mark>): z.ZodType<InlineNode> {
+  return z.discriminatedUnion('type', [
+    z.object({ type: z.literal('text'), text: z.string(), marks: z.array(marks).optional() }),
+    z.object({ type: z.literal('hardBreak') }),
+  ]);
+}
 
-const paragraphSchema = z.object({
-  type: z.literal('paragraph'),
-  content: z.array(inlineSchema).optional(),
-});
+const inlineSchemas: Record<RichTextProfile, z.ZodType<InlineNode>> = {
+  full: inlineSchemaFor(markSchema),
+  limited: inlineSchemaFor(linkMark),
+};
 
 const languageSchema = z
   .string()
@@ -68,6 +70,11 @@ const ctaAttrs = z.union([
 
 function blockSchemaFor(profile: RichTextProfile): z.ZodType<BlockNode> {
   const block: z.ZodType<BlockNode> = z.lazy(() => union);
+  const inlineSchema = inlineSchemas[profile];
+  const paragraphSchema = z.object({
+    type: z.literal('paragraph'),
+    content: z.array(inlineSchema).optional(),
+  });
   const listItem: z.ZodType<ListItemNode> = z.object({
     type: z.literal('listItem'),
     content: z.array(block).min(1),

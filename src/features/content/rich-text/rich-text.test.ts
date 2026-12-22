@@ -103,6 +103,12 @@ describe('skema teks kaya', () => {
 
   it('membatasi profil FAQ pada paragraf, daftar, dan tautan', () => {
     expect(limited.safeParse(paragraph('Jawaban')).success).toBe(true);
+    const marked = (mark: unknown) => ({
+      type: 'doc',
+      content: [{ type: 'paragraph', content: [{ type: 'text', text: 'x', marks: [mark] }] }],
+    });
+    expect(limited.safeParse(marked({ type: 'link', attrs: { href: '/faq' } })).success).toBe(true);
+    expect(limited.safeParse(marked({ type: 'bold' })).success).toBe(false);
     expect(
       limited.safeParse({ type: 'doc', content: [{ type: 'heading', attrs: { level: 2 } }] })
         .success,

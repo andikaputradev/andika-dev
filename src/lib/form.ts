@@ -99,6 +99,12 @@ export function createFormApi<Value extends object>(
   };
 }
 
+export function narrowForm<Part extends object, Value extends Part>(
+  form: FormApi<Value>,
+): FormApi<Part> {
+  return form as unknown as FormApi<Part>;
+}
+
 export function fieldId(name: string): string {
   return `isian-${name}`;
 }

@@ -350,6 +350,55 @@ export async function metaByIds(
     .where(inArray(table.id, [...ids]));
 }
 
+export interface PickOption {
+  id: string;
+  title: string;
+}
+
+export async function pickOptions(
+  db: DbExecutor,
+  entity: ContentEntity,
+  limit = 200,
+): Promise<PickOption[]> {
+  const table = tableOf(entity);
+  return db
+    .select({ id: table.id, title: titleOf(entity) })
+    .from(table)
+    .where(isNull(table.deletedAt))
+    .orderBy(titleOf(entity))
+    .limit(limit);
+}
+
+export async function serviceFaqs(db: DbExecutor, serviceId: string): Promise<PickOption[]> {
+  return db
+    .select({ id: faqs.id, title: faqs.question })
+    .from(faqs)
+    .where(and(eq(faqs.serviceId, serviceId), isNull(faqs.deletedAt)))
+    .orderBy(asc(faqs.sortOrder), asc(faqs.question));
+}
+
+export async function distinctGroups(db: DbExecutor): Promise<string[]> {
+  const rows = await db
+    .selectDistinct({ label: faqs.groupLabel })
+    .from(faqs)
+    .where(isNull(faqs.deletedAt))
+    .orderBy(faqs.groupLabel);
+  return rows.map((row) => row.label);
+}
+
+export async function knownTechnologies(db: DbExecutor, limit = 100): Promise<string[]> {
+  const stack = db
+    .select({ name: sql<string>`unnest(${portfolioProjects.techStack})`.as('name') })
+    .from(portfolioProjects)
+    .as('stack');
+  const rows = await db
+    .selectDistinct({ name: stack.name })
+    .from(stack)
+    .orderBy(stack.name)
+    .limit(limit);
+  return rows.map((row) => row.name);
+}
+
 export async function expiredTrash(
   db: DbExecutor,
   entity: ContentEntity,

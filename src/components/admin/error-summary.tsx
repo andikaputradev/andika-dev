@@ -16,6 +16,10 @@ export function focusField(name: string): void {
     document.querySelector<HTMLElement>(
       `[data-field="${CSS.escape(name)}"] :is(input, textarea, select, button, [contenteditable="true"])`,
     );
+  for (let parent = target?.closest('details'); parent != null;) {
+    parent.open = true;
+    parent = parent.parentElement?.closest('details') ?? null;
+  }
   target?.focus();
   target?.scrollIntoView({ block: 'center' });
 }

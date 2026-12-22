@@ -5,7 +5,7 @@ import { deliveryUrl } from '@/lib/media/delivery';
 import { THUMB_TRANSFORMATION } from '@/lib/media/transformations';
 import { cn } from '@/lib/utils';
 
-const THUMB_SIZE = 320;
+const THUMB = { width: 320, height: 240 } as const;
 
 export function MediaThumb({
   media,
@@ -21,8 +21,7 @@ export function MediaThumb({
             { publicId: media.publicId, version: media.cldVersion },
             THUMB_TRANSFORMATION,
           )}
-          width={THUMB_SIZE}
-          height={THUMB_SIZE}
+          {...THUMB}
           alt=""
           className="size-full object-contain"
         />

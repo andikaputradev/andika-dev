@@ -31,6 +31,7 @@ export const contentListHref = createSerializer(contentListParams);
 
 export const mediaListParams = {
   page: parseAsInteger.withDefault(1),
+  per: parseAsNumberLiteral([24, 48, 96]).withDefault(24),
   q: query,
   tipe: parseAsStringLiteral(['image', 'video']),
   pakai: parseAsStringLiteral(['used', 'unused']),

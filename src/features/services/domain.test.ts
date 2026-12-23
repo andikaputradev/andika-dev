@@ -88,6 +88,12 @@ describe('harga paket', () => {
     expect(mainPackages(website)).toHaveLength(5);
     expect(addOns(website).map((item) => item.priceUnit)).toContain('per_page');
     expect(startingPrice({ packages: [] })).toBeNull();
+    const hourly = website.packages.map((item, index) =>
+      index === 0
+        ? { ...item, priceMinIdr: 75_000, priceMaxIdr: null, priceUnit: 'per_30_minutes' as const }
+        : item,
+    );
+    expect(plain(startingPrice({ packages: hourly }) ?? '')).toBe('Mulai Rp 75.000 per 30 menit');
   });
 });
 

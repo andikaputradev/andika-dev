@@ -1,5 +1,5 @@
 import type { PackageDto, ServiceDto } from '@/features/content/dto';
-import { formatPriceLabel, formatRupiah } from '@/lib/format';
+import { formatPriceLabel } from '@/lib/format';
 import { priceUnitLabels, type PriceUnit } from '../model';
 
 const addOnUnits: ReadonlySet<PriceUnit> = new Set(['per_integration', 'per_page', 'per_month']);
@@ -29,15 +29,19 @@ export function addOns(service: Pick<ServiceDto, 'packages'>): PackageDto[] {
   return service.packages.filter(isAddOn);
 }
 
+type PricedPackage = PackageDto & { priceMinIdr: number };
+
+function cheapestPackage(service: Pick<ServiceDto, 'packages'>): PricedPackage | undefined {
+  return mainPackages(service)
+    .filter((item): item is PricedPackage => !item.priceOnRequest && item.priceMinIdr !== null)
+    .toSorted((a, b) => a.priceMinIdr - b.priceMinIdr)[0];
+}
+
 export function lowestPrice(service: Pick<ServiceDto, 'packages'>): number | null {
-  const prices = mainPackages(service)
-    .filter((item) => !item.priceOnRequest)
-    .map((item) => item.priceMinIdr)
-    .filter((price) => price !== null);
-  return prices.length === 0 ? null : Math.min(...prices);
+  return cheapestPackage(service)?.priceMinIdr ?? null;
 }
 
 export function startingPrice(service: Pick<ServiceDto, 'packages'>): string | null {
-  const price = lowestPrice(service);
-  return price === null ? null : `Mulai ${formatRupiah(price)}`;
+  const item = cheapestPackage(service);
+  return item === undefined ? null : packagePriceLabel({ ...item, priceMaxIdr: null });
 }

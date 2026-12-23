@@ -6,5 +6,8 @@ export default function robots(): MetadataRoute.Robots {
   if (env.SITE_INDEXING !== 'enabled') {
     return { rules: { userAgent: '*', disallow: '/' } };
   }
-  return { rules: { userAgent: '*', allow: '/', disallow: [...nonIndexableRoutePrefixes] } };
+  return {
+    rules: { userAgent: '*', allow: '/', disallow: [...nonIndexableRoutePrefixes] },
+    sitemap: new URL('/sitemap.xml', env.SITE_URL).toString(),
+  };
 }

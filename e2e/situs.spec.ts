@@ -104,6 +104,29 @@ test('tautan bantuan WhatsApp berurutan sama pada setiap halaman', async ({ page
   expect(orders.size).toBe(1);
 });
 
+test('bilah WhatsApp ponsel muncul setelah digulir dan tidak menutupi fokus', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('/');
+  const bar = page.locator('.contact-bar').getByRole('link');
+  await expect(bar).toBeHidden();
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Tanya harga' })).toBeVisible();
+  const covered: string[] = [];
+  for (let step = 0; step < 25; step += 1) {
+    await page.keyboard.press('Tab');
+    const text = await page.evaluate(() => {
+      const target = document.activeElement;
+      const strip = document.querySelector('.contact-bar');
+      if (target === null || strip === null || strip.contains(target)) return null;
+      const hidden = getComputedStyle(strip).visibility === 'hidden';
+      const { top } = target.getBoundingClientRect();
+      return !hidden && top >= strip.getBoundingClientRect().top ? target.textContent : null;
+    });
+    if (text !== null) covered.push(text);
+  }
+  expect(covered).toEqual([]);
+  await expect(bar).toBeVisible();
+});
+
 test('perakit di beranda mengubah paket dan menuju kartu paketnya', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('checkbox', { name: 'Pendaftaran siswa' }).focus();

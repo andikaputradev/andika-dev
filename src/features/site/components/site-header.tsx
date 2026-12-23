@@ -11,7 +11,7 @@ export function SiteHeader({
 }: Readonly<{ brand: string; links: NavigationDto['header']; whatsapp: string }>) {
   return (
     <header className="border-b-2 border-line">
-      <div className="shell flex flex-wrap items-center gap-x-8 gap-y-1 py-3">
+      <div className="shell flex flex-wrap items-center gap-x-4 gap-y-1 py-3 md:gap-x-8">
         <SiteLink
           href="/"
           className="mr-auto inline-flex min-h-11 items-center gap-3 font-bold text-ink no-underline"
@@ -30,8 +30,8 @@ export function SiteHeader({
             </ul>
           </nav>
         )}
-        <WhatsAppLink href={whatsapp} className="hidden md:inline-flex">
-          Tanya harga
+        <WhatsAppLink href={whatsapp}>
+          <span className="sr-only md:not-sr-only">Tanya harga</span>
         </WhatsAppLink>
       </div>
     </header>

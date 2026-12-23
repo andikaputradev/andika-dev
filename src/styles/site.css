@@ -287,6 +287,14 @@
     background-color: var(--page);
   }
 
+  @supports (animation-timeline: scroll()) {
+    .contact-bar {
+      animation: bilah-muncul linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 6rem;
+    }
+  }
+
   @media (min-width: 48rem) {
     .contact-bar {
       display: none;
@@ -375,6 +383,13 @@
 @keyframes rel-terisi {
   from {
     transform: scaleX(0);
+  }
+}
+
+@keyframes bilah-muncul {
+  from {
+    visibility: hidden;
+    transform: translateY(100%);
   }
 }
 

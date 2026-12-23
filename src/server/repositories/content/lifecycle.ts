@@ -147,7 +147,7 @@ export interface VisibleQuery extends PageRequest {
   where?: SQL | undefined;
 }
 
-export type VisibleItem = Pick<RecordMeta, 'id' | 'title' | 'slug' | 'updatedAt'> & {
+export type VisibleItem = Pick<RecordMeta, 'id' | 'title' | 'slug' | 'version' | 'updatedAt'> & {
   publishedAt: Date;
 };
 
@@ -169,6 +169,7 @@ function visibleColumns(entity: ContentEntity) {
     id: table.id,
     title: titleOf(entity),
     slug: slugOf(entity),
+    version: table.version,
     updatedAt: lastChanged(entity),
     publishedAt: sql<Date>`${table.publishedAt}`.mapWith(table.publishedAt),
   };

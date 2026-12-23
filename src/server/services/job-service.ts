@@ -35,6 +35,7 @@ import {
 } from '@/server/repositories/media-repository';
 import { deleteWindowsBefore } from '@/server/repositories/rate-limit-repository';
 import type { ContentService } from '@/server/services/content/content-service';
+import type { LeadOutboxService } from '@/server/services/lead-outbox-service';
 import type { LeadService } from '@/server/services/lead-service';
 import type { UnitOfWork } from '@/server/unit-of-work';
 
@@ -48,6 +49,7 @@ export const jobNames = [
   'retention-leads',
   'reconcile-media',
   'prune-intents',
+  'lead-outbox',
 ] as const;
 export type JobName = (typeof jobNames)[number];
 
@@ -57,6 +59,7 @@ export const jobLabels: Record<JobName, string> = {
   'retention-leads': 'Retensi leads',
   'reconcile-media': 'Pencocokan media',
   'prune-intents': 'Bersihkan unggahan yatim',
+  'lead-outbox': 'Kirim notifikasi lead',
 };
 
 const leaseSeconds: Record<JobName, number> = {
@@ -65,6 +68,7 @@ const leaseSeconds: Record<JobName, number> = {
   'retention-leads': 280,
   'reconcile-media': 280,
   'prune-intents': 280,
+  'lead-outbox': 120,
 };
 
 export type JobResult =
@@ -92,6 +96,7 @@ interface JobServiceDeps {
   videoEnabled: boolean;
   content: ContentService;
   leads: LeadService;
+  leadOutbox: LeadOutboxService;
 }
 
 export function isJobName(value: string): value is JobName {
@@ -99,7 +104,8 @@ export function isJobName(value: string): value is JobName {
 }
 
 export function createJobService(deps: JobServiceDeps) {
-  const { uow, lock, clock, logger, storage, namespace, videoEnabled, content, leads } = deps;
+  const { uow, lock, clock, logger, storage, namespace, videoEnabled, content, leads, leadOutbox } =
+    deps;
   const kinds: MediaKind[] = videoEnabled ? ['image', 'video'] : ['image'];
 
   async function publishDue(actor: Actor): Promise<Record<string, unknown>> {
@@ -268,9 +274,13 @@ export function createJobService(deps: JobServiceDeps) {
   const runners: Record<JobName, (actor: Actor) => Promise<Record<string, unknown>>> = {
     'publish-due': publishDue,
     'purge-media': purgeTrash,
-    'retention-leads': async (actor) => ({ deleted: await leads.purgeExpired(actor) }),
+    'retention-leads': async (actor) => ({
+      deleted: await leads.purgeExpired(actor),
+      networksForgotten: await leads.forgetNetworks(actor),
+    }),
     'reconcile-media': reconcile,
     'prune-intents': pruneIntents,
+    'lead-outbox': () => leadOutbox.deliverDue(),
   };
 
   async function run(job: JobName): Promise<JobResult> {

@@ -4,7 +4,11 @@ import { Badge } from '@/components/admin/badge';
 import { PageHeader, Panel } from '@/components/admin/page-header';
 import { Button } from '@/components/ui/button';
 import { serviceCategoryLabels } from '@/features/content/entities';
-import { leadStatusLabels } from '@/features/leads/model';
+import {
+  deliveryChannelLabels,
+  deliveryStatusLabels,
+  leadStatusLabels,
+} from '@/features/leads/model';
 import { formatDate, formatDateTime } from '@/lib/time';
 import { getContainer } from '@/server/app-container';
 import { requireOwner } from '@/server/auth/session';
@@ -14,9 +18,10 @@ import { LeadNoteForm, LeadStatusActions, RemoveLead } from '../../../_ui/leads/
 export const metadata: Metadata = { title: 'Detail lead' };
 
 async function loadLead(id: string) {
-  const { leads, settings } = getContainer().services;
+  const { leads, leadOutbox, settings } = getContainer().services;
   try {
-    return await leads.detail(id, (await settings.values()).brand.name);
+    const detail = await leads.detail(id, (await settings.values()).brand.name);
+    return { ...detail, deliveries: await leadOutbox.deliveriesOf(id) };
   } catch (error) {
     if (error instanceof NotFoundError) notFound();
     throw error;
@@ -25,9 +30,9 @@ async function loadLead(id: string) {
 
 export default async function LeadPage({ params }: PageProps<'/admin/leads/[id]'>) {
   await requireOwner();
-  const { lead, notes, replyUrl } = await loadLead((await params).id);
+  const { lead, notes, replyUrl, deliveries } = await loadLead((await params).id);
   const details = [
-    ['WhatsApp', `+${lead.whatsapp}`],
+    ['WhatsApp', lead.whatsapp === null ? null : `+${lead.whatsapp}`],
     ['Email', lead.email],
     ['Layanan', lead.serviceCategory === null ? null : serviceCategoryLabels[lead.serviceCategory]],
     ['Paket', lead.packageSlug],
@@ -35,6 +40,16 @@ export default async function LeadPage({ params }: PageProps<'/admin/leads/[id]'
     ['Tujuan pemakaian', lead.purposeStatement],
     ['UTM', [lead.utmSource, lead.utmMedium, lead.utmCampaign].filter(Boolean).join(' / ')],
     ['Persetujuan dicatat', formatDateTime(lead.consentRecordedAt)],
+    ['Versi persetujuan', lead.consentVersion],
+    [
+      'Notifikasi',
+      deliveries
+        .map(
+          ({ channel, status }) =>
+            `${deliveryChannelLabels[channel]} ${deliveryStatusLabels[status].toLowerCase()}`,
+        )
+        .join(', '),
+    ],
     ['Dihapus otomatis', formatDate(lead.retainUntil)],
   ] as const;
   return (
@@ -51,10 +66,14 @@ export default async function LeadPage({ params }: PageProps<'/admin/leads/[id]'
         actions={
           replyUrl === null ? undefined : (
             <Button asChild>
-              <a href={replyUrl} target="_blank" rel="noopener noreferrer">
-                Balas lewat WhatsApp
-                <span className="sr-only"> (membuka tab baru)</span>
-              </a>
+              {lead.whatsapp === null ? (
+                <a href={replyUrl}>Balas lewat email</a>
+              ) : (
+                <a href={replyUrl} target="_blank" rel="noopener noreferrer">
+                  Balas lewat WhatsApp
+                  <span className="sr-only"> (membuka tab baru)</span>
+                </a>
+              )}
             </Button>
           )
         }

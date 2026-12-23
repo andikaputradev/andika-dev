@@ -20,6 +20,10 @@ export const testConfig: AppConfig = {
   deployed: false,
   previewTokenSecret: 'uji-integrasi-rahasia-pratinjau-01234',
   cronSecret: 'uji-integrasi-rahasia-cron-0123456789',
+  ipHashSecret: 'uji-integrasi-rahasia-alamat-01234567',
+  turnstile: { siteKey: '1x00000000000000000000AA', secretKey: 'uji-integrasi-turnstile' },
+  leadEmail: null,
+  leadTelegram: null,
   media: {
     driver: 'fake',
     namespace: { root: 'andikadev', env: 'local' },

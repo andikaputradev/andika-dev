@@ -7,6 +7,7 @@ import {
   gte,
   ilike,
   inArray,
+  isNotNull,
   lt,
   or,
   sql,
@@ -115,6 +116,22 @@ export async function leadNotesOf(db: DbExecutor, leadId: string): Promise<LeadN
     .from(leadNotes)
     .where(eq(leadNotes.leadId, leadId))
     .orderBy(desc(leadNotes.createdAt), desc(leadNotes.id));
+}
+
+export async function insertLead(tx: WriteTx, values: typeof leads.$inferInsert): Promise<string> {
+  const rows = await tx.insert(leads).values(values).returning({ id: leads.id });
+  const id = rows[0]?.id;
+  if (id === undefined) throw new Error('Penyimpanan lead tidak mengembalikan id');
+  return id;
+}
+
+export async function clearIpHashes(tx: WriteTx, before: Date): Promise<number> {
+  const rows = await tx
+    .update(leads)
+    .set({ ipHash: null })
+    .where(and(isNotNull(leads.ipHash), lt(leads.createdAt, before)))
+    .returning({ id: leads.id });
+  return rows.length;
 }
 
 export async function moveLead(

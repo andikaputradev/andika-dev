@@ -31,6 +31,11 @@ export interface BodyDto {
   media: Record<string, ImageAsset>;
 }
 
+export interface PolicyDto {
+  path: string;
+  version: number;
+}
+
 export interface LinkDto {
   name: string;
   path: string;
@@ -153,7 +158,7 @@ export interface ListDto<Item> {
 
 export interface SitemapEntryDto {
   path: string;
-  lastModified: string;
+  lastModified?: string;
 }
 
 interface NavLink {

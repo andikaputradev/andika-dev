@@ -19,6 +19,7 @@ import type { Actor } from '@/server/actor';
 import type { Clock } from '@/server/clock';
 import { ConflictError, ForbiddenError, NotFoundError } from '@/server/errors';
 import {
+  clearIpHashes,
   countLeads,
   deleteExpiredLeads,
   deleteLead,
@@ -42,6 +43,7 @@ const EXPORT_PURPOSE = 'ekspor-leads';
 const EXPORT_TTL_MS = 2 * 60_000;
 const EXPORT_BATCH = 200;
 const RETENTION_BATCH = 500;
+const IP_HASH_DAYS = 30;
 
 const exportTokenSchema = leadExportSchema.extend({
   sessionId: z.string().min(1),
@@ -91,6 +93,14 @@ function replyMessage(lead: LeadRecord, brandName: string): string {
   return `Halo ${firstName}, saya dari ${brandName}. Terima kasih sudah menghubungi kami${topic}.`;
 }
 
+function replyUrlOf(lead: LeadRecord, brandName: string): string | null {
+  const message = replyMessage(lead, brandName);
+  if (lead.whatsapp !== null) return replyLink(lead.whatsapp, message);
+  return lead.email === null
+    ? null
+    : `mailto:${encodeURIComponent(lead.email)}?subject=${encodeURIComponent(`Balasan dari ${brandName}`)}&body=${encodeURIComponent(message)}`;
+}
+
 export function createLeadService({ uow, clock, tokenSecret }: LeadServiceDeps) {
   function assertId(id: string): void {
     if (!z.uuid().safeParse(id).success) throw new NotFoundError('Lead');
@@ -109,7 +119,7 @@ export function createLeadService({ uow, clock, tokenSecret }: LeadServiceDeps) 
       return {
         lead,
         notes: await leadNotesOf(uow.read, id),
-        replyUrl: replyLink(lead.whatsapp, replyMessage(lead, brandName)),
+        replyUrl: replyUrlOf(lead, brandName),
       };
     },
 
@@ -208,6 +218,14 @@ export function createLeadService({ uow, clock, tokenSecret }: LeadServiceDeps) 
         }
       })();
     },
+
+    forgetNetworks: async (actor: Actor): Promise<number> =>
+      uow.mutate(actor, async (scope) => {
+        const before = new Date(clock.now().getTime() - IP_HASH_DAYS * 86_400_000);
+        const cleared = await clearIpHashes(scope.tx, before);
+        scope.audit({ action: 'lead.ip_cleared', entity: 'lead', metadata: { cleared } });
+        return cleared;
+      }),
 
     purgeExpired: async (actor: Actor): Promise<number> => {
       let total = 0;

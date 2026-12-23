@@ -22,6 +22,9 @@ const detailPrefixes: Record<ContentEntity, string | null> = {
   page: '',
 };
 
+export const CONTACT_PATH = '/kontak';
+export const THANK_YOU_PATH = '/kontak/terima-kasih';
+
 export const staticPublicPaths = [
   '/',
   '/jasa',
@@ -30,8 +33,8 @@ export const staticPublicPaths = [
   '/blog',
   '/testimoni',
   '/faq',
-  '/kontak',
-  '/kontak/terima-kasih',
+  CONTACT_PATH,
+  THANK_YOU_PATH,
   '/hwpos',
   '/jasa/website-jawa-tengah',
 ] as const;
@@ -72,6 +75,10 @@ export function parseDetailPath(path: string): { entity: ContentEntity; slug: st
     }
   }
   return undefined;
+}
+
+export function needsFullLoad(href: string): boolean {
+  return href.split(/[?#]/)[0] === CONTACT_PATH;
 }
 
 export function isStaticPublicPath(path: string): boolean {

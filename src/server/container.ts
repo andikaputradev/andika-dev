@@ -15,6 +15,8 @@ import { createDashboardService } from '@/server/services/dashboard-service';
 import { createHealthService } from '@/server/services/health-service';
 import { createDatabaseJobLock } from '@/server/services/job-lock';
 import { createJobService } from '@/server/services/job-service';
+import { createLeadIntakeService } from '@/server/services/lead-intake-service';
+import { createLeadOutboxService } from '@/server/services/lead-outbox-service';
 import { createLeadService } from '@/server/services/lead-service';
 import { createMediaService } from '@/server/services/media-service';
 import { createPublicSiteService } from '@/server/services/public-site-service';
@@ -52,13 +54,22 @@ export function createContainer(deps: ContainerDeps) {
   });
   const settings = createSettingsService({ uow, clock });
   const taxonomy = createTaxonomyService({ uow, clock });
+  const rateLimiter = createDatabaseRateLimiter(db, clock);
+  const publicSite = createPublicSiteService({ db, clock, config, settings, media });
+  const leadOutbox = createLeadOutboxService({
+    uow,
+    clock,
+    logger,
+    notifiers: integrations.leadNotifiers,
+    adminOrigin: new URL(config.authBaseUrl).origin,
+  });
   return {
     config,
     clock,
     logger,
     storage,
     integrations,
-    rateLimiter: createDatabaseRateLimiter(db, clock),
+    rateLimiter,
     services: {
       audit: createAuditService(db),
       auth: createAuthService({ auth, uow }),
@@ -75,10 +86,22 @@ export function createContainer(deps: ContainerDeps) {
         videoEnabled,
         content,
         leads,
+        leadOutbox,
       }),
+      leadIntake: createLeadIntakeService({
+        uow,
+        clock,
+        config,
+        rateLimiter,
+        turnstile: integrations.turnstile,
+        channels: leadOutbox.channels,
+        services: publicSite.services,
+        privacyPolicy: publicSite.privacyPolicy,
+      }),
+      leadOutbox,
       leads,
       media,
-      publicSite: createPublicSiteService({ db, clock, config, settings, media }),
+      publicSite,
       redirects: createRedirectService({ uow, clock }),
       settings,
       taxonomy,

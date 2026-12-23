@@ -11,6 +11,10 @@ export interface AppConfig {
   deployed: boolean;
   previewTokenSecret: string;
   cronSecret: string;
+  ipHashSecret: string | null;
+  turnstile: { siteKey: string; secretKey: string } | null;
+  leadEmail: { apiKey: string; to: string; from: string } | null;
+  leadTelegram: { botToken: string; chatId: string } | null;
   media: {
     driver: ServerEnv['MEDIA_DRIVER'];
     namespace: MediaNamespace;
@@ -20,6 +24,23 @@ export interface AppConfig {
     videoEnabled: boolean;
     uploadsEnabled: boolean;
   };
+}
+
+function turnstileFrom(env: ServerEnv): AppConfig['turnstile'] {
+  const { TURNSTILE_SITE_KEY: siteKey, TURNSTILE_SECRET_KEY: secretKey } = env;
+  return siteKey === undefined || secretKey === undefined ? null : { siteKey, secretKey };
+}
+
+function leadEmailFrom(env: ServerEnv): AppConfig['leadEmail'] {
+  const { RESEND_API_KEY: apiKey, LEAD_NOTIFY_EMAIL_TO: to, LEAD_NOTIFY_EMAIL_FROM: from } = env;
+  return apiKey === undefined || to === undefined || from === undefined
+    ? null
+    : { apiKey, to, from };
+}
+
+function leadTelegramFrom(env: ServerEnv): AppConfig['leadTelegram'] {
+  const { TELEGRAM_BOT_TOKEN: botToken, TELEGRAM_CHAT_ID: chatId } = env;
+  return botToken === undefined || chatId === undefined ? null : { botToken, chatId };
 }
 
 export function configFromEnv(env: ServerEnv): AppConfig {
@@ -32,6 +53,10 @@ export function configFromEnv(env: ServerEnv): AppConfig {
     deployed: env.VERCEL_ENV === 'preview' || env.VERCEL_ENV === 'production',
     previewTokenSecret: env.PREVIEW_TOKEN_SECRET,
     cronSecret: env.CRON_SECRET,
+    ipHashSecret: env.IP_HASH_SECRET ?? null,
+    turnstile: turnstileFrom(env),
+    leadEmail: leadEmailFrom(env),
+    leadTelegram: leadTelegramFrom(env),
     media: {
       driver: env.MEDIA_DRIVER,
       namespace: { root: env.CLOUDINARY_ROOT_FOLDER, env: mediaEnvironment(env.VERCEL_ENV) },

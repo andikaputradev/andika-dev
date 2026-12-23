@@ -6,7 +6,7 @@ import { systemClock } from '@/server/clock';
 import { configFromEnv } from '@/server/config';
 import { createContainer, type Container } from '@/server/container';
 import { createDatabase } from '@/server/db/database';
-import { unconfiguredIntegrations } from '@/server/integrations/unconfigured';
+import { createIntegrations } from '@/server/integrations/create-integrations';
 import { createLogger } from '@/server/logging/logger';
 import { createMediaStorage } from '@/server/media/create-storage';
 
@@ -35,7 +35,7 @@ export function getContainer(): Container {
     logger,
     cache: nextCacheInvalidator,
     storage: createMediaStorage(config, systemClock),
-    integrations: unconfiguredIntegrations,
+    integrations: createIntegrations(config, logger),
   });
   return cached;
 }

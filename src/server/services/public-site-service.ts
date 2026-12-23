@@ -19,6 +19,7 @@ import type {
   NavigationDto,
   PageDetailDto,
   PageDto,
+  PolicyDto,
   ProjectDetailDto,
   ProjectDto,
   PublicItemDto,
@@ -33,7 +34,13 @@ import { deriveContent } from '@/features/content/rich-text/derive';
 import type { RichTextDoc } from '@/features/content/rich-text/types';
 import type { SeoValues } from '@/features/content/seo-input';
 import type { PageKind } from '@/features/pages/model';
-import { listPagePath, publicPathFor, termPath, type ContentEntity } from '@/lib/routes';
+import {
+  CONTACT_PATH,
+  listPagePath,
+  publicPathFor,
+  termPath,
+  type ContentEntity,
+} from '@/lib/routes';
 import type { Clock } from '@/server/clock';
 import type { AppConfig } from '@/server/config';
 import type { Database } from '@/server/db/database';
@@ -95,7 +102,7 @@ function toTerm(kind: TermKind, term: VisibleTerm): TermDto {
   };
 }
 
-function pagesOf(path: string, total: number, lastModified: string): SitemapEntryDto[] {
+function pagesOf(path: string, total: number, lastModified: string) {
   return Array.from({ length: Math.ceil(total / ARTICLES_PER_PAGE) }, (_, index) => ({
     path: listPagePath(path, index + 1),
     lastModified,
@@ -372,6 +379,12 @@ export function createPublicSiteService(deps: PublicSiteDeps) {
         ? (await visibleCategories(db, clock.now())).map((term) => toTerm('category', term))
         : [],
     pages,
+    privacyPolicy: async (): Promise<PolicyDto | null> => {
+      const policy = (await all('page')).find(({ content }) => content.kind === 'privacy');
+      return policy === undefined
+        ? null
+        : { path: publicPathFor('page', policy.content.slug) ?? '/', version: policy.version };
+    },
     projects,
     testimonials,
 
@@ -488,6 +501,7 @@ export function createPublicSiteService(deps: PublicSiteDeps) {
         footer: [
           ...link('Testimoni', '/testimoni', testimonialItems.length > 0),
           ...link('FAQ', '/faq', faqItems.length > 0),
+          ...link('Kontak', CONTACT_PATH, open),
           ...footerKinds.flatMap((kind) =>
             pageItems
               .filter((page) => page.kind === kind)
@@ -553,6 +567,7 @@ export function createPublicSiteService(deps: PublicSiteDeps) {
         ).flatMap(({ path, lastModified }) => pagesOf(path, articleTotal, lastModified)),
         ...hub('/testimoni', changed(testimonialItems)),
         ...hub('/faq', changed(faqItems)),
+        { path: CONTACT_PATH },
         ...archives('category', categories),
         ...archives('tag', tags),
         ...serviceEntries,

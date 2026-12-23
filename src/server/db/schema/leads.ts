@@ -8,7 +8,7 @@ export const leads = pgTable(
   {
     id: primaryId(),
     name: text().notNull(),
-    whatsapp: text().notNull(),
+    whatsapp: text(),
     email: text(),
     serviceCategory: serviceCategory(),
     packageSlug: text(),
@@ -16,6 +16,7 @@ export const leads = pgTable(
     budgetRange: text(),
     purposeStatement: text(),
     consentRecordedAt: timestamp({ withTimezone: true }).notNull(),
+    consentVersion: text(),
     status: leadStatus().notNull().default('new'),
     utmSource: text(),
     utmMedium: text(),
@@ -26,6 +27,7 @@ export const leads = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [
+    check('leads_has_contact', sql`${t.whatsapp} is not null or ${t.email} is not null`),
     check('leads_whatsapp_format', sql`${t.whatsapp} ~ '^62[0-9]{8,13}$'`),
     check(
       'leads_coding_needs_purpose',

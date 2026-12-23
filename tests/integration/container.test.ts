@@ -35,6 +35,7 @@ describe('composition root', () => {
     const [email] = container.integrations.leadNotifiers;
     expect(
       await email?.notify({
+        deliveryId: 'antrean-uji',
         leadId: 'uji',
         serviceLabel: 'Website',
         receivedAt: new Date(0),

@@ -1,4 +1,5 @@
 export interface LeadNotice {
+  deliveryId: string;
   leadId: string;
   serviceLabel: string;
   receivedAt: Date;

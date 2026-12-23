@@ -23,6 +23,14 @@ export function canMoveLead(from: LeadStatus, to: LeadStatus): boolean {
   return leadTransitions[from].includes(to);
 }
 
+export const deliveryChannelLabels = { email: 'Email', telegram: 'Telegram' } as const;
+
+export const deliveryStatusLabels = {
+  pending: 'Menunggu',
+  sent: 'Terkirim',
+  failed: 'Gagal',
+} as const;
+
 export const leadExportColumns = [
   'createdAt',
   'status',

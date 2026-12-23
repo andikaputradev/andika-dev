@@ -8,6 +8,7 @@ import { formatDateTime } from '@/lib/time';
 import { getContainer } from '@/server/app-container';
 import { requireOwner } from '@/server/auth/session';
 import { jobLabels, jobNames } from '@/server/services/job-service';
+import { DeliveryPanel } from '../_ui/leads/delivery-panel';
 import { UsageMeterView } from '../_ui/usage-meter';
 
 export const metadata: Metadata = { title: 'Dasbor' };
@@ -36,11 +37,12 @@ const jobStatusLabels = {
 
 export default async function DashboardPage() {
   await requireOwner();
-  const { dashboard, leads, media, jobs } = getContainer().services;
-  const [overview, ready, leadStats, meter, runs] = await Promise.all([
+  const { dashboard, leads, leadOutbox, media, jobs } = getContainer().services;
+  const [overview, ready, leadStats, deliveries, meter, runs] = await Promise.all([
     dashboard.overview(),
     dashboard.readyToPublish(),
     leads.stats(),
+    leadOutbox.overview(),
     media.usageMeter(),
     jobs.latest(),
   ]);
@@ -150,6 +152,9 @@ export default async function DashboardPage() {
               ))}
             </tbody>
           </table>
+        </Panel>
+        <Panel title="Notifikasi lead">
+          <DeliveryPanel overview={deliveries} />
         </Panel>
         <Panel title="Pemakaian Cloudinary">
           <UsageMeterView meter={meter} />

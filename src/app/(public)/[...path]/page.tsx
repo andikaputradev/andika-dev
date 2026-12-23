@@ -50,6 +50,7 @@ export default async function ContentPage({ params }: Props) {
           updatedAt: page.updatedAt,
           crumbs,
           nodes: [],
+          ...(page.kind === 'about' ? { about: `${site.origin}/#person` } : {}),
         })}
       />
       <Breadcrumbs crumbs={crumbs} />

@@ -1,5 +1,12 @@
 {
-  "entry": ["scripts/*.ts", "scripts/design/*.ts", "tests/integration/*.test.ts", "e2e/*.spec.ts"],
+  "entry": [
+    "scripts/*.ts",
+    "scripts/design/*.ts",
+    "tests/integration/*.test.ts",
+    "tests/live/*.live.ts",
+    "e2e/**/*.{spec,setup,penutup}.ts",
+    "e2e/support/prepare-database.ts"
+  ],
   "project": ["src/**/*.{ts,tsx,css}", "scripts/**/*.ts", "tests/**/*.ts", "e2e/**/*.ts"],
   "ignore": ["src/components/ui/**"],
   "ignoreDependencies": ["shadcn"]

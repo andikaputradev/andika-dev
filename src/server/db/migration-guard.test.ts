@@ -48,4 +48,14 @@ describe('evaluateMigration', () => {
       }),
     );
   });
+
+  it('mengizinkan pemicu yang menolak TRUNCATE tetapi tetap menangkap perintah TRUNCATE', () => {
+    const trigger =
+      'CREATE TRIGGER t BEFORE UPDATE OR DELETE OR TRUNCATE ON "audit_logs" FOR EACH STATEMENT EXECUTE FUNCTION f();';
+    expect(evaluateMigration(trigger).allowed).toBe(true);
+    expect(evaluateMigration(`${trigger}\nTRUNCATE "audit_logs";`)).toMatchObject({
+      allowed: false,
+      destructive: ['TRUNCATE'],
+    });
+  });
 });

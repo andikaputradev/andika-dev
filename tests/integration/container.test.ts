@@ -1,8 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { systemClock } from '../../src/server/clock';
-import { createContainer } from '../../src/server/container';
 import type { DatabaseHandle } from '../../src/server/db/database';
-import { createLogger } from '../../src/server/logging/logger';
+import { createTestApp } from './app';
 import { migratedDatabase } from './helpers';
 
 let handle: DatabaseHandle;
@@ -17,20 +15,10 @@ afterAll(async () => {
 
 describe('composition root', () => {
   it('menyambungkan repository dan service ke database yang sama', async () => {
-    const container = createContainer({
-      db: handle.db,
-      clock: systemClock,
-      logger: createLogger({ level: 'silent' }),
+    const { services } = createTestApp(handle);
+    expect(await services.health.check()).toMatchObject({ status: 'ok', database: 'up' });
+    expect(await services.dashboard.overview()).toMatchObject({
+      totals: { draft: 0, scheduled: 0, published: 0 },
     });
-    const health = await container.services.health.check();
-    expect(health).toMatchObject({ status: 'ok', database: 'up' });
-    const created = await container.services.faq.create({
-      slug: 'uji-container',
-      question: 'Apakah container tersambung?',
-      answer: 'Ya, service FAQ memakai database yang sama.',
-      status: 'published',
-    });
-    const published = await container.services.faq.listPublic();
-    expect(published.map((row) => row.id)).toEqual([created.id]);
   });
 });

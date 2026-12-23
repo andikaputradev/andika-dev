@@ -1,25 +1,79 @@
 import 'server-only';
+import type { Auth } from '@/server/auth/auth';
 import type { Clock } from '@/server/clock';
+import type { AppConfig } from '@/server/config';
 import type { Database } from '@/server/db/database';
 import type { AppLogger } from '@/server/logging/logger';
-import { createFaqRepository } from '@/server/repositories/faq-repository';
+import type { CacheInvalidator } from '@/server/ports/cache-invalidator';
+import type { MediaStorage } from '@/server/ports/media-storage';
 import { createHealthRepository } from '@/server/repositories/health-repository';
-import { createFaqService } from '@/server/services/faq-service';
+import { createAuditService } from '@/server/services/audit-service';
+import { createAuthService } from '@/server/services/auth-service';
+import { createContentService } from '@/server/services/content/content-service';
+import { createDashboardService } from '@/server/services/dashboard-service';
 import { createHealthService } from '@/server/services/health-service';
+import { createDatabaseJobLock } from '@/server/services/job-lock';
+import { createJobService } from '@/server/services/job-service';
+import { createLeadService } from '@/server/services/lead-service';
+import { createMediaService } from '@/server/services/media-service';
+import { createDatabaseRateLimiter } from '@/server/services/rate-limiter';
+import { createRedirectService } from '@/server/services/redirect-service';
+import { createSettingsService } from '@/server/services/settings-service';
+import { createTaxonomyService } from '@/server/services/taxonomy-service';
+import { createUnitOfWork } from '@/server/unit-of-work';
 
-interface ContainerDeps {
+export interface ContainerDeps {
+  config: AppConfig;
   db: Database;
+  auth: Auth;
   clock: Clock;
   logger: AppLogger;
+  cache: CacheInvalidator;
+  storage: MediaStorage;
 }
 
-export function createContainer({ db, clock, logger }: ContainerDeps) {
+export function createContainer(deps: ContainerDeps) {
+  const { config, db, auth, clock, logger, cache, storage } = deps;
+  const { namespace, videoEnabled, uploadsEnabled } = config.media;
+  const uow = createUnitOfWork(db, cache);
+  const content = createContentService({ uow, clock, siteUrl: config.siteUrl });
+  const leads = createLeadService({ uow, clock, tokenSecret: config.previewTokenSecret });
   return {
+    config,
     clock,
     logger,
+    storage,
+    rateLimiter: createDatabaseRateLimiter(db, clock),
     services: {
-      faq: createFaqService({ repository: createFaqRepository(db), clock, logger }),
+      audit: createAuditService(db),
+      auth: createAuthService({ auth, uow }),
+      content,
+      dashboard: createDashboardService({ db, clock, content }),
       health: createHealthService({ repository: createHealthRepository(db), clock }),
+      jobs: createJobService({
+        uow,
+        lock: createDatabaseJobLock(db, clock),
+        clock,
+        logger,
+        storage,
+        namespace,
+        videoEnabled,
+        content,
+        leads,
+      }),
+      leads,
+      media: createMediaService({
+        uow,
+        storage,
+        clock,
+        logger,
+        namespace,
+        videoEnabled,
+        uploadsEnabled,
+      }),
+      redirects: createRedirectService({ uow, clock }),
+      settings: createSettingsService({ uow, clock }),
+      taxonomy: createTaxonomyService({ uow, clock }),
     },
   };
 }

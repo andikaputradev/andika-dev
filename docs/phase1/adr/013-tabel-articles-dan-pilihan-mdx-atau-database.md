@@ -1,6 +1,6 @@
 # ADR-013: Tabel articles dan pilihan MDX atau database
 
-- Status: diterima
+- Status: ditutup oleh ADR-023 (docs/phase3/adr)
 - Tanggal: 2026-10-27
 - Sumber: registry npm (https://registry.npmjs.org, diakses 2026-10-27); keluaran perintah pada verification-log.md
 - Alat: npm view, pnpm 12.15.0, Node 24.22.1

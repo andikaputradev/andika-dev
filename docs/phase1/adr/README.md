@@ -23,3 +23,5 @@
 | 014 | Komponen shadcn ditulis tangan                          | sedang                                                  |
 | 015 | SITE_STAGE dan gerbang rute internal /design            | tinggi untuk logika, sedang untuk perilaku di Vercel    |
 | 016 | Anggaran JS awal rute / berdasarkan baseline terukur    | tinggi untuk pengukuran, sedang untuk angka (diusulkan) |
+
+ADR 017 dan seterusnya berada pada `docs/phase3/adr`. ADR-012 digantikan ADR-018, dan ADR-013 ditutup ADR-023.

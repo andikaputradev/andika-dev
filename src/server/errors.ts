@@ -1,7 +1,7 @@
-import { z } from 'zod';
+import type { z } from 'zod';
+import type { ActionError, ActionResult, ErrorCode } from '@/lib/action-result';
 
-export type ErrorCode =
-  'VALIDATION' | 'NOT_FOUND' | 'CONFLICT' | 'UNAUTHORIZED' | 'FORBIDDEN' | 'RATE_LIMITED';
+export type { ActionResult, ErrorCode } from '@/lib/action-result';
 
 interface CauseOptions {
   cause?: unknown;
@@ -68,14 +68,6 @@ export class RateLimitedError extends AppError {
   }
 }
 
-interface ActionError {
-  code: ErrorCode;
-  message: string;
-  fieldErrors?: Record<string, string[]>;
-}
-
-export type ActionResult<T> = { ok: true; data: T } | { ok: false; error: ActionError };
-
 export function ok<T>(data: T): ActionResult<T> {
   return { ok: true, data };
 }
@@ -104,10 +96,10 @@ export function toHttpResponse(error: unknown): Response {
 }
 
 export function validationErrorFromZod(error: z.ZodError): ValidationError {
-  const flat = z.flattenError(error);
-  const fieldErrors: Record<string, string[]> = { ...flat.fieldErrors };
-  if (flat.formErrors.length > 0) {
-    fieldErrors['_form'] = flat.formErrors;
+  const fieldErrors: Record<string, string[]> = {};
+  for (const issue of error.issues) {
+    const key = issue.path.length === 0 ? '_form' : issue.path.map(String).join('.');
+    (fieldErrors[key] ??= []).push(issue.message);
   }
   return new ValidationError(fieldErrors, { cause: error });
 }

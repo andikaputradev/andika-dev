@@ -16,6 +16,8 @@ export function stripSqlComments(sql: string): string {
   return sql.replace(/--[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '');
 }
 
+const TRIGGER_EVENT = /\b(?:before|after)\s+(?:(?:insert|update|delete)\s+or\s+)*truncate\s+on\b/gi;
+
 export interface MigrationEvaluation {
   destructive: string[];
   approved: boolean;
@@ -23,7 +25,7 @@ export interface MigrationEvaluation {
 }
 
 export function evaluateMigration(sql: string): MigrationEvaluation {
-  const code = stripSqlComments(sql);
+  const code = stripSqlComments(sql).replace(TRIGGER_EVENT, '');
   const destructive = DESTRUCTIVE_PATTERNS.filter(({ pattern }) => pattern.test(code)).map(
     ({ label }) => label,
   );

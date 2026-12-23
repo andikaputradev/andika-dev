@@ -3,7 +3,28 @@ title = "andikadev"
 [extend]
 useDefault = true
 
-[allowlist]
+[[rules]]
+id = "cloudinary-url"
+description = "URL kredensial Cloudinary lengkap"
+regex = '''cloudinary://[0-9]{9,20}:([A-Za-z0-9_-]{20,40})@[a-z0-9-]+'''
+secretGroup = 1
+keywords = ["cloudinary://"]
+
+[[rules]]
+id = "cloudinary-api-secret"
+description = "API secret Cloudinary pada konfigurasi atau kode"
+regex = '''(?i)cloudinary[a-z0-9_ .-]{0,20}secret["'`]?\s*[:=]\s*["'`]?([A-Za-z0-9_-]{27})(?:["'`\s,;]|$)'''
+secretGroup = 1
+keywords = ["cloudinary"]
+
+[[rules]]
+id = "andikadev-deployment-secret"
+description = "Rahasia deployment aplikasi yang terisi"
+regex = '''(?:CRON_SECRET|PREVIEW_TOKEN_SECRET|BETTER_AUTH_SECRET)["'`]?\s*[:=]\s*["'`]?([A-Za-z0-9+/]{64}={0,2})(?:["'`\s,;]|$)'''
+secretGroup = 1
+keywords = ["cron_secret", "preview_token_secret", "better_auth_secret"]
+
+[[allowlists]]
 description = "Berkas turunan dan aset yang bukan sumber rahasia"
 paths = [
   '''node_modules''',
@@ -11,4 +32,17 @@ paths = [
   '''pnpm-lock\.yaml''',
   '''design/brand/source''',
   '''coverage''',
+]
+
+[[allowlists]]
+description = "Nilai tiruan yang jelas tertulis pada berkas tes"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexTarget = "secret"
+paths = [
+  '''\.test\.tsx?$''',
+  '''^tests/integration/app\.ts$''',
+]
+regexes = [
+  '''^(?:rahasia-[a-z0-9-]*uji|uji-integrasi-rahasia)-[a-z0-9-]+$''',
 ]

@@ -8,6 +8,7 @@ import { expectSqlState, requireTestDatabaseUrl, resetDatabase } from './helpers
 
 const url = requireTestDatabaseUrl();
 let workFolder = '';
+let baseline = 0;
 
 interface Journal {
   version: string;
@@ -65,6 +66,10 @@ async function addMigration(sql: string): Promise<void> {
 beforeAll(async () => {
   workFolder = await mkdtemp(join(tmpdir(), 'andikadev-migrations-'));
   await cp('drizzle', workFolder, { recursive: true });
+  const journal = JSON.parse(
+    await readFile(join(workFolder, 'meta', '_journal.json'), 'utf8'),
+  ) as Journal;
+  baseline = journal.entries.length;
 });
 
 afterAll(async () => {
@@ -76,7 +81,7 @@ describe('prosedur migrasi maju-aman', () => {
     await resetDatabase(url);
     await runMigrations(url, workFolder);
     await runMigrations(url, workFolder);
-    expect(await appliedCount()).toBe(1);
+    expect(await appliedCount()).toBe(baseline);
   });
 
   it('migrasi yang gagal dibatalkan seluruhnya dan versi sebelumnya tetap utuh', async () => {
@@ -85,19 +90,19 @@ describe('prosedur migrasi maju-aman', () => {
     );
     await expectSqlState(runMigrations(url, workFolder), '22012');
     expect(await probeTableExists()).toBe(false);
-    expect(await appliedCount()).toBe(1);
+    expect(await appliedCount()).toBe(baseline);
   });
 
   it('perbaikan maju berhasil diterapkan sesudah kegagalan', async () => {
     await addMigration('CREATE TABLE "probe_table" ("id" integer);');
     await runMigrations(url, workFolder);
     expect(await probeTableExists()).toBe(true);
-    expect(await appliedCount()).toBe(2);
+    expect(await appliedCount()).toBe(baseline + 1);
   });
 
   it('dua runner bersamaan tidak menerapkan migrasi ganda (kunci advisory)', async () => {
     await resetDatabase(url);
     await Promise.all([runMigrations(url, workFolder), runMigrations(url, workFolder)]);
-    expect(await appliedCount()).toBe(2);
+    expect(await appliedCount()).toBe(baseline + 1);
   });
 });

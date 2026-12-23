@@ -1,7 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { ThemeProvider } from 'next-themes';
 import type { ReactNode } from 'react';
-import { ThemeColorSync } from '@/components/theme/theme-color-sync';
 import { env } from '@/config/env';
 import { siteConfig } from '@/config/site';
 import { themeColors } from '@/config/theme';
@@ -37,15 +35,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <a href="#konten-utama" className="skip-link">
           Lewati ke konten utama
         </a>
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="system"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <ThemeColorSync />
-          {children}
-        </ThemeProvider>
+        {children}
       </body>
     </html>
   );

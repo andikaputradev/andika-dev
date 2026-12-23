@@ -1,6 +1,6 @@
 # ADR-012: Header keamanan dasar dan rencana CSP
 
-- Status: diterima sebagian
+- Status: digantikan ADR-018 (docs/phase3/adr)
 - Tanggal: 2026-10-27
 - Sumber: registry npm (https://registry.npmjs.org, diakses 2026-10-27); keluaran perintah pada verification-log.md
 - Alat: npm view, pnpm 12.15.0, Node 24.22.1

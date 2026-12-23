@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { FAKE_CLOUD_NAME } from '../lib/media/fake-cloud';
 import { findEnvInvariantViolations, serverEnvSchema } from './env.schema';
 
 const valid = {
@@ -7,6 +8,11 @@ const valid = {
   BETTER_AUTH_SECRET: 'a'.repeat(32),
   BETTER_AUTH_URL: 'http://localhost:3000',
   SITE_URL: 'http://localhost:3000',
+  CLOUDINARY_CLOUD_NAME: 'akun-uji',
+  CLOUDINARY_API_KEY: '123456789012345',
+  CLOUDINARY_API_SECRET: 's'.repeat(24),
+  CRON_SECRET: 'c'.repeat(32),
+  PREVIEW_TOKEN_SECRET: 'p'.repeat(32),
 };
 
 describe('serverEnvSchema', () => {
@@ -15,6 +21,9 @@ describe('serverEnvSchema', () => {
     expect(parsed.SITE_INDEXING).toBe('disabled');
     expect(parsed.SITE_STAGE).toBe('coming-soon');
     expect(parsed.LOG_LEVEL).toBe('info');
+    expect(parsed.MEDIA_DRIVER).toBe('cloudinary');
+    expect(parsed.MEDIA_VIDEO_ENABLED).toBe(false);
+    expect(parsed.CLOUDINARY_ROOT_FOLDER).toBe('andikadev');
   });
 
   it('menolak rahasia sesi yang pendek', () => {
@@ -27,9 +36,13 @@ describe('serverEnvSchema', () => {
     expect(result.success).toBe(false);
   });
 
-  it('menolak variabel wajib yang hilang', () => {
-    const rest = Object.fromEntries(Object.entries(valid).filter(([key]) => key !== 'SITE_URL'));
+  it.each(Object.keys(valid))('menolak bila %s hilang', (missing) => {
+    const rest = Object.fromEntries(Object.entries(valid).filter(([key]) => key !== missing));
     expect(serverEnvSchema.safeParse(rest).success).toBe(false);
+  });
+
+  it.each(['CRON_SECRET', 'PREVIEW_TOKEN_SECRET'])('menolak %s di bawah 32 byte', (key) => {
+    expect(serverEnvSchema.safeParse({ ...valid, [key]: 'x'.repeat(31) }).success).toBe(false);
   });
 });
 
@@ -39,7 +52,46 @@ describe('findEnvInvariantViolations', () => {
     SITE_INDEXING: 'disabled' as const,
     SITE_STAGE: 'coming-soon' as const,
     VERCEL_ENV: undefined,
+    MEDIA_DRIVER: 'cloudinary' as const,
+    NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: valid.CLOUDINARY_CLOUD_NAME,
   };
+
+  const fake = {
+    ...base,
+    MEDIA_DRIVER: 'fake' as const,
+    CLOUDINARY_CLOUD_NAME: FAKE_CLOUD_NAME,
+    NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: FAKE_CLOUD_NAME,
+  };
+
+  it('mengizinkan penyimpanan palsu hanya di luar deployment', () => {
+    expect(findEnvInvariantViolations(fake)).toEqual([]);
+    for (const VERCEL_ENV of ['preview', 'production'] as const) {
+      expect(findEnvInvariantViolations({ ...fake, VERCEL_ENV })).toContain(
+        'MEDIA_DRIVER=fake dilarang pada preview dan produksi',
+      );
+    }
+  });
+
+  it('mengikat nama cloud palsu dengan penyimpanan palsu', () => {
+    expect(findEnvInvariantViolations({ ...fake, MEDIA_DRIVER: 'cloudinary' })).toHaveLength(1);
+    expect(
+      findEnvInvariantViolations({ ...base, MEDIA_DRIVER: 'fake' }).some((item) =>
+        item.includes(FAKE_CLOUD_NAME),
+      ),
+    ).toBe(true);
+  });
+
+  it('menolak nama cloud publik yang berbeda dari nama cloud server', () => {
+    expect(
+      findEnvInvariantViolations({ ...base, NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: 'akun-lain' }),
+    ).toEqual(['NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME harus sama dengan CLOUDINARY_CLOUD_NAME']);
+  });
+
+  it('menolak rahasia yang dipakai ulang', () => {
+    expect(
+      findEnvInvariantViolations({ ...base, CRON_SECRET: base.PREVIEW_TOKEN_SECRET }),
+    ).toHaveLength(1);
+  });
 
   it('melarang indeks aktif pada preview', () => {
     const violations = findEnvInvariantViolations({

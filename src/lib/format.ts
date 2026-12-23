@@ -47,3 +47,20 @@ export function formatPriceLabel(price: PriceInput): string {
   }
   return formatRupiahRange(price.minIdr, price.maxIdr);
 }
+
+const sizeFormatter = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 });
+const sizeUnits = ['B', 'KB', 'MB', 'GB', 'TB'] as const;
+
+export function formatPercent(value: number): string {
+  return sizeFormatter.format(value);
+}
+
+export function formatBytes(bytes: number): string {
+  let value = Math.max(0, bytes);
+  let unit = 0;
+  while (value >= 1024 && unit < sizeUnits.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+  return `${sizeFormatter.format(value)} ${sizeUnits[unit] ?? 'B'}`;
+}

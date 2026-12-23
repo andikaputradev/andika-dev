@@ -8,6 +8,7 @@ import { servers } from '../servers';
 import { pngFile } from './image';
 import { ensureDatabase, resetDatabase } from './local-database';
 import { siteArticleBody } from './site-article';
+import { addSiteSamples } from './site-samples';
 
 const url = new Map(Object.entries(servers.situs.env)).get('DATABASE_URL');
 const adminUrl = process.env.DATABASE_URL;
@@ -46,10 +47,12 @@ await app.services.content.save(owner, {
     coverMediaId: cover.id,
     categoryId: category.id,
     cluster: 'website',
+    tags: ['nama domain', 'serah terima'],
     seoTitle: 'Domain dan Hosting Sebaiknya Atas Nama Siapa? | Uji',
     seoDescription:
       'Alasan domain dan hosting perlu terdaftar atas nama pemilik usaha, beda keduanya, dan data yang perlu disiapkan sebelum membeli.',
   },
   intent: { kind: 'publish' },
 });
+await addSiteSamples(app, cover.id, category.id);
 await handle.close();

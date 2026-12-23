@@ -22,6 +22,19 @@ export interface PageReport {
 
 export type AuditMode = 'enabled' | 'disabled';
 
+const noindexPaths = [/^\/blog\/tag\//, /^\/kontak\/terima-kasih$/, /^\/portofolio\?layanan=/];
+
+function mayBeNoindex(url: string): boolean {
+  const { pathname, search } = new URL(url);
+  return noindexPaths.some((pattern) => pattern.test(`${pathname}${search}`));
+}
+
+function ownAddress(url: string): string {
+  const address = new URL(url);
+  if (mayBeNoindex(url)) address.search = '';
+  return address.toString();
+}
+
 const limits = { title: [15, 65], description: [70, 170] } as const;
 
 function between(value: string, [low, high]: readonly [number, number]): boolean {
@@ -44,7 +57,7 @@ function headProblems($: CheerioAPI, page: FetchedPage, title: string, descripti
   const canonicals = $('link[rel="canonical"]');
   if (canonicals.length !== 1) problems.push(`canonical berjumlah ${String(canonicals.length)}`);
   const canonical = canonicals.attr('href');
-  if (canonical !== undefined && new URL(canonical, page.url).toString() !== page.url) {
+  if (canonical !== undefined && new URL(canonical, page.url).toString() !== ownAddress(page.url)) {
     problems.push(`canonical menunjuk ${canonical}`);
   }
   if (canonical?.startsWith('/')) problems.push('canonical tidak absolut');
@@ -61,7 +74,7 @@ function headProblems($: CheerioAPI, page: FetchedPage, title: string, descripti
     if (content(`meta[property="${name}"]`) === '') problems.push(`${name} kosong`);
   }
   const ogUrl = content('meta[property="og:url"]');
-  if (ogUrl === '' || new URL(ogUrl, page.url).toString() !== page.url) {
+  if (ogUrl === '' || new URL(ogUrl, page.url).toString() !== ownAddress(page.url)) {
     problems.push(`og:url menunjuk ${ogUrl}`);
   }
   if (!/^https?:\/\//.test(content('meta[property="og:image"]'))) {
@@ -193,7 +206,8 @@ export function inspectPage(page: FetchedPage, mode: AuditMode): PageReport {
   const problems: string[] = [];
   if (page.status !== 200) problems.push(`status ${String(page.status)}`);
   if (mode === 'enabled') {
-    if (!indexable) problems.push('halaman memuat noindex');
+    if (!indexable && !mayBeNoindex(page.url)) problems.push('halaman memuat noindex');
+    if (!indexable && /nofollow/.test(metaRobots)) problems.push('halaman noindex memuat nofollow');
     problems.push(...headProblems($, page, title, description));
     problems.push(...(problem === undefined ? jsonLdProblems($, graph, page, text) : [problem]));
   } else {

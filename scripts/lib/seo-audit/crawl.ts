@@ -32,7 +32,7 @@ const isHtml = (page: FetchedPage) =>
   (page.headers.get('content-type') ?? '').startsWith('text/html');
 
 async function variantProblems(origin: string, urls: readonly string[]): Promise<string[]> {
-  const nested = urls.find((url) => new URL(url).pathname.split('/').length > 2);
+  const nested = urls.find((url) => /^\/[^/]+\/[^/]*[a-z][^/]*$/.test(new URL(url).pathname));
   const variants = nested === undefined ? [] : [`${nested}/`, nested.replace(/[^/]+$/, upper)];
   const redirects = await Promise.all(
     variants.map(async (variant) => {

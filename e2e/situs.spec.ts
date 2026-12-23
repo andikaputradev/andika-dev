@@ -12,8 +12,19 @@ const routes = [
   '/jasa/upload-play-store',
   '/jasa/joki-koding',
   '/harga',
+  '/portofolio',
+  '/portofolio?layanan=pembuatan-website',
+  '/portofolio/contoh-uji-website',
   '/blog',
+  '/blog/halaman/2',
   '/blog/domain-hosting-atas-nama-siapa',
+  '/blog/kategori/persiapan',
+  '/blog/kategori/persiapan/halaman/2',
+  '/blog/tag/serah-terima',
+  '/blog/tag/nama-domain/halaman/2',
+  '/testimoni',
+  '/faq',
+  '/tentang',
   '/halaman-yang-tidak-ada',
 ] as const;
 
@@ -23,7 +34,9 @@ test('setiap templat publik masuk daftar pemeriksaan', () => {
     .map((file) => `/${file.split(/[\\/]/).slice(0, -1).join('/')}`);
   const missed = templates.filter((template) => {
     const pattern = new RegExp(`^${template.replace(/\[[^\]]+\]/g, '[^/]+')}$`);
-    return !routes.some((route) => pattern.test(route));
+    return !routes.some((route) =>
+      pattern.test(route.replace(/^\/portofolio\?layanan=/, '/portofolio/saring/')),
+    );
   });
   expect(missed).toEqual([]);
 });
@@ -74,6 +87,52 @@ test('parameter pelacakan tidak masuk canonical', async ({ page }) => {
     'href',
     `${serverUrl('situs')}/jasa/pembuatan-website`,
   );
+});
+
+test('saringan portofolio memakai tautan nyata dan tetap di luar indeks', async ({ page }) => {
+  await page.goto('/portofolio');
+  await expect(page.getByRole('heading', { level: 2, name: /Contoh uji/ })).toHaveCount(3);
+  await page.getByRole('link', { name: 'Pembuatan Website', exact: true }).first().click();
+  await expect(page).toHaveURL(/\/portofolio\?layanan=pembuatan-website$/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Pembuatan Website');
+  await expect(page.getByRole('heading', { level: 2, name: /Contoh uji/ })).toHaveCount(2);
+  await page.reload();
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    `${serverUrl('situs')}/portofolio`,
+  );
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
+});
+
+test('arsip blog berhalaman lewat tautan dan halaman pertama punya satu alamat', async ({
+  page,
+  request,
+}) => {
+  await page.goto('/blog');
+  await page.getByRole('link', { name: 'Berikutnya' }).click();
+  await expect(page).toHaveURL(/\/blog\/halaman\/2$/);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('halaman 2');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    `${serverUrl('situs')}/blog/halaman/2`,
+  );
+  const first = await request.get('/blog/halaman/1', { maxRedirects: 0 });
+  expect(first.status()).toBe(308);
+  expect(first.headers()['location']).toBe('/blog');
+  for (const path of ['/blog/halaman/99', '/blog/halaman/02', '/blog/kategori/tidak-ada']) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
+});
+
+test('umpan RSS memuat artikel terbaru dengan tipe dan tembolok yang benar', async ({
+  request,
+}) => {
+  const response = await request.get('/blog/rss.xml');
+  expect(response.status()).toBe(200);
+  expect(response.headers()['content-type']).toBe('application/rss+xml; charset=utf-8');
+  expect(response.headers()['cache-control']).toContain('max-age=300');
+  const body = await response.text();
+  expect(body).toContain(`<link>${serverUrl('situs')}/blog/domain-hosting-atas-nama-siapa</link>`);
 });
 
 test('halaman tetap terbaca dan tertaut tanpa JavaScript', async ({ browser }) => {

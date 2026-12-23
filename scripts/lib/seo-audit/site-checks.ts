@@ -106,7 +106,16 @@ export function siteProblems(
     ...pages
       .filter((page) => page.indexable && !listed.has(page.url))
       .map((page) => `dapat diindeks tetapi tidak ada di sitemap: ${page.url}`),
-    ...duplicates(pages, 'title'),
-    ...duplicates(pages, 'description'),
+    ...pages
+      .filter((page) => !page.indexable && listed.has(page.url))
+      .map((page) => `halaman noindex ada di sitemap: ${page.url}`),
+    ...duplicates(
+      pages.filter((page) => page.indexable),
+      'title',
+    ),
+    ...duplicates(
+      pages.filter((page) => page.indexable),
+      'description',
+    ),
   ];
 }

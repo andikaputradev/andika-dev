@@ -7,6 +7,7 @@ import type { ProjectInput } from '@/features/projects/schemas';
 import type { SettingValues } from '@/features/settings/registry';
 import type { TestimonialInput } from '@/features/testimonials/schemas';
 import type { ImageAsset } from '@/components/media/cloudinary-image';
+import type { ImageShape } from '@/lib/media/transformations';
 import type { RichTextDoc } from './rich-text/types';
 
 export interface SeoDto {
@@ -159,6 +160,7 @@ export interface ListDto<Item> {
 export interface SitemapEntryDto {
   path: string;
   lastModified?: string;
+  images?: { asset: ImageAsset; shape: ImageShape }[];
 }
 
 interface NavLink {

@@ -2,6 +2,7 @@ import type { MediaDto } from '@/features/media/model';
 import type { ImageAsset } from '@/components/media/cloudinary-image';
 import { articleSources } from '@/features/articles/domain/sources';
 import {
+  ARTICLE_COVER_SHAPE,
   ARTICLES_PER_PAGE,
   MIN_INDEXED_TAG_ARTICLES,
   RELATED_ARTICLES,
@@ -34,6 +35,8 @@ import { deriveContent } from '@/features/content/rich-text/derive';
 import type { RichTextDoc } from '@/features/content/rich-text/types';
 import type { SeoValues } from '@/features/content/seo-input';
 import type { PageKind } from '@/features/pages/model';
+import { PROJECT_COVER_SHAPE } from '@/features/projects/model';
+import type { ImageShape } from '@/lib/media/transformations';
 import {
   CONTACT_PATH,
   listPagePath,
@@ -45,6 +48,7 @@ import type { Clock } from '@/server/clock';
 import type { AppConfig } from '@/server/config';
 import type { Database } from '@/server/db/database';
 import {
+  articleCovers,
   findDraft,
   findVisible,
   listVisible,
@@ -533,6 +537,25 @@ export function createPublicSiteService(deps: PublicSiteDeps) {
         projectItems.length === 0 ? [] : entriesOf('project'),
         entriesOf('page'),
       ]);
+      const picturesOf = new Map<string | null, { id: string; shape: ImageShape }[]>();
+      for (const [slug, id] of await articleCovers(db, now)) {
+        picturesOf.set(publicPathFor('article', slug), [{ id, shape: ARTICLE_COVER_SHAPE }]);
+      }
+      for (const { content } of projectItems) {
+        const { slug, coverMediaId, gallery } = content;
+        picturesOf.set(publicPathFor('project', slug), [
+          ...(coverMediaId === null ? [] : [{ id: coverMediaId, shape: PROJECT_COVER_SHAPE }]),
+          ...gallery.map((id) => ({ id, shape: 'fit' as const })),
+        ]);
+      }
+      const assets = await assetsOf([...picturesOf.values()].flat().map(({ id }) => id));
+      const withImages = (entry: SitemapEntryDto): SitemapEntryDto => {
+        const images = (picturesOf.get(entry.path) ?? []).flatMap(({ id, shape }) => {
+          const asset = assets.get(id);
+          return asset === undefined ? [] : [{ asset, shape }];
+        });
+        return images.length === 0 ? entry : { ...entry, images };
+      };
       const hub = (path: string, dates: readonly string[]) => {
         const lastModified = [...dates].sort().at(-1);
         return lastModified === undefined ? [] : [{ path, lastModified }];
@@ -570,8 +593,8 @@ export function createPublicSiteService(deps: PublicSiteDeps) {
         ...archives('category', categories),
         ...archives('tag', tags),
         ...serviceEntries,
-        ...projectEntries,
-        ...articleEntries,
+        ...projectEntries.map(withImages),
+        ...articleEntries.map(withImages),
         ...pageEntries,
       ];
     },

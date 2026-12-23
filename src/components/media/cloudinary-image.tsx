@@ -1,6 +1,7 @@
 import { getImageProps } from 'next/image';
+import { preconnect } from 'react-dom';
 import { publicCloudName } from '@/config/public-env';
-import { loaderUrl } from '@/lib/media/delivery';
+import { DELIVERY_ORIGIN, loaderUrl } from '@/lib/media/delivery';
 import { heightFor, type ImageShape } from '@/lib/media/transformations';
 import { cn } from '@/lib/utils';
 
@@ -54,6 +55,7 @@ export function CloudinaryImage({
     className: cn('bg-slot', className),
     ...(eager ? { loading: 'eager' as const, fetchPriority: 'high' as const } : {}),
   });
+  if (props.src.startsWith(DELIVERY_ORIGIN)) preconnect(DELIVERY_ORIGIN);
   // eslint-disable-next-line @next/next/no-img-element -- getImageProps tidak menambah JavaScript klien.
   return <img {...props} style={undefined} alt={text} />;
 }

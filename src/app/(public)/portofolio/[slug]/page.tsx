@@ -13,6 +13,7 @@ import { getSiteContext, getSiteSettings, isDraftView } from '@/features/site/pu
 import { whatsappHref } from '@/features/site/whatsapp';
 import { pageGraph, projectNodes } from '@/lib/seo/json-ld';
 import { absoluteUrl, buildMetadata, missingPage } from '@/lib/seo/metadata';
+import { PROJECT_COVER_SHAPE } from '@/features/projects/model';
 
 type Props = PageProps<'/portofolio/[slug]'>;
 
@@ -103,7 +104,7 @@ export default async function CaseStudyPage({ params }: Props) {
         {project.cover === null ? null : (
           <CloudinaryImage
             asset={project.cover}
-            shape="16x9"
+            shape={PROJECT_COVER_SHAPE}
             sizes="(min-width: 75rem) 75rem, 100vw"
             className="h-auto w-full border-2 border-line"
             eager

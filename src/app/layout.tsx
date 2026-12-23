@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { env } from '@/config/env';
+import { indexingOpen } from '@/config/indexing';
 import { siteConfig } from '@/config/site';
 import { themeColors } from '@/config/theme';
 import { archivo } from './fonts';
@@ -11,10 +12,9 @@ export const metadata: Metadata = {
   title: { default: siteConfig.name, template: `%s | ${siteConfig.name}` },
   description: siteConfig.description,
   applicationName: siteConfig.name,
-  robots:
-    env.SITE_INDEXING === 'enabled'
-      ? { index: true, follow: true }
-      : { index: false, follow: false, nocache: true },
+  robots: indexingOpen(env)
+    ? { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 }
+    : { index: false, follow: false, nocache: true },
   openGraph: { locale: 'id_ID', type: 'website', siteName: siteConfig.name },
 };
 

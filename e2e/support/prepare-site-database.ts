@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { emptyArticle } from '../../src/features/articles/schemas';
@@ -55,4 +56,15 @@ await app.services.content.save(owner, {
   intent: { kind: 'publish' },
 });
 await addSiteSamples(app, handle.db, cover.id, category.id);
+await app.services.redirects.importCsv(
+  owner,
+  [
+    readFileSync('docs/phase3/redirect-situs-lama.csv', 'utf8').trim(),
+    '/uji/sementara,/jasa,302',
+    '/uji/sementara-metode,/harga,307',
+    '/uji/permanen-metode,/harga,308',
+    '/uji/ke-whatsapp,https://wa.me/6287730139582,302',
+    '/uji/dihapus,,410',
+  ].join('\n'),
+);
 await handle.close();

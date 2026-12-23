@@ -21,6 +21,7 @@ import { serviceHref, templateHref } from '@/features/site/whatsapp';
 import { articleNode, pageGraph } from '@/lib/seo/json-ld';
 import { absoluteUrl, buildMetadata, missingPage } from '@/lib/seo/metadata';
 import { formatDate } from '@/lib/time';
+import { ARTICLE_COVER_SHAPE } from '@/features/articles/model';
 
 type Props = PageProps<'/blog/[slug]'>;
 
@@ -95,7 +96,7 @@ export default async function ArticlePage({ params }: Props) {
         {article.cover === null ? null : (
           <CloudinaryImage
             asset={article.cover}
-            shape="191x100"
+            shape={ARTICLE_COVER_SHAPE}
             sizes="(min-width: 75rem) 75rem, 100vw"
             className="h-auto w-full border-2 border-line"
             eager

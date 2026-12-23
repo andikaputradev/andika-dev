@@ -41,6 +41,8 @@ const fakeLeadServices = {
   LEAD_NOTIFY_EMAIL_FROM: 'situs@contoh.test',
 } as const;
 
+export const indexNowKey = 'berkas-uji-e2e-indexnow';
+
 const SITE_PORT = 3103;
 const siteUrl = `http://127.0.0.1:${String(SITE_PORT)}`;
 
@@ -67,6 +69,7 @@ export const servers = {
       NEXT_DIST_DIR: '.next-situs',
       SITE_STAGE: 'live',
       SITE_INDEXING: 'enabled',
+      INDEXNOW_KEY: indexNowKey,
       SITE_URL: siteUrl,
       BETTER_AUTH_URL: siteUrl,
     },

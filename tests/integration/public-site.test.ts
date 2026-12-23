@@ -127,6 +127,19 @@ describe('layanan baca publik', () => {
     });
   });
 
+  it('menyertakan gambar yang tampil pada artikel dan proyek di sitemap', async () => {
+    const { publicSite } = app.services;
+    await setThresholds(1, 5);
+    await save('article', await articleInput(app));
+    await save('project', await projectInput(app, 'satu'));
+    const imagesOf = async (path: string) =>
+      (await publicSite.sitemap()).find((entry) => entry.path === path)?.images;
+    expect(await imagesOf('/blog/cara-memilih-domain')).toMatchObject([{ shape: '191x100' }]);
+    const project = await imagesOf('/portofolio/satu');
+    expect(project?.[0]).toMatchObject({ shape: '16x9', asset: { width: 1600 } });
+    expect(await imagesOf('/blog')).toBeUndefined();
+  });
+
   it('menyusun sitemap hanya dari halaman yang ada, dapat diindeks, dan kanonik', async () => {
     const paths = async () => (await app.services.publicSite.sitemap()).map(({ path }) => path);
     expect(await paths()).toEqual(['/kontak']);

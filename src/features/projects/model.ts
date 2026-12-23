@@ -1,3 +1,5 @@
+export const PROJECT_COVER_SHAPE = '16x9' as const;
+
 export const ownershipTypes = ['client', 'own', 'unknown'] as const;
 export const ownershipLabels: Record<(typeof ownershipTypes)[number], string> = {
   client: 'Milik klien',

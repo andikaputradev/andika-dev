@@ -1,5 +1,6 @@
 import 'server-only';
 import { env } from '@/config/env';
+import { indexingOpen } from '@/config/indexing';
 import { cacheTags } from '@/lib/routes';
 import { getContainer } from '@/server/app-container';
 import { cachedRead } from '@/server/cache/cached-read';
@@ -26,7 +27,7 @@ export const getNavigation = cachedRead('navigasi', contentTags, () => publicSit
 export const getSitemap = cachedRead('sitemap', contentTags, () => publicSite().sitemap());
 
 export async function getSiteContext(): Promise<SiteContext> {
-  return siteContext(await getSiteSettings(), env.SITE_URL, env.SITE_INDEXING === 'enabled');
+  return siteContext(await getSiteSettings(), env.SITE_URL, indexingOpen(env));
 }
 
 export async function isDraftView(path: string): Promise<boolean> {

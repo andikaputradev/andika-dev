@@ -3,8 +3,8 @@ import type { ImageAsset } from '@/components/media/cloudinary-image';
 import { publicCloudName } from '@/config/public-env';
 import { siteConfig } from '@/config/site';
 import type { BusinessSchemaType } from '@/features/settings/model';
-import { deliveryUrl } from '@/lib/media/delivery';
-import { heightFor } from '@/lib/media/transformations';
+import { deliveryUrl, loaderUrl } from '@/lib/media/delivery';
+import { heightFor, type ImageShape } from '@/lib/media/transformations';
 
 const SHARE_WIDTH = 1600;
 
@@ -61,6 +61,16 @@ export function shareImageOf(asset: ImageAsset, origin: string): ShareImage {
     height: heightFor('191x100', SHARE_WIDTH),
     alt: asset.altText ?? '',
   };
+}
+
+export function pageImageUrl(asset: ImageAsset, shape: ImageShape, origin: string): string {
+  const path = loaderUrl(
+    publicCloudName,
+    { publicId: asset.publicId, version: asset.cldVersion },
+    shape,
+    SHARE_WIDTH,
+  );
+  return new URL(path, origin).toString();
 }
 
 export function siteContext(

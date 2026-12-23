@@ -1,5 +1,7 @@
+import { and, isNotNull } from 'drizzle-orm';
 import { toPublicContent, type PublicContents } from '@/features/content/public-content';
 import { publicPathFor, type ContentEntity } from '@/lib/routes';
+import { articles } from '@/server/db/schema';
 import type { DbExecutor } from '@/server/db/types';
 import type { Page } from '@/server/repositories/pagination';
 import {
@@ -8,6 +10,7 @@ import {
   seoEntities,
   visibleBySlug,
   visibleItems,
+  visibleNow,
   visiblePage,
   type VisibleItem,
   type VisibleQuery,
@@ -93,4 +96,12 @@ export async function sitemapEntries(
     }
   }
   return entries;
+}
+
+export async function articleCovers(db: DbExecutor, now: Date): Promise<Map<string, string>> {
+  const rows = await db
+    .select({ slug: articles.slug, coverMediaId: articles.coverMediaId })
+    .from(articles)
+    .where(and(visibleNow('article', now), isNotNull(articles.coverMediaId)));
+  return new Map(rows.map(({ slug, coverMediaId }) => [slug, coverMediaId ?? '']));
 }

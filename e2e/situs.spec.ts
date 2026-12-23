@@ -1,5 +1,5 @@
 import { readdirSync } from 'node:fs';
-import { serverUrl } from './servers';
+import { indexNowKey, serverUrl } from './servers';
 import { expect, expectAccessibleEverywhere, test, widths } from './support/admin-test';
 
 test.use({ baseURL: serverUrl('situs') });
@@ -82,6 +82,75 @@ test('huruf besar dan garis miring akhir dialihkan sekali secara permanen', asyn
     const target = new URL(response.headers()['location'] ?? '', serverUrl('situs'));
     expect(`${target.pathname}${target.search}`).toBe('/jasa/pembuatan-website?utm_source=ig');
   }
+});
+
+test('peta redirect menjawab dengan kode yang tersimpan dalam satu lompatan', async ({
+  request,
+}) => {
+  const cases = [
+    ['/layanan', 301, '/jasa'],
+    ['/Layanan/Pembuatan-Website', 301, '/jasa/pembuatan-website'],
+    ['/uji/sementara', 302, '/jasa'],
+    ['/uji/sementara-metode', 307, '/harga'],
+    ['/uji/permanen-metode', 308, '/harga'],
+  ] as const;
+  for (const [from, status, to] of cases) {
+    const response = await request.get(`${from}?utm_source=ig`, { maxRedirects: 0 });
+    expect(response.status(), from).toBe(status);
+    expect(response.headers()['location'], from).toBe(`${to}?utm_source=ig`);
+    expect((await request.get(to, { maxRedirects: 0 })).status(), to).toBe(200);
+  }
+  const external = await request.get('/uji/ke-whatsapp', { maxRedirects: 0 });
+  expect(external.headers()['location']).toBe('https://wa.me/6287730139582');
+});
+
+test('alamat yang dihapus menjawab 410 dengan jalan keluar', async ({ page }) => {
+  const response = await page.goto('/uji/dihapus');
+  expect(response?.status()).toBe(410);
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Halaman ini sudah dihapus');
+  await expectAccessibleEverywhere(page, 'halaman 410');
+  await page.getByRole('link', { name: 'Daftar jasa' }).click();
+  await expect(page).toHaveURL(/\/jasa$/);
+});
+
+test('sitemap menyertakan gambar yang benar tampil di halamannya', async ({ request }) => {
+  const xml = await (await request.get('/sitemap.xml')).text();
+  const entries = [...xml.matchAll(/<url>.*?<\/url>/gs)].map(([entry]) => ({
+    page: /<loc>(.*?)<\/loc>/.exec(entry)?.[1] ?? '',
+    images: [...entry.matchAll(/<image:loc>(.*?)<\/image:loc>/g)].map(([, url = '']) => url),
+  }));
+  const illustrated = entries.filter(({ images }) => images.length > 0);
+  expect(illustrated.length).toBeGreaterThanOrEqual(4);
+  for (const { page, images } of illustrated) {
+    const html = await (await request.get(page)).text();
+    for (const image of new Set(images)) {
+      expect((await request.get(image)).status(), image).toBe(200);
+      expect(html, `${page} memuat ${image}`).toContain(new URL(image).pathname);
+    }
+  }
+});
+
+test('berkas kunci IndexNow, manifest, dan metadata global tersedia', async ({ page, request }) => {
+  const key = await request.get(`/${indexNowKey}.txt`, { maxRedirects: 0 });
+  expect([key.status(), key.headers()['content-type'], await key.text()]).toEqual([
+    200,
+    'text/plain; charset=utf-8',
+    indexNowKey,
+  ]);
+  expect((await request.get('/kunci-lain-yang-salah.txt')).status()).toBe(404);
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'id');
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+    'content',
+    'index, follow, max-image-preview:large, max-snippet:-1',
+  );
+  await expect(page.locator('meta[name="theme-color"]')).toHaveCount(2);
+  const href = await page.locator('link[rel="manifest"]').getAttribute('href');
+  const manifest = await request.get(href ?? '');
+  expect(manifest.headers()['content-type']).toContain('application/manifest+json');
+  const { icons } = (await manifest.json()) as { icons: { src: string }[] };
+  for (const { src } of icons) expect((await request.get(src)).status(), src).toBe(200);
 });
 
 test('parameter pelacakan tidak masuk canonical', async ({ page }) => {

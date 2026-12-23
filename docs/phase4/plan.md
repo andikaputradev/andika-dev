@@ -1,6 +1,6 @@
 # Rencana Fase 4: Situs Publik dan SEO
 
-- Status: dilaksanakan sampai C1, lalu berhenti menunggu persetujuan pemilik
+- Status: C1 disetujui 2026-12-23; H6 sampai H11 selesai; berhenti di C2 menunggu persetujuan pemilik
 - Tanggal: 2026-12-23
 - Sumber: brief Fase 4 (teks dari pemilik, 2026-12-23); docs/HANDOFF.md; docs/phase0 (03, 04, 05, 06, 07, 07b); docs/design; docs/phase3/handoff.md; kode pada SHA 8b82dbf; dokumentasi Next.js 16.4.6 yang terpasang pada `node_modules/next/dist/docs`
 - Alat: Node 24.24.0, pnpm 12.15.0, PostgreSQL 16.16, Playwright 1.64.1 dengan Chromium bawaan lingkungan
@@ -45,6 +45,18 @@ Potongan minimum H7, H11, H12, dan H15 ditarik ke depan karena brief meminta C1 
 | H5    | `/harga` dengan perbandingan dan penentu paket                                                                                                                          | Sama                                                |
 | C1    | `/blog` dan `/blog/[slug]` minimum, robots, sitemap, `scripts/seo-audit.ts`                                                                                             | Laporan audit dua mode                              |
 
+### Rincian sampai C2
+
+| Modul          | Isi                                                          | Bukti                                                               |
+| -------------- | ------------------------------------------------------------ | ------------------------------------------------------------------- |
+| H6             | `/portofolio`, saringan layanan, studi kasus, ambang tampil  | `e2e/situs.spec.ts`, integrasi `public-site`                        |
+| H7             | blog lengkap, paginasi, kategori, tag, RSS, artikel terkait  | sama                                                                |
+| H8             | testimoni, FAQ, Tentang, tiga halaman kebijakan              | sama                                                                |
+| H9             | formulir kontak, leads, antrean notifikasi                   | `e2e/kontak.spec.ts`, integrasi `leads-intake`, Turnstile uji di CI |
+| H10            | kejadian, vitals, panel Analitik                             | `e2e/pengukuran.spec.ts`, integrasi `measurement`                   |
+| H11            | redirect, 410, robots, sitemap bergambar, IndexNow, manifest | `e2e/situs.spec.ts`, integrasi `search-submission`                  |
+| H13 (sebagian) | kartu berbagi 1200x630                                       | audit SEO memeriksa setiap kartu                                    |
+
 ## 4. Arsitektur singkat
 
 ```
@@ -57,7 +69,14 @@ mutasi admin -> revalidateTag(content:entitas) -> halaman publik dirender ulang
 /api/draft -> token bertanda tangan -> draftMode + kuki terikat path -> pembaca draf
 ```
 
-Pengecualian dinamis: `/api/*`, respons pratinjau, dan kelak `/kontak`.
+```
+/kontak -> aksi server -> penyaring -> transaksi (lead + antrean) -> after() atau cron -> Resend, Telegram
+sendBeacon -> /api/events, /api/vitals -> jumlah harian -> panel Analitik
+proxy -> peta redirect di memori -> 301, 302, 307, 308, atau 410
+cron 15 menit -> sitemap dibandingkan search_submissions -> IndexNow
+```
+
+Pengecualian dinamis: `/api/*`, respons pratinjau, dan `/kontak`.
 
 ## 5. Asumsi
 
@@ -77,4 +96,4 @@ Pengecualian dinamis: `/api/*`, respons pratinjau, dan kelak `/kontak`.
 
 ## 7. Batas pekerjaan ini
 
-Tidak mengubah `SITE_STAGE` atau `SITE_INDEXING` produksi, tidak menjalankan seed produksi, tidak membuat testimoni, proyek, atau artikel, dan tidak melewati C1 tanpa persetujuan tertulis.
+Tidak mengubah `SITE_STAGE` atau `SITE_INDEXING` produksi, tidak menjalankan seed produksi, tidak membuat testimoni, proyek, atau artikel, dan tidak melewati C2 tanpa persetujuan tertulis.

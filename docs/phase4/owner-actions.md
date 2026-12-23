@@ -12,7 +12,15 @@
 | OA4-03 | **Selesai 2026-12-23.** Setujui ADR-032: anggaran JavaScript awal tetap 170 KB, dihitung untuk peramban modern | ADR-016 semula meminta pelonggaran ke 200 KB; ternyata tidak perlu | ADR-032 berstatus diterima atau ditolak      |
 | OA4-04 | Buat proyek Vercel untuk repositori ini beserta basis data Neon terpisah untuk preview                         | URL preview terlindungi belum dapat disediakan                     | `/api/health/ready` pada preview memberi 200 |
 
-## 2. Menghambat H9 sampai H11 (setelah C1)
+## 2. Menghambat C2
+
+| Nomor  | Tindakan                                                                                                                       | Mengapa                                                                                        | Cara memeriksa                            |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| OA4-17 | Tinjau `docs/phase4/tinjauan-c2/README.md`, telusuri situs di ponsel nyata, lalu beri persetujuan tertulis atau catatan revisi | Syarat C2 pada brief. Penelusuran di perangkat memerlukan URL preview, jadi OA4-04 didahulukan | Balasan pada percakapan atau PR           |
+| OA4-18 | Pastikan paket Vercel mendukung cron tiap 5 dan 15 menit (Pro), atau minta jadwalnya diturunkan menjadi harian                 | Paket Hobby menolak deploy dengan jadwal ini                                                   | Deploy preview berhasil                   |
+| OA4-19 | Setelah OA4-05 sampai OA4-07: kirim satu formulir di preview, periksa lead di admin dan email masuk, lalu catat tanggalnya     | Pengujian agen memakai Turnstile dan Resend tiruan                                             | Baris uji manual pada verification-log.md |
+
+## 3. Menghambat integrasi nyata H9 sampai H11
 
 | Nomor  | Tindakan                                                                                     | Variabel                                                           | Catatan                                                             |
 | ------ | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------- |
@@ -23,7 +31,7 @@
 | OA4-09 | Buat kunci IndexNow (8 sampai 128 karakter: huruf, angka, tanda hubung)                      | `INDEXNOW_KEY`                                                     | Bukan rahasia, tetapi jangan dipakai ulang; Google tidak ikut serta |
 | OA4-10 | Putuskan analitik: `first-party` (bawaan, tanpa kuki) atau GA4 dengan persetujuan pengunjung | `ANALYTICS_MODE`, `GA4_MEASUREMENT_ID`                             | GA4 memerlukan ADR dan spanduk persetujuan                          |
 
-## 3. Menghambat peluncuran (Fase 6), dapat disiapkan sekarang
+## 4. Menghambat peluncuran (Fase 6), dapat disiapkan sekarang
 
 | Nomor  | Tindakan                                                                                                                          | Catatan                                                                                             |
 | ------ | --------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
@@ -34,7 +42,7 @@
 | OA4-15 | Siapkan konten nyata: minimal tiga proyek berizin, lima testimoni berizin tertulis, dan bahan pengalaman untuk lima brief artikel | Modul bukti tidak tampil sebelum ambang tercapai                                                    |
 | OA4-16 | Konfirmasi seed produksi                                                                                                          | Seed produksi tidak akan dijalankan tanpa kalimat persetujuan eksplisit                             |
 
-## 4. Keputusan naskah yang diminta
+## 5. Keputusan naskah yang diminta
 
 Naskah berikut diambil dari docs/phase0/06-pesan-dan-naskah.md dan dipakai pada staging. Pemilik cukup menyebut bagian yang ingin diubah.
 

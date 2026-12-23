@@ -7,7 +7,7 @@ Testimoni hanya boleh berasal dari orang yang nyata dan sudah setuju. Panel dan 
 1. Minta izin tertulis lebih dulu. Contoh: "Bolehkah saya menampilkan nama dan kutipan Anda di situs saya?"
 2. Buka **Testimoni**, lalu **Tambah Testimoni**.
 3. Isi **Nama** dan **Kutipan testimoni**. Salin apa adanya.
-4. Bila ada ejaan yang diperbaiki, tulis perubahannya pada **Catatan penyuntingan**.
+4. Bila ada ejaan yang diperbaiki, tulis perubahannya pada **Catatan penyuntingan**. Setelah persetujuan tersimpan, setiap perubahan kutipan ditolak sampai catatannya diperbarui.
 5. Isi **Peringkat** hanya bila diberikan langsung oleh orangnya.
 6. Pada bagian persetujuan isi **Status persetujuan**, **Tanggal persetujuan**, dan **Catatan persetujuan**.
 7. Isi **Rujukan arsip bukti**, misalnya nama folder arsip Anda. Jangan tulis nomor telepon.

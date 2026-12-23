@@ -26,6 +26,8 @@ Tekan tombol **Gambar** pada bilah alat, lalu pilih dari pustaka atau unggah bar
 
 Setelah artikel pernah disimpan satu kali, perubahan pada draf disimpan otomatis. Artikel yang sudah terbit tidak berubah sampai Anda menekan **Simpan perubahan**.
 
+Bila koneksi terputus, panel menulis **Belum tersimpan otomatis** beserta sebabnya, lalu mencoba lagi sendiri begitu koneksi kembali. Tidak perlu mengetik ulang.
+
 ## Riwayat versi
 
 Panel menyimpan 20 versi terakhir. Buka **Riwayat versi**, bandingkan, lalu pulihkan. Memulihkan versi lama membuat versi baru, jadi tidak ada yang hilang.

@@ -32,6 +32,7 @@ Sesi berakhir setelah 12 jam. Bila sesi habis saat menulis, tulisan artikel teta
 | Tombol                  | Akibat                                                        |
 | ----------------------- | ------------------------------------------------------------- |
 | **Simpan draf**         | tersimpan, belum tampil di situs                              |
+| **Batal**               | kembali ke daftar; panel bertanya dulu bila ada perubahan     |
 | **Terbitkan**           | tampil di situs sekarang                                      |
 | **Jadwalkan**           | tampil otomatis pada tanggal dan jam WIB yang dipilih         |
 | **Tarik ke draf**       | hilang dari situs, isinya tetap ada                           |

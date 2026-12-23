@@ -1,7 +1,7 @@
 # Log Verifikasi Fase 3
 
-- Status: gerbang teknis lokal lulus pada SHA f250a89; gerbang yang memerlukan pemilik [Belum diketahui]
-- Tanggal: 2026-12-22
+- Status: gerbang teknis lulus di GitHub Actions dan di klon bersih pada SHA 11c4239; gerbang yang memerlukan pemilik [Belum diketahui]
+- Tanggal: 2026-12-22 sampai 2026-12-23
 - Sumber: keluaran perintah di sandbox agen dan GitHub Actions
 - Alat: Node 24.24.0, pnpm 12.15.0, PostgreSQL 16 lokal, npm registry, GitHub REST API, Vercel API (hanya baca)
 
@@ -58,7 +58,9 @@ ALTER TABLE testimonials ADD CONSTRAINT t_new CHECK (
 
 ## 4. Simulasi alur CI
 
-Alur `.github/workflows/ci.yml` hanya berjalan pada pull request dan `main`, sedangkan pekerjaan ini berada di cabang tanpa pull request. Karena itu perintahnya dijalankan berurutan pada klon bersih di sandbox. **GitHub Actions sendiri belum pernah menjalankan kode Fase 3**; hasilnya [Belum diketahui]. Perbedaan yang diketahui: sandbox memakai PostgreSQL 16, sedangkan alur CI memakai PostgreSQL 17.
+Alur `.github/workflows/ci.yml` hanya berjalan pada pull request dan `main`. Perintahnya juga dijalankan berurutan pada klon bersih di sandbox. Perbedaan yang diketahui: sandbox memakai PostgreSQL 16 sedangkan alur CI memakai PostgreSQL 17, dan simulasi ini mematikan perekaman jejak Playwright.
+
+**Koreksi 2026-12-23.** Versi awal bagian ini menyatakan GitHub Actions belum pernah menjalankan kode Fase 3. Itu keliru: pull request nomor 9 sudah terbuka sejak 2026-12-22, dan langkah e2e pada alur `CI` gagal di setiap SHA yang selesai dijalankan sampai 1e9c08b. Sebab dan perbaikannya ada pada bagian 11.
 
 | No  | SHA     | Hasil | Penyebab dan tindak lanjut                                                                                                                                                                                           |
 | --- | ------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -134,7 +136,7 @@ Satu kegagalan e2e pada pengurutan FAQ dengan papan ketik pernah muncul sekali s
 | Nol pelanggaran CSP                                                | lulus lokal       | setiap tes e2e admin gagal bila peristiwa `securitypolicyviolation` muncul; build uji, bukan preview                               |
 | Cakupan, laporan bundel, editor di luar rute lain                  | lulus lokal       | bagian 4                                                                                                                           |
 | Dokumentasi P16 dan ADR                                            | selesai           | docs/admin, docs/runbooks, docs/security, docs/privacy, ADR-017 sampai ADR-028                                                     |
-| GitHub Actions                                                     | [Belum diketahui] | alur hanya berjalan pada pull request dan `main`                                                                                   |
+| GitHub Actions                                                     | lulus             | bagian 11                                                                                                                          |
 | Uji kontrak Cloudinary langsung                                    | [Belum diketahui] | kredensial milik pemilik; host ditolak sandbox. Dampak: unggah, tanda tangan, dan transformasi nyata belum terbukti                |
 | Pengaturan Console Cloudinary                                      | [Belum diketahui] | hanya pemilik yang dapat memeriksa. Dampak: tanpa Strict Transformations, transformasi bebas dapat menghabiskan kuota              |
 | Preview Vercel, Neon, dan cron                                     | [Belum diketahui] | proyek dan database belum ada. Dampak: jadwal terbit dan retensi leads belum terbukti di lingkungan nyata                          |
@@ -189,3 +191,29 @@ SHA f250a89, 2026-12-23. Data awal kini memuat satu produk draf, `hwpos`, tanpa 
 | Tes yang sama pada kode akhir                                                  | keluar 0: 8 lulus                                                      |
 | Panel di peramban, basis data uji lokal: buka produk, isi harga uji, Terbitkan | terbit, tanpa galat konsol                                             |
 | Simulasi CI pada klon bersih                                                   | keluar 0: 624 tes, 71 e2e tanpa pengulangan, cakupan baris 89,93%      |
+
+## 11. Audit kelengkapan terhadap brief
+
+SHA 11c4239, 2026-12-23. Setiap butir P1 sampai P16 serta bagian 7, 8, dan 9 brief dicocokkan ulang dengan kode. Delapan celah ditemukan dan ditutup:
+
+| Celah                                                                                      | Butir brief   | Bukti sebelum perbaikan                                                                                                       | Bukti sesudah perbaikan                                                                                                            |
+| ------------------------------------------------------------------------------------------ | ------------- | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Alur `CI` di GitHub gagal pada langkah e2e                                                 | bagian 8      | run 51097083770 sampai 51215431922: 1 gagal, 69 lulus, 1 tidak dijalankan; pelanggaran `connect-src blob` pada `/admin/media` | tes yang sama: tanpa jejak lulus, dengan cuplikan DOM gagal, dengan jejak tanpa cuplikan lulus; hasil GitHub pada tabel berikutnya |
+| Tidak ada penegak bahwa Server Action selalu lewat `defineAction`                          | P2            | pencarian di tes, eslint, dan dependency-cruiser kosong                                                                       | `tests/unit/arsitektur-aksi.test.ts`: 9 lulus, termasuk 7 contoh pelanggaran yang ditolak                                          |
+| Registrasi media belum diuji dengan adaptor Cloudinary dan Admin API tiruan                | P15           | kasus folder salah, format terlarang, dan ukuran berlebih tidak ada di tes integrasi                                          | `tests/integration/media-cloudinary.test.ts`: 9 lulus. Kodenya sudah benar; yang kurang adalah buktinya                            |
+| Kutipan yang sudah disetujui dapat diubah tanpa catatan                                    | P8            | tes baru gagal: penyimpanan diterima                                                                                          | tes yang sama lulus (D3-37)                                                                                                        |
+| Simpan otomatis tidak mencoba lagi setelah jaringan gagal                                  | P14           | 3 dari 4 tes baru gagal                                                                                                       | 4 lulus; e2e luring lalu daring lulus (D3-39)                                                                                      |
+| Editor tanpa tombol Batal                                                                  | P2            | tidak ada di panel penerbitan                                                                                                 | e2e `penyuntingan.spec.ts` lulus                                                                                                   |
+| Tiga halaman urutan tidak ikut diperiksa axe; halaman masuk hanya pada satu tema dan lebar | P15, bagian 8 | pembanding rute dengan berkas halaman menyebut ketiganya                                                                      | semua halaman lulus pada dua tema dan dua lebar; halaman baru yang lupa didaftarkan menggagalkan tes                               |
+| Suntingan terbaru di dasbor bukan dari audit                                               | P14           | tes baru gagal: pengurutan ulang mengubah daftar                                                                              | tes yang sama lulus (D3-40)                                                                                                        |
+
+Hasil axe per halaman kini dilampirkan pada laporan Playwright, sehingga ikut dalam artefak `laporan-tes` (bagian 9 brief).
+
+| Pemeriksaan pada kode akhir     | Hasil                                                             |
+| ------------------------------- | ----------------------------------------------------------------- |
+| Simulasi CI pada klon bersih    | keluar 0: 648 tes, 74 e2e tanpa pengulangan, cakupan baris 90,30% |
+| GitHub Actions, alur `CI`       | run 51219462180, sukses: 648 tes dan 74 e2e pada PostgreSQL 17    |
+| GitHub Actions, alur `Keamanan` | run 51219462261, sukses                                           |
+| Riwayat git dengan gitleaks     | tanpa temuan                                                      |
+
+Pelajaran proses: simulasi lokal memakai `--trace off`, sehingga berbeda dari alur CI pada satu hal yang ternyata menentukan. Sejak bagian ini, hasil GitHub Actions dicatat sebagai bukti utama dan simulasi hanya sebagai pelengkap.

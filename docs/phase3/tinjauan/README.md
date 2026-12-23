@@ -59,7 +59,7 @@ Rekaman: [ekspor leads](rekaman/ekspor-leads.webm)
 
 | Penyimpangan                                                    | Alasan                                                                             | Rujukan                |
 | --------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ---------------------- |
-| Satu cabang tanpa pull request per modul                        | aturan lingkungan kerja agen                                                       | D3-13                  |
+| Satu cabang dan satu pull request untuk seluruh fase            | aturan lingkungan kerja agen                                                       | D3-13                  |
 | P9 dan P10 dikerjakan sebelum P5 sampai P8                      | formulir konten memakai editor                                                     | D3-09                  |
 | Ketiga paket diajukan sekaligus, bukan berurutan                | pemilik meminta fase diselesaikan penuh; checkpoint memerlukan akun yang belum ada | D3-11                  |
 | `f_auto` berada di luar transformasi bernama                    | diabaikan bila berada di dalamnya                                                  | ADR-020                |
@@ -72,7 +72,7 @@ Daftar keputusan lengkap beserta alternatifnya: docs/phase3/decision-log.md dan 
 ## Pertanyaan untuk pemilik
 
 1. Apakah produk digital memerlukan halaman detail sendiri? Bila ya, apa alamatnya? (owner-actions 15)
-2. HW POS berbayar (D3-36). Sekali bayar atau langganan, berapa, dan apa syarat pemakaiannya? (owner-actions 37) Keamanan Siber, Web3, dan `/hwpos` sudah diputuskan: dipertahankan (D3-34, D3-35).
+2. Tidak ada pertanyaan HW POS untuk fase ini: sekali bayar sudah diputuskan (D3-36) dan sisanya ditunda (owner-actions 37 sampai 40). Keamanan Siber, Web3, dan `/hwpos` dipertahankan (D3-34, D3-35).
 3. Berapa lama data leads dan log audit disimpan? (owner-actions 31)
 4. Apakah potongan gambar otomatis dapat diterima? (ADR-026)
 5. Apakah pemantauan galat memakai Sentry? (owner-actions 32)

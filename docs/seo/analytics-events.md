@@ -65,3 +65,4 @@ Halaman yang tidak dikenal (misalnya 404) dijawab 204 dan tidak dicatat, sehingg
 - Rasio WhatsApp per layanan adalah `wa_click` pada `/jasa/<slug>` dibagi `service_view` halaman yang sama.
 - Pemblokir skrip, JavaScript yang dimatikan, dan preferensi tidak dilacak membuat angka lebih kecil daripada kenyataan.
 - Panel ada di `/admin/analitik` dengan rentang 7, 30, atau 90 hari.
+- Angka harian dihapus setelah 25 bulan oleh job `retention-leads`. [Asumsi: cukup untuk membandingkan dua tahun]

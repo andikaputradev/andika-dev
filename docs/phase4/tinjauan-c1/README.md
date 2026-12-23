@@ -1,6 +1,6 @@
 # Paket Tinjauan C1: irisan vertikal situs publik
 
-- Status: siap ditinjau; **C1 belum disetujui**
+- Status: **C1 disetujui pemilik pada 2026-12-23** (D4-26)
 - Tanggal: 2026-12-23
 - Sumber: build lokal cabang `claude/jolly-newton-42gf7z`, varian live terindeks dengan basis data uji
 - Alat: docs/phase4/verification-log.md

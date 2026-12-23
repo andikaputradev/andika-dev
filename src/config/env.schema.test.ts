@@ -23,7 +23,7 @@ const integrations = {
   LEAD_NOTIFY_EMAIL_FROM: 'situs@example.com',
   TELEGRAM_BOT_TOKEN: `123456:${'t'.repeat(35)}`,
   TELEGRAM_CHAT_ID: '-1001234567890',
-  INDEXNOW_KEY: 'kunci-uji-12345678',
+  INDEXNOW_KEY: 'rahasia-indexnow-uji-0001',
   IP_HASH_SECRET: 'i'.repeat(32),
 };
 

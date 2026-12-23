@@ -1,6 +1,6 @@
 # ADR-032: Anggaran JS 170 KB dipertahankan dan dihitung untuk peramban modern
 
-- Status: diusulkan (menunggu keputusan pemilik, OA4-03); gerbang CI sudah memakai angka ini
+- Status: diterima (disetujui pemilik pada 2026-12-23 bersama C1)
 - Tanggal: 2026-12-23
 - Sumber: brief Fase 4 bagian 6 (H14); docs/phase1/adr/016-anggaran-js-awal-berdasarkan-baseline.md; pengukuran pada docs/phase4/verification-log.md
 - Alat: Next.js 16.4.6 (Turbopack), gzip tingkat 9, Lighthouse 13.6.0, `scripts/check-bundle-budget.ts`
@@ -15,7 +15,7 @@ ADR-016 mengusulkan pelonggaran anggaran JS awal dari 170 KB menjadi 200 KB kare
 | `/jasa/pembuatan-website` | 162,7 KB        | 38,5 KB             | 201,1 KB           |
 | `/blog/[slug]`            | 162,7 KB        | 38,5 KB             | 201,1 KB           |
 
-## Keputusan (usulan)
+## Keputusan
 
 1. Anggaran tetap 170 KB gzip per templat publik, dihitung dari skrip yang benar-benar diunduh peramban modern.
 2. Gerbang CI membaca statistik rute dari Next.js. Angkanya sedikit lebih besar (165,4 sampai 168,8 KB) karena mencakup potongan yang dimuat belakangan, sehingga gerbang ini lebih ketat daripada pengukuran HTML.

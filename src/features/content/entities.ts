@@ -98,6 +98,10 @@ export type ListSort = (typeof listSorts)[number];
 
 export const TRASH_RETENTION_DAYS = 30;
 export const MAX_REVISIONS = 20;
+
+export function revisionLimit(entity: ContentEntity): number | null {
+  return entity === 'page' ? null : MAX_REVISIONS;
+}
 export const MAX_BULK = 50;
 
 export const serviceCategories = [

@@ -27,9 +27,10 @@ export async function insertRevision(
     createdBy: string;
     createdAt: Date;
   },
-  keep: number,
+  keep: number | null,
 ): Promise<void> {
   await tx.insert(contentRevisions).values({ ...key, ...revision });
+  if (keep === null) return;
   const stale = await tx
     .select({ id: contentRevisions.id })
     .from(contentRevisions)

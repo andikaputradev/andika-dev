@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { auditDiff } from '@/features/content/diff';
-import { entityInfo, MAX_BULK, MAX_REVISIONS } from '@/features/content/entities';
+import { entityInfo, MAX_BULK, revisionLimit } from '@/features/content/entities';
 import { contentInputSchemas, type ContentInputs } from '@/features/content/inputs';
 import { fieldLabel } from '@/features/content/labels';
 import { blockingIssues, type PublishIssue } from '@/features/content/issues';
@@ -235,7 +235,7 @@ export function createContentService({ uow, clock, siteUrl }: ContentServiceDeps
         createdBy: scope.actor.id,
         createdAt: now,
       },
-      MAX_REVISIONS,
+      revisionLimit(entity),
     );
   }
 
@@ -503,7 +503,9 @@ export function createContentService({ uow, clock, siteUrl }: ContentServiceDeps
       throw new ConflictError('Pindahkan ke Sampah dahulu sebelum menghapus permanen.');
     }
     await replaceUsages(scope.tx, entity, id, []);
-    await deleteRevisions(scope.tx, { entityType: entity, entityId: id });
+    if (revisionLimit(entity) !== null) {
+      await deleteRevisions(scope.tx, { entityType: entity, entityId: id });
+    }
     if (!(await deleteForever(scope.tx, entity, id))) throw new ConflictError(STALE_MESSAGE);
     scope.audit({
       action: 'content.purge',

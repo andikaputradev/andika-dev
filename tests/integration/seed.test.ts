@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { DatabaseHandle } from '../../src/server/db/database';
 import {
   faqs,
+  pages,
   portfolioProjects,
   products,
   servicePackages,
@@ -34,6 +35,7 @@ describe('seed', () => {
       faqs: 19,
       portfolioProjects: 3,
       products: 1,
+      pages: 4,
       settings: 2,
     });
     expect(second).toEqual(first);
@@ -101,6 +103,23 @@ describe('seed', () => {
         ),
       );
     expect(packages).toHaveLength(0);
+  });
+
+  it('menyimpan halaman kebijakan dan Tentang sebagai draf yang siap ditinjau pemilik', async () => {
+    const app = createTestApp(handle, { siteStage: 'preview' });
+    const { content, publicSite } = app.services;
+    expect(await publicSite.pages()).toEqual([]);
+    const rows = await handle.db.select().from(pages).orderBy(pages.slug);
+    expect(rows.map(({ slug, kind, status }) => [slug, kind, status])).toEqual([
+      ['kebijakan-privasi', 'privacy', 'draft'],
+      ['pernyataan-aksesibilitas', 'accessibility', 'draft'],
+      ['syarat-layanan', 'terms', 'draft'],
+      ['tentang', 'about', 'draft'],
+    ]);
+    for (const { id } of rows) {
+      const { issues } = await content.detail('page', id);
+      expect(issues.filter(({ level }) => level === 'error')).toEqual([]);
+    }
   });
 
   it('menyimpan HW POS sebagai produk draf yang harganya belum diisi', async () => {

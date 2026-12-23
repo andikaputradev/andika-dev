@@ -3,6 +3,7 @@ import { count, inArray, isNull } from 'drizzle-orm';
 import type { Database } from '@/server/db/database';
 import {
   faqs,
+  pages,
   portfolioProjects,
   products,
   servicePackages,
@@ -17,6 +18,7 @@ import {
   serviceSeeds,
   settingSeeds,
 } from './data';
+import { pageSeeds } from './page-content';
 
 export interface SeedSummary {
   services: number;
@@ -24,6 +26,7 @@ export interface SeedSummary {
   faqs: number;
   portfolioProjects: number;
   products: number;
+  pages: number;
   settings: number;
 }
 
@@ -121,27 +124,51 @@ export async function runSeed(db: Database): Promise<SeedSummary> {
       await tx.insert(products).values(missingProducts);
     }
 
+    const existingPages = await tx
+      .select({ slug: pages.slug })
+      .from(pages)
+      .where(
+        inArray(
+          pages.slug,
+          pageSeeds.map((seed) => seed.slug),
+        ),
+      );
+    const knownPageSlugs = new Set(existingPages.map((row) => row.slug));
+    const missingPages = pageSeeds.filter((seed) => !knownPageSlugs.has(seed.slug));
+    if (missingPages.length > 0) {
+      await tx.insert(pages).values(missingPages);
+    }
+
     await tx
       .insert(siteSettings)
       .values(settingSeeds.map((seed) => ({ key: seed.key, value: seed.value })))
       .onConflictDoNothing({ target: siteSettings.key });
   });
 
-  const [serviceCount, packageCount, faqCount, projectCount, productCount, settingCount] =
-    await Promise.all([
-      db.select({ total: count() }).from(services),
-      db.select({ total: count() }).from(servicePackages),
-      db.select({ total: count() }).from(faqs),
-      db.select({ total: count() }).from(portfolioProjects),
-      db.select({ total: count() }).from(products),
-      db.select({ total: count() }).from(siteSettings),
-    ]);
+  const [
+    serviceCount,
+    packageCount,
+    faqCount,
+    projectCount,
+    productCount,
+    pageCount,
+    settingCount,
+  ] = await Promise.all([
+    db.select({ total: count() }).from(services),
+    db.select({ total: count() }).from(servicePackages),
+    db.select({ total: count() }).from(faqs),
+    db.select({ total: count() }).from(portfolioProjects),
+    db.select({ total: count() }).from(products),
+    db.select({ total: count() }).from(pages),
+    db.select({ total: count() }).from(siteSettings),
+  ]);
   return {
     services: serviceCount[0]?.total ?? 0,
     packages: packageCount[0]?.total ?? 0,
     faqs: faqCount[0]?.total ?? 0,
     portfolioProjects: projectCount[0]?.total ?? 0,
     products: productCount[0]?.total ?? 0,
+    pages: pageCount[0]?.total ?? 0,
     settings: settingCount[0]?.total ?? 0,
   };
 }

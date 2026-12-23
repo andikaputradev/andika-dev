@@ -1,10 +1,5 @@
-import type { BlockNode, RichTextDoc } from '@/features/content/rich-text/types';
-
-interface Section {
-  title: string;
-  text?: string;
-  items?: readonly string[];
-}
+import type { RichTextDoc } from '@/features/content/rich-text/types';
+import { pageBody } from './sections';
 
 interface ServiceContent {
   headline: string;
@@ -14,37 +9,13 @@ interface ServiceContent {
   faqs: { slug: string; question: string; answer: string }[];
 }
 
-const paragraph = (text: string): BlockNode => ({
-  type: 'paragraph',
-  content: [{ type: 'text', text }],
-});
-
-function page(intro: string, sections: readonly Section[]): RichTextDoc {
-  const blocks = sections.flatMap<BlockNode>(({ title, text, items }) => [
-    { type: 'heading', attrs: { level: 2 }, content: [{ type: 'text', text: title }] },
-    ...(text === undefined ? [] : [paragraph(text)]),
-    ...(items === undefined
-      ? []
-      : [
-          {
-            type: 'bulletList' as const,
-            content: items.map((item) => ({
-              type: 'listItem' as const,
-              content: [paragraph(item)],
-            })),
-          },
-        ]),
-  ]);
-  return { type: 'doc', content: [paragraph(intro), ...blocks] };
-}
-
 export const serviceContent: Readonly<Record<string, ServiceContent>> = {
   'pembuatan-website': {
     headline: 'Jasa Pembuatan Website untuk Usaha, Sekolah, dan Bisnis Kecil',
     seoTitle: 'Jasa Pembuatan Website Usaha dan Sekolah | Andika Putra Dev',
     seoDescription:
       'Pembuatan landing page, profil usaha, website sekolah, dan toko. Kisaran biaya terlihat jelas, domain atas nama Anda, garansi perbaikan 30 hari.',
-    body: page(
+    body: pageBody(
       'Anda melihat kisaran biaya di halaman ini, lalu mengonfirmasi harga tertulis lewat WhatsApp.',
       [
         {
@@ -111,7 +82,7 @@ export const serviceContent: Readonly<Record<string, ServiceContent>> = {
     seoTitle: 'Jasa Pembuatan Aplikasi Android | Andika Putra Dev',
     seoDescription:
       'Aplikasi Android untuk bisnis, sekolah, dan media pembelajaran, atau ubah website Anda menjadi aplikasi. Rincian termasuk dan tidak termasuk tertulis jelas.',
-    body: page('Setiap paket menyebut apa yang termasuk dan apa yang tidak.', [
+    body: pageBody('Setiap paket menyebut apa yang termasuk dan apa yang tidak.', [
       {
         title: 'Untuk siapa',
         items: [
@@ -170,7 +141,7 @@ export const serviceContent: Readonly<Record<string, ServiceContent>> = {
     seoTitle: 'Jasa Upload Aplikasi ke Play Store | Andika Putra Dev',
     seoDescription:
       'Kami mengirim dan mengajukan aplikasi Anda ke Google Play lewat Play Console. Paket Basic sampai Premium. Lama tinjauan ditentukan Google.',
-    body: page(
+    body: pageBody(
       'Kami mengisi data toko, mengirim berkas, dan menangani penolakan sesuai paket. Lama tinjauan ditentukan Google dan tidak dijanjikan.',
       [
         {
@@ -221,29 +192,32 @@ export const serviceContent: Readonly<Record<string, ServiceContent>> = {
     seoTitle: 'Joki Koding Proyek Pribadi dan Bisnis | Andika Putra Dev',
     seoDescription:
       'Bantuan koding untuk proyek pribadi dan bisnis: perbaikan bug, fitur, integrasi API, deploy, dan pairing. Tidak untuk tugas, skripsi, atau ujian.',
-    body: page('Kami membantu mengerjakan kode proyek Anda, dari satu bug sampai proyek kecil.', [
-      {
-        title: 'Ruang lingkup',
-        items: [
-          'Perbaikan bug dan fitur baru.',
-          'Merapikan kode yang sudah berjalan.',
-          'Integrasi API dan deploy.',
-          'Pairing dan konsultasi teknis.',
-        ],
-      },
-      {
-        title: 'Yang kami tolak',
-        text: 'Skripsi, tugas, ujian, dan karya lain yang dinilai secara akademik. Pesanan seperti itu kami tolak.',
-      },
-      {
-        title: 'Yang perlu Anda siapkan',
-        items: ['Akses repositori.', 'Penjelasan masalah.', 'Kriteria selesai.'],
-      },
-      {
-        title: 'Akses, kerahasiaan, dan kepemilikan kode',
-        text: 'Akses bersifat terbatas dan dicabut setelah pekerjaan selesai. Isi proyek dirahasiakan. Kode menjadi milik Anda setelah pelunasan.',
-      },
-    ]),
+    body: pageBody(
+      'Kami membantu mengerjakan kode proyek Anda, dari satu bug sampai proyek kecil.',
+      [
+        {
+          title: 'Ruang lingkup',
+          items: [
+            'Perbaikan bug dan fitur baru.',
+            'Merapikan kode yang sudah berjalan.',
+            'Integrasi API dan deploy.',
+            'Pairing dan konsultasi teknis.',
+          ],
+        },
+        {
+          title: 'Yang kami tolak',
+          text: 'Skripsi, tugas, ujian, dan karya lain yang dinilai secara akademik. Pesanan seperti itu kami tolak.',
+        },
+        {
+          title: 'Yang perlu Anda siapkan',
+          items: ['Akses repositori.', 'Penjelasan masalah.', 'Kriteria selesai.'],
+        },
+        {
+          title: 'Akses, kerahasiaan, dan kepemilikan kode',
+          text: 'Akses bersifat terbatas dan dicabut setelah pekerjaan selesai. Isi proyek dirahasiakan. Kode menjadi milik Anda setelah pelunasan.',
+        },
+      ],
+    ),
     faqs: [
       {
         slug: 'koding-keamanan-kode',

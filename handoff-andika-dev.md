@@ -1,6 +1,6 @@
 # active-memory handoff: Andika Putra Dev (repositori andika-dev)
 
-**Handoff #1** · 2026-12-23 · Lineage: #1 (2026-12-23): handoff awal; percakapan hanya berisi perintah `/active-memory:amhandoff`, status proyek dibaca dari repositori dan GitHub
+**Handoff #1** · 2026-12-23 · Lineage: #1 (2026-12-23): handoff awal dari repositori dan GitHub; pengguna memilih cabang Fase 3 sebagai basis, lalu baseline diverifikasi lokal
 
 ## 0. Instructions for Claude (read first)
 
@@ -15,7 +15,7 @@ You are continuing work from a previous chat. That chat is gone; this file is th
 
 ## 1. Mission
 
-- **Goal:** tugas untuk sesi lanjutan belum dinyatakan pengguna [Belum diketahui]. Proyek induk: situs jasa merek Andika Putra Dev dengan panel admin (repositori `andikaputradev/andika-dev`).
+- **Goal:** pengguna memilih cabang Fase 3 sebagai basis kerja; tugas spesifik di atas basis itu belum dinyatakan [Belum diketahui]. Proyek induk: situs jasa merek Andika Putra Dev dengan panel admin (repositori `andikaputradev/andika-dev`).
 - **Done looks like:** belum dinyatakan dalam percakapan [Belum diketahui]. Gerbang proyek menurut dokumen repositori: checkpoint C1 sampai C3 disetujui pemilik, lalu Fase 4 (halaman publik) sampai peluncuran.
 - **Why it matters / context:** repositori ini akan menggantikan situs lama `andikaputradev/andikadev` (D3-12).
 
@@ -45,17 +45,18 @@ None.
 
 Tidak ada keputusan baru dalam percakapan ini. Tabel berikut adalah keputusan berdampak tinggi dari dokumen repositori; daftar lengkap ada pada `decision-log.md` tiap fase.
 
-| Decision                                                                 | Why                                                                                 |
-| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| Konsep desain Rakit, satu keluarga huruf Archivo (D2-03, D2-06)          | skor Fase 0 tertinggi; D2-03 menunggu C1                                            |
-| Anggaran JS awal rute `/` 200 KB gzip (D2-16, ADR-016)                   | diusulkan, menunggu persetujuan pemilik                                             |
-| Sisa Fase 1 disusun agen, Fase 3 P1 sampai P16 dikerjakan penuh (D3-11)  | perintah pemilik 2026-12-22                                                         |
-| Repositori ini menggantikan situs lama; domain belum disentuh (D3-12)    | perintah pemilik; runbook 08                                                        |
-| Keamanan Siber dan Web3 dipertahankan sebagai draf tanpa harga (D3-34)   | jawaban pemilik 2026-12-22                                                          |
-| HW POS dipertahankan pada `/hwpos` sebagai halaman tetap (D3-35)         | jawaban pemilik 2026-12-23                                                          |
-| HW POS berbayar, sekali bayar; harga di menu Produk slug `hwpos` (D3-36) | jawaban pemilik 2026-12-23; angka harga dan lisensi ditunda atas permintaan pemilik |
-| Tetap memakai `crons`, bukan Vercel Schedules (D3-08)                    | sesuai brief; Schedules masih beta                                                  |
-| Sentry tidak dipasang (D3-33)                                            | menunggu akun dan keputusan pemilik                                                 |
+| Decision                                                                  | Why                                                                                 |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Konsep desain Rakit, satu keluarga huruf Archivo (D2-03, D2-06)           | skor Fase 0 tertinggi; D2-03 menunggu C1                                            |
+| Anggaran JS awal rute `/` 200 KB gzip (D2-16, ADR-016)                    | diusulkan, menunggu persetujuan pemilik                                             |
+| Sisa Fase 1 disusun agen, Fase 3 P1 sampai P16 dikerjakan penuh (D3-11)   | perintah pemilik 2026-12-22                                                         |
+| Repositori ini menggantikan situs lama; domain belum disentuh (D3-12)     | perintah pemilik; runbook 08                                                        |
+| Keamanan Siber dan Web3 dipertahankan sebagai draf tanpa harga (D3-34)    | jawaban pemilik 2026-12-22                                                          |
+| HW POS dipertahankan pada `/hwpos` sebagai halaman tetap (D3-35)          | jawaban pemilik 2026-12-23                                                          |
+| HW POS berbayar, sekali bayar; harga di menu Produk slug `hwpos` (D3-36)  | jawaban pemilik 2026-12-23; angka harga dan lisensi ditunda atas permintaan pemilik |
+| Tetap memakai `crons`, bukan Vercel Schedules (D3-08)                     | sesuai brief; Schedules masih beta                                                  |
+| Sentry tidak dipasang (D3-33)                                             | menunggu akun dan keputusan pemilik                                                 |
+| Basis kerja: cabang Fase 3, digabung ke `claude/vigilant-lovelace-qtdvmz` | pilihan pengguna 2026-12-23; cabang `claude/nifty-gauss-m1wbqa` tidak didorong      |
 
 ## 7. Changed / rejected
 
@@ -70,13 +71,14 @@ Tidak ada keputusan baru dalam percakapan ini. Tabel berikut adalah keputusan be
 
 **Keadaan GitHub, diperiksa 2026-12-23** [Terverifikasi: `gh api` dan `git`]
 
-| Hal                                                                      | Nilai                                                                                                          |
-| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- |
-| `main`, `origin/main`, cabang sesi ini `claude/vigilant-lovelace-qtdvmz` | `7621dfc63ab3c864d32cdee06b55287774255371` (Fase 2 sampai C1)                                                  |
-| Cabang Fase 3 `claude/nifty-gauss-m1wbqa`                                | `1cdb0a4d5ccf4d23272ace1bc43a9b71a9e9753f`, 53 commit di depan `main`, commit terakhir 2026-12-23 01:39:13 UTC |
-| PR 9 (cabang Fase 3 ke `main`)                                           | terbuka; judul dan isi PR usang (menyebut P1 sampai P16 belum dimulai)                                         |
-| PR 1 sampai 8                                                            | terbuka, pembaruan Dependabot                                                                                  |
-| CI pada `1cdb0a4`                                                        | alur `Keamanan` sukses; alur `CI` masih `in_progress` saat diperiksa                                           |
+| Hal                                           | Nilai                                                                                                          |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `main`, `origin/main`                         | `7621dfc63ab3c864d32cdee06b55287774255371` (Fase 2 sampai C1)                                                  |
+| Cabang sesi `claude/vigilant-lovelace-qtdvmz` | berbasis Fase 3 lewat merge `b987503`, ditambah commit handoff                                                 |
+| Cabang Fase 3 `claude/nifty-gauss-m1wbqa`     | `1cdb0a4d5ccf4d23272ace1bc43a9b71a9e9753f`, 53 commit di depan `main`, commit terakhir 2026-12-23 01:39:13 UTC |
+| PR 9 (cabang Fase 3 ke `main`)                | terbuka; judul dan isi PR usang (menyebut P1 sampai P16 belum dimulai)                                         |
+| PR 1 sampai 8                                 | terbuka, pembaruan Dependabot                                                                                  |
+| CI pada `1cdb0a4`                             | alur `CI` (run 51220444071) dan `Keamanan` (run 51220444068) sukses                                            |
 
 **Bukti uji menurut `docs/phase3/verification-log.md`** (tidak dijalankan ulang pada sesi ini)
 
@@ -112,7 +114,16 @@ Tidak ada keputusan baru dalam percakapan ini. Tabel berikut adalah keputusan be
 
 - Node 24.x, pnpm 12.15.0, typescript 6.0.3, react dan react-dom 19.3.1, tailwindcss 4.3.3, drizzle-orm 0.45.4, zod 4.6.7.
 - `main`: next 16.4.2. Cabang Fase 3: next 16.4.6, better-auth 1.7.30.
-- Kontainer sesi ini: Node 22.24.0 (tidak sesuai `engines` 24.x), pnpm 12.15.0, `node_modules` belum ada.
+- Kontainer sesi ini: Node 24.24.0 dipasang di `~/tools/node24` (checksum diverifikasi), pnpm 12.15.0, dependensi terpasang; hilang bila kontainer didaur ulang.
+
+**Baseline lokal 2026-12-23 pada `b987503`** [Terverifikasi: dijalankan pada sesi ini]
+
+- `format:check`, `check:typography`, `typecheck`, `lint`, `knip`, `depcruise`, `db:check`: kode keluar 0.
+- `test:coverage`: 60 berkas, 648 tes lulus; cakupan baris 90,3% (PostgreSQL 16 lokal; CI memakai 17).
+- `build:e2e`, `check:bundle` (bawaan dan `.next-produksi`), `sbom:generate`: kode keluar 0.
+- `test:e2e --trace off` dengan Chromium 159.0.8154.112 lewat `E2E_CHROMIUM_PATH`: 74 lulus.
+- `check:deploy`, `check:licenses`, `test:security`, uji aturan rahasia, gitleaks 8.30.0 (93 commit): kode keluar 0.
+- `pnpm audit --prod`: tanpa kerentanan yang diketahui. Audit penuh melaporkan advisory pada dev dependency yang belum ditangani.
 
 Identitas kontak pemilik (email, WhatsApp, akun sosial) sengaja tidak disalin; lihat `docs/HANDOFF.md` bagian 2.
 
@@ -131,21 +142,21 @@ Identitas kontak pemilik (email, WhatsApp, akun sosial) sengaja tidak disalin; l
 | Fase 2 (N1 sampai C1)                             | menunggu persetujuan C1                     | `main`, `docs/phase2/c1-review-package.md`                                                   | N5 sampai N13 belum dibangun                                       |
 | Fase 3 panel admin                                | kode selesai, C1 sampai C3 menunggu pemilik | cabang `claude/nifty-gauss-m1wbqa`, `docs/phase3/handoff.md`, `docs/phase3/owner-actions.md` | PR 9 terbuka                                                       |
 | Fase 4 halaman publik                             | belum dimulai                               | kontrak di `docs/phase3/handoff.md`                                                          | rute `/api/pratinjau`, sitemap, robots, formulir leads, redirect   |
-| Cabang sesi ini `claude/vigilant-lovelace-qtdvmz` | hanya commit berkas handoff                 | di atas `main`                                                                               | tertinggal 53 commit dari cabang Fase 3                            |
+| Cabang sesi ini `claude/vigilant-lovelace-qtdvmz` | berbasis Fase 3, baseline hijau             | di atas `1cdb0a4`                                                                            | belum ada perubahan kode produk                                    |
 | `handoff-andika-dev.md`                           | berkas ini                                  | akar repositori                                                                              | versi disunting untuk repositori publik                            |
 
-Cabang Fase 3 tampak aktif diperbarui sesi agen lain [Inferensi: commit terakhir 2026-12-23 01:39 UTC dan CI masih berjalan saat diperiksa]; kerja paralel pada cabang itu berisiko konflik.
+Head cabang Fase 3 tetap `1cdb0a4` saat diperiksa ulang; apakah sesi agen lain masih bekerja di sana [Belum diketahui].
 
 ## 11. Next steps
 
-1. **Next action:** periksa ulang head cabang `claude/nifty-gauss-m1wbqa` dan hasil CI PR 9, lalu minta pemilik menetapkan tugas sesi ini dan cabang dasarnya.
-2. Sebelum mengubah kode: pasang Node 24.x, jalankan `pnpm install --frozen-lockfile` dan seluruh gerbang kualitas untuk memastikan baseline hijau.
+1. **Next action:** minta pemilik menetapkan tugas di atas basis Fase 3; sebelum mulai, periksa apakah `claude/nifty-gauss-m1wbqa` maju melewati `1cdb0a4` dan gabungkan bila perlu.
+2. Sebelum mengubah kode pada kontainer baru: pasang Node 24.x, jalankan `pnpm install --frozen-lockfile` dan gerbang kualitas.
 3. Sesudah C1 sampai C3 disetujui: Fase 4 mengikuti `docs/phase3/handoff.md` bagian 10.
 
 ## 12. Open questions ⚠️
 
-- Apa tugas yang hendak dilanjutkan? Kandidat: (a) tindak lanjut Fase 3 pada PR 9; (b) Fase 4 halaman publik; (c) tinjauan C1 Fase 2; (d) tugas lain.
-- Cabang dasar: `main` (`7621dfc`) atau cabang Fase 3 (`1cdb0a4` atau yang lebih baru)? Instruksi sesi menetapkan `claude/vigilant-lovelace-qtdvmz` sebagai satu-satunya cabang yang boleh didorong.
+- Apa tugas yang hendak dikerjakan di atas basis Fase 3? Kandidat: (a) tangani advisory dev dependency; (b) mulai Fase 4 halaman publik; (c) siapkan C1 sampai C3 Fase 3 untuk ditinjau.
+- Fase 4 menurut dokumen dimulai sesudah panel admin; apakah boleh dimulai sebelum C1 sampai C3 disetujui?
 - Apakah sesi agen lain pada `claude/nifty-gauss-m1wbqa` masih berjalan?
 
 ## 13. Re-attach checklist

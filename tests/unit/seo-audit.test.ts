@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { imageProblems } from '../../scripts/lib/seo-audit/card-checks';
 import { inspectPage, type FetchedPage } from '../../scripts/lib/seo-audit/page-checks';
 import { readSitemap, robotsProblems, siteProblems } from '../../scripts/lib/seo-audit/site-checks';
 
@@ -197,5 +198,37 @@ describe('pemeriksaan situs', () => {
       `dapat diindeks tetapi tidak ada di sitemap: ${origin}/lain`,
       `title sama pada ${origin}/ dan ${origin}/lain`,
     ]);
+  });
+});
+
+describe('gambar berbagi', () => {
+  const png = (width: number, height: number, size = 64) => {
+    const body = Buffer.alloc(size);
+    Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(body);
+    body.writeUInt32BE(width, 16);
+    body.writeUInt32BE(height, 20);
+    return body;
+  };
+  const card = {
+    url: 'http://127.0.0.1:3103/kartu/harga.png',
+    status: 200,
+    type: 'image/png',
+    body: png(1200, 630),
+  };
+
+  it('menerima kartu yang benar dan gambar biasa', () => {
+    expect(imageProblems(card)).toEqual([]);
+    const icon = { ...card, url: 'http://127.0.0.1:3103/brand/icon-512.png', body: png(512, 512) };
+    expect(imageProblems(icon)).toEqual([]);
+  });
+
+  it.each([
+    ['status', { status: 404 }, 'memberi 404'],
+    ['tipe', { type: 'text/html' }, 'bukan PNG'],
+    ['isi', { body: Buffer.alloc(64) }, 'bukan PNG'],
+    ['ukuran', { body: png(600, 315) }, '600x315'],
+    ['berat', { body: png(1200, 630, 600_000) }, '600000 byte'],
+  ])('menandai %s yang salah', (_, patch, message) => {
+    expect(imageProblems({ ...card, ...patch }).join()).toContain(message);
   });
 });

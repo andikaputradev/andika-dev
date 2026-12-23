@@ -23,7 +23,7 @@ export interface SiteContext {
   titleSuffix: string;
   description: string;
   logo: ShareImage;
-  shareImage: ShareImage;
+  shareImage: ShareImage | null;
   telephone: string;
   email: string;
   serviceArea: string;
@@ -95,7 +95,7 @@ export function siteContext(
     titleSuffix: defaults.titleSuffix ?? ` | ${brand.name}`,
     description: defaults.description ?? siteConfig.description,
     logo,
-    shareImage: shareImage === null ? logo : shareImageOf(shareImage, origin),
+    shareImage: shareImage === null ? null : shareImageOf(shareImage, origin),
     telephone: `+${contact.whatsapp}`,
     email: contact.email,
     serviceArea: contact.serviceArea,

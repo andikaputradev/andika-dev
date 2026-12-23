@@ -110,6 +110,6 @@ export const config = {
     '/admin',
     '/admin/:path*',
     '/kontak',
-    '/((?!(?:api|brand|design|_next|_vercel)(?:/|$)|(?:jasa|harga|portofolio|blog|testimoni|faq|kontak/terima-kasih)$|(?:favicon\\.ico|icon\\.svg|apple-icon\\.png|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|blog/rss\\.xml)$).+)',
+    '/((?!(?:api|brand|design|kartu|_next|_vercel)(?:/|$)|(?:jasa|harga|portofolio|blog|testimoni|faq|kontak/terima-kasih)$|(?:favicon\\.ico|icon\\.svg|apple-icon\\.png|robots\\.txt|sitemap\\.xml|manifest\\.webmanifest|blog/rss\\.xml)$).+)',
   ],
 };

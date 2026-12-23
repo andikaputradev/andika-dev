@@ -3,7 +3,15 @@ import { isInternalPath, splitInternalHref } from '@/features/content/rich-text/
 export const redirectCodes = [301, 302, 307, 308, 410] as const;
 export type RedirectCode = (typeof redirectCodes)[number];
 
-const reservedPrefixes = ['/admin', '/api', '/_next', '/_vercel', '/design', '/brand'] as const;
+const reservedPrefixes = [
+  '/admin',
+  '/api',
+  '/_next',
+  '/_vercel',
+  '/design',
+  '/brand',
+  '/kartu',
+] as const;
 const reservedFiles: readonly string[] = [
   '/favicon.ico',
   '/icon.svg',

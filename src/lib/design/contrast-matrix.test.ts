@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { formatHex, parse } from 'culori';
 import { describe, expect, it } from 'vitest';
-import { themeColors } from '@/config/theme';
+import { cardColors, themeColors } from '@/config/theme';
 import { contrastPairs, evaluateContrast } from './contrast-matrix';
 import { derivePrimitives } from './palette';
 import { parseTokenSheet, resolveToken, semanticTokenNames } from './css-tokens';
@@ -61,6 +61,22 @@ describe('konsistensi turunan', () => {
   it('menyamakan warna theme-color meta dengan latar halaman tiap tema', () => {
     expect(formatHex(parse(resolveToken(sheet, 'light', 'page')))).toBe(themeColors.light);
     expect(formatHex(parse(resolveToken(sheet, 'dark', 'page')))).toBe(themeColors.dark);
+  });
+
+  it('menyamakan warna kartu berbagi dengan primitif tema gelap', () => {
+    const primitives = {
+      page: 'tinta-950',
+      plate: 'tinta-800',
+      line: 'kobalt-300',
+      ink: 'tinta-50',
+      soft: 'tinta-200',
+      module: 'kuning-400',
+      moduleInk: 'tinta-900',
+    } as const;
+    for (const [name, primitive] of Object.entries(primitives)) {
+      const value = sheet.primitives.get(`--${primitive}`) ?? '';
+      expect(formatHex(parse(value)), name).toBe(cardColors[name as keyof typeof primitives]);
+    }
   });
 });
 

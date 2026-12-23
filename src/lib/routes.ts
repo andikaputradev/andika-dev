@@ -44,6 +44,7 @@ const reservedRootSlugs: ReadonlySet<string> = new Set([
   'api',
   'brand',
   'design',
+  'kartu',
   ...staticPublicPaths.map((path) => path.split('/')[1] ?? ''),
 ]);
 

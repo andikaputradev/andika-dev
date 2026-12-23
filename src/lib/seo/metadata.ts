@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ArticleDto, SeoDto } from '@/features/content/dto';
 import { shareImageOf, type ShareImage, type SiteContext } from './site-context';
+import { cardPath, cardSize } from './social-card';
 
 export type SeoSite = Pick<
   SiteContext,
@@ -15,8 +16,6 @@ export interface PageSeo {
   feed?: string;
   article?: Pick<ArticleDto, 'publishedAt' | 'updatedAt' | 'authorName' | 'category'>;
 }
-
-const LARGE_CARD_WIDTH = 600;
 
 export const missingPage: Metadata = {
   title: 'Halaman tidak ditemukan',
@@ -36,13 +35,27 @@ export function absoluteUrl(origin: string, path: string): string {
   return new URL(path, origin).toString();
 }
 
+function shareImageFor(site: SeoSite, page: PageSeo): ShareImage {
+  const own = page.seo.image ?? null;
+  if (own !== null) {
+    const image = shareImageOf(own, site.origin);
+    return image.alt === '' ? { ...image, alt: page.title } : image;
+  }
+  return (
+    site.shareImage ?? {
+      url: absoluteUrl(site.origin, cardPath(page.draft === true ? '/' : page.path)),
+      ...cardSize,
+      alt: page.draft === true ? site.name : `${page.title}, ${site.name}`,
+    }
+  );
+}
+
 export function buildMetadata(site: SeoSite, page: PageSeo): Metadata {
   const { seo, article } = page;
   const title = seo.title ?? `${page.title}${site.titleSuffix}`;
   const description = seo.description ?? site.description;
   const canonical = seo.canonicalUrl ?? absoluteUrl(site.origin, page.path);
-  const asset = seo.image ?? null;
-  const image: ShareImage = asset === null ? site.shareImage : shareImageOf(asset, site.origin);
+  const image = shareImageFor(site, page);
   const shared = {
     title,
     description,
@@ -73,7 +86,7 @@ export function buildMetadata(site: SeoSite, page: PageSeo): Metadata {
             ...(article.category === null ? {} : { section: article.category.name }),
           },
     twitter: {
-      card: image.width >= LARGE_CARD_WIDTH ? 'summary_large_image' : 'summary',
+      card: 'summary_large_image',
       title,
       description,
       images: [{ url: image.url, alt: image.alt }],

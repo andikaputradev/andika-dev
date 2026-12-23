@@ -77,7 +77,7 @@ export function SeoFields({
           form.set('ogMediaId', next);
         }}
         label="Gambar berbagi"
-        hint="Kosongkan untuk memakai gambar sampul atau bawaan situs."
+        hint="Kosongkan untuk memakai gambar sampul, atau kartu bawaan dari judul."
         entity={mediaEntity}
       />
       <details>

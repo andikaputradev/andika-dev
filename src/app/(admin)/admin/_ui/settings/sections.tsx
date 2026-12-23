@@ -211,7 +211,7 @@ export function SeoDefaultsSection({
                 form.set('ogMediaId', ogMediaId);
               }}
               label="Gambar berbagi bawaan"
-              hint="Ukuran yang disarankan 1200 x 630 piksel."
+              hint="Kosongkan supaya tiap halaman memakai kartu dari judulnya. Ukuran yang disarankan 1200 x 630 piksel."
               entity="situs"
             />
           </>

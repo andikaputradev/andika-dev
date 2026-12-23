@@ -99,9 +99,30 @@ describe('buildMetadata', () => {
     expect(metadata.openGraph).toMatchObject({
       url: 'https://andikadev.com/jasa/pembuatan-website',
       locale: 'id_ID',
-      images: [{ url: 'https://andikadev.com/brand/icon-512.png', width: 512, height: 512 }],
+      images: [
+        {
+          url: 'https://andikadev.com/kartu/jasa/pembuatan-website.png',
+          width: 1200,
+          height: 630,
+          alt: 'Jasa Pembuatan Website, Andika Putra Dev',
+        },
+      ],
     });
-    expect(metadata.twitter).toMatchObject({ card: 'summary' });
+    expect(metadata.twitter).toMatchObject({ card: 'summary_large_image' });
+  });
+
+  it('memakai gambar bawaan pemilik sebelum kartu, dan tidak membocorkan judul draf', () => {
+    const chosen = siteContext(
+      { ...settings, shareImage: article.cover },
+      'https://andikadev.com',
+      true,
+    );
+    expect(buildMetadata(chosen, page).openGraph).toMatchObject({
+      images: [{ width: 1600, height: 838 }],
+    });
+    expect(buildMetadata(site, { ...page, draft: true }).openGraph).toMatchObject({
+      images: [{ url: 'https://andikadev.com/kartu/beranda.png', alt: 'Andika Putra Dev' }],
+    });
   });
 
   it('memakai judul halaman dan deskripsi bawaan bila isian SEO kosong', () => {

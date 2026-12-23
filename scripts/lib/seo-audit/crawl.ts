@@ -1,4 +1,5 @@
 import pLimit from 'p-limit';
+import { imageProblems, type FetchedImage } from './card-checks';
 import { inspectPage, type AuditMode, type FetchedPage, type PageReport } from './page-checks';
 import { readSitemap, robotsProblems, siteProblems } from './site-checks';
 
@@ -14,12 +15,25 @@ export interface AuditResult {
   problems: string[];
 }
 
-async function get(url: string): Promise<FetchedPage> {
-  const response = await fetch(url, {
+const request = (url: string) =>
+  fetch(url, {
     redirect: 'manual',
     signal: AbortSignal.timeout(TIMEOUT_MS),
     headers: { 'User-Agent': 'andikadev-seo-audit', Accept: 'text/html,*/*' },
   });
+
+async function getImage(url: string): Promise<FetchedImage> {
+  const response = await request(url);
+  return {
+    url,
+    status: response.status,
+    type: response.headers.get('content-type') ?? '',
+    body: Buffer.from(await response.arrayBuffer()),
+  };
+}
+
+async function get(url: string): Promise<FetchedPage> {
+  const response = await request(url);
   return {
     url,
     status: response.status,
@@ -97,11 +111,9 @@ export async function auditSite(origin: string, mode: AuditMode): Promise<AuditR
     queue = [...found].filter((url) => !visited.has(url));
   }
 
-  const loaded = await Promise.all([...images].map((url) => limit(() => get(url))));
+  const loaded = await Promise.all([...images].map((url) => limit(() => getImage(url))));
   problems.push(
-    ...loaded
-      .filter(({ status }) => status !== 200)
-      .map(({ url, status }) => `gambar ${url} memberi ${String(status)}`),
+    ...loaded.flatMap(imageProblems),
     ...siteProblems(pages, sitemap.urls, mode),
     ...(await variantProblems(origin, sitemap.urls)),
   );

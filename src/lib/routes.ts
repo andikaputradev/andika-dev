@@ -24,6 +24,7 @@ const detailPrefixes: Record<ContentEntity, string | null> = {
 
 export const CONTACT_PATH = '/kontak';
 export const THANK_YOU_PATH = '/kontak/terima-kasih';
+const FILTERED_PORTFOLIO = '/portofolio?';
 
 export const staticPublicPaths = [
   '/',
@@ -79,7 +80,7 @@ export function parseDetailPath(path: string): { entity: ContentEntity; slug: st
 }
 
 export function needsFullLoad(href: string): boolean {
-  return href.split(/[?#]/)[0] === CONTACT_PATH;
+  return href.split(/[?#]/)[0] === CONTACT_PATH || href.startsWith(FILTERED_PORTFOLIO);
 }
 
 export function isStaticPublicPath(path: string): boolean {

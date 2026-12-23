@@ -161,19 +161,33 @@ test('parameter pelacakan tidak masuk canonical', async ({ page }) => {
   );
 });
 
-test('saringan portofolio memakai tautan nyata dan tetap di luar indeks', async ({ page }) => {
+test('saringan portofolio mengganti daftar pada setiap klik dan tetap di luar indeks', async ({
+  page,
+}) => {
+  const heading = page.getByRole('heading', { level: 1 });
+  const cards = page.getByRole('heading', { level: 2, name: /Contoh uji/ });
+  const filters = page.getByRole('navigation', { name: 'Saring menurut layanan' });
+  const choose = async (name: string, address: RegExp, count: number) => {
+    await page.waitForLoadState('networkidle');
+    await filters.getByRole('link', { name, exact: true }).click();
+    await expect(page).toHaveURL(address);
+    await expect(cards).toHaveCount(count);
+    await expect(filters.locator('[aria-current]')).toHaveText(name);
+  };
   await page.goto('/portofolio');
-  await expect(page.getByRole('heading', { level: 2, name: /Contoh uji/ })).toHaveCount(3);
-  await page.getByRole('link', { name: 'Pembuatan Website', exact: true }).first().click();
-  await expect(page).toHaveURL(/\/portofolio\?layanan=pembuatan-website$/);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Pembuatan Website');
-  await expect(page.getByRole('heading', { level: 2, name: /Contoh uji/ })).toHaveCount(2);
-  await page.reload();
+  await expect(cards).toHaveCount(3);
+  await choose('Pembuatan Website', /\/portofolio\?layanan=pembuatan-website$/, 2);
+  await expect(heading).toContainText('Pembuatan Website');
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
     `${serverUrl('situs')}/portofolio`,
   );
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, follow');
+  await choose('Pembuatan Aplikasi Android', /\?layanan=pembuatan-aplikasi-android$/, 1);
+  await choose('Semua', /\/portofolio$/, 3);
+  await page.goBack();
+  await expect(heading).toContainText('Pembuatan Aplikasi Android');
+  await expect(cards).toHaveCount(1);
 });
 
 test('arsip blog berhalaman lewat tautan dan halaman pertama punya satu alamat', async ({

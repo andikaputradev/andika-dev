@@ -1,6 +1,6 @@
 # Log Verifikasi Fase 3
 
-- Status: gerbang teknis lokal lulus pada SHA 520140c; gerbang yang memerlukan pemilik [Belum diketahui]
+- Status: gerbang teknis lokal lulus pada SHA f250a89; gerbang yang memerlukan pemilik [Belum diketahui]
 - Tanggal: 2026-12-22
 - Sumber: keluaran perintah di sandbox agen dan GitHub Actions
 - Alat: Node 24.24.0, pnpm 12.15.0, PostgreSQL 16 lokal, npm registry, GitHub REST API, Vercel API (hanya baca)
@@ -177,3 +177,15 @@ Simulasi SHA 520140c dijalankan tiga kali. Dua yang pertama berhenti pada langka
 - **Cacat nyata.** Pengulangan tes secara paralel memperlihatkan penyimpanan urutan tidak memeriksa versi. Dua tab dapat saling menimpa tanpa pemberitahuan, bertentangan dengan ADR-021. Kini daftar usang ditolak, dan halamannya menawarkan Muat urutan terbaru.
 
 Tes integrasi baru untuk daftar usang dan penyimpanan bersamaan: kode lama keluar 1 dengan 2 gagal; kode baru keluar 0 dengan 25 lulus. Tes e2e memeriksa alurnya pada dua tab.
+
+## 10. HW POS berbayar
+
+SHA f250a89, 2026-12-23. Data awal kini memuat satu produk draf, `hwpos`, tanpa harga (D3-36).
+
+| Pemeriksaan                                                                    | Hasil                                                                  |
+| ------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Tes data awal sebelum produk ditambahkan                                       | keluar 1: 3 gagal, 4 lulus                                             |
+| Tes terbit setelah harga diisi, sebelum SEO ditambahkan                        | keluar 1: gerbang terbit menolak karena judul dan deskripsi SEO kosong |
+| Tes yang sama pada kode akhir                                                  | keluar 0: 8 lulus                                                      |
+| Panel di peramban, basis data uji lokal: buka produk, isi harga uji, Terbitkan | terbit, tanpa galat konsol                                             |
+| Simulasi CI pada klon bersih                                                   | keluar 0: 624 tes, 71 e2e tanpa pengulangan, cakupan baris 89,93%      |

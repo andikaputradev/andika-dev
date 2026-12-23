@@ -77,6 +77,9 @@ Konten terjadwal muncul karena waktu berjalan, bukan karena mutasi. Halaman yang
 
 - Berkas `/hwpos/unduhan/HWPOS-Setup-1.0.0.exe` wajib tetap pada alamat itu dan identik: 16.801.792 byte, SHA-256 `c99f2aa3086d9cb87bddae09fbc97c55216eb1a863e5d5f0dda28c70081fbd55`. [Terverifikasi: dihitung ulang dari berkas pada repositori lama]
 - Pindahkan juga tes situs lama yang mencocokkan ukuran dan sidik jari dengan berkasnya (`tests/hwpos-unduhan.test.ts`).
+- HW POS berbayar (D3-36). Baca harga dari produk terbit dengan slug `hwpos`. Bila produk itu belum terbit, slugnya berubah, atau harganya kosong, tampilkan Tanya harga lewat WhatsApp; jangan menulis angka di kode.
+- Tulis berbayar dan syarat pemakaian di dekat tombol unduh. Pemasang boleh tetap terbuka: tanpa server HW POS aplikasinya tidak dapat dipakai [Terverifikasi pada docs/fakta-resmi.md situs lama]. Apakah server membatasi jumlah perangkat menurut lisensi [Belum diketahui].
+- Pakai nama HW POS saja. Nama panjang HolyWings POS ditahan sampai owner-actions 38 selesai.
 - Pertahankan bagian batas versi: pemasang belum bertanda tangan digital, server dipasang terpisah, dan hal yang belum diuji.
 - Paket server dan APK Android tidak boleh dipublikasikan; paket server memuat kode sumber API.
 

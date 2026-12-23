@@ -10,6 +10,7 @@ Keadaan pada 2026-12-22: andikadev.com dilayani proyek Vercel `andikadev` dari r
 - [ ] Keempat artikel situs lama sudah dipindahkan dengan slug yang sama.
 - [ ] Layanan Keamanan Siber dan Web3 sudah **terbit**. Selama masih draf, redirect dari alamat lamanya berakhir pada 404.
 - [ ] `/hwpos` dan `/hwpos/unduhan/HWPOS-Setup-1.0.0.exe` menjawab 200, dan sidik jari berkasnya sama dengan yang tercatat pada docs/phase3/handoff.md bagian 8.
+- [ ] Halaman `/hwpos` menampilkan harga atau ajakan bertanya harga, dan syarat pemakaiannya sudah terbit (owner-actions 37 dan 38).
 - [ ] `/feed.xml`, `/llms.txt`, `/llms-full.txt`, dan berkas kunci IndexNow dibuat ulang atau sengaja dihentikan.
 - [ ] `docs/phase3/redirect-situs-lama.csv` diimpor ke basis data produksi lewat panel.
 - [ ] Pemulihan Neon pernah diuji.

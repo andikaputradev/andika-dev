@@ -72,7 +72,7 @@ Daftar keputusan lengkap beserta alternatifnya: docs/phase3/decision-log.md dan 
 ## Pertanyaan untuk pemilik
 
 1. Apakah produk digital memerlukan halaman detail sendiri? Bila ya, apa alamatnya? (owner-actions 15)
-2. Berapa harga dan apa syarat pemakaian HW POS? (owner-actions 37) Keamanan Siber, Web3, dan `/hwpos` sudah diputuskan: dipertahankan (D3-34, D3-35).
+2. HW POS berbayar (D3-36). Sekali bayar atau langganan, berapa, dan apa syarat pemakaiannya? (owner-actions 37) Keamanan Siber, Web3, dan `/hwpos` sudah diputuskan: dipertahankan (D3-34, D3-35).
 3. Berapa lama data leads dan log audit disimpan? (owner-actions 31)
 4. Apakah potongan gambar otomatis dapat diterima? (ADR-026)
 5. Apakah pemantauan galat memakai Sentry? (owner-actions 32)

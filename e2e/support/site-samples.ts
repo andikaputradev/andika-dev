@@ -1,7 +1,8 @@
 import { emptyArticle } from '../../src/features/articles/schemas';
 import { docFromText } from '../../src/features/content/rich-text/transform';
-import { emptyPage } from '../../src/features/pages/schemas';
-import type { TestApp } from '../../tests/integration/app';
+import type { Database } from '../../src/server/db/database';
+import { pages } from '../../src/server/db/schema';
+import { owner, type TestApp } from '../../tests/integration/app';
 import {
   projectInput,
   saveContent,
@@ -10,7 +11,12 @@ import {
 
 const SAMPLE_ARTICLES = 13;
 
-export async function addSiteSamples(app: TestApp, coverId: string, categoryId: string) {
+export async function addSiteSamples(
+  app: TestApp,
+  db: Database,
+  coverId: string,
+  categoryId: string,
+) {
   for (let index = 1; index <= SAMPLE_ARTICLES; index += 1) {
     const number = String(index).padStart(2, '0');
     app.clock.advance(-86_400_000);
@@ -90,21 +96,12 @@ export async function addSiteSamples(app: TestApp, coverId: string, categoryId: 
     );
   }
 
-  const pages = [
-    { title: 'Tentang Halaman Uji', slug: 'tentang', kind: 'about' },
-    { title: 'Kebijakan Privasi Uji', slug: 'kebijakan-privasi', kind: 'privacy' },
-    { title: 'Syarat Layanan Uji', slug: 'syarat-layanan', kind: 'terms' },
-    { title: 'Aksesibilitas Uji', slug: 'pernyataan-aksesibilitas', kind: 'accessibility' },
-  ];
-  for (const { title, slug, kind } of pages) {
-    await saveContent(app, 'page', {
-      ...emptyPage,
-      title,
-      slug,
-      kind,
-      body: docFromText(`Isi ${title} hanya untuk pengujian otomatis.`),
-      seoTitle: `${title} | Andika Putra Dev`,
-      seoDescription: `${title}: isi contoh untuk pengujian otomatis tata letak halaman, bukan naskah resmi yang berlaku.`,
-    });
+  const drafts = await db.select({ id: pages.id, version: pages.version }).from(pages);
+  for (const { id, version } of drafts) {
+    await app.services.content.transition(
+      owner,
+      { entity: 'page', id, version },
+      { kind: 'publish' },
+    );
   }
 }

@@ -25,11 +25,14 @@ const routes = [
   '/testimoni',
   '/faq',
   '/tentang',
+  '/kontak',
+  '/kontak/terima-kasih',
   '/halaman-yang-tidak-ada',
 ] as const;
 
 test('setiap templat publik masuk daftar pemeriksaan', () => {
-  const templates = readdirSync('src/app/(public)', { recursive: true, encoding: 'utf8' })
+  const templates = ['src/app/(public)', 'src/app/(contact)']
+    .flatMap((folder) => readdirSync(folder, { recursive: true, encoding: 'utf8' }))
     .filter((file) => /(^|[\\/])page\.tsx$/.test(file))
     .map((file) => `/${file.split(/[\\/]/).slice(0, -1).join('/')}`);
   const missed = templates.filter((template) => {

@@ -54,5 +54,5 @@ await app.services.content.save(owner, {
   },
   intent: { kind: 'publish' },
 });
-await addSiteSamples(app, cover.id, category.id);
+await addSiteSamples(app, handle.db, cover.id, category.id);
 await handle.close();

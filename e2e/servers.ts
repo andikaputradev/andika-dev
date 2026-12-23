@@ -32,6 +32,15 @@ const fakeMedia = {
   NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: 'fake-local',
 } as const;
 
+const fakeLeadServices = {
+  IP_HASH_SECRET: 'e2e-rahasia-digest-bukan-untuk-dipakai-01',
+  TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+  TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA',
+  RESEND_API_KEY: 'bukan-kunci-uji-e2e',
+  LEAD_NOTIFY_EMAIL_TO: 'pemilik@contoh.test',
+  LEAD_NOTIFY_EMAIL_FROM: 'situs@contoh.test',
+} as const;
+
 const SITE_PORT = 3103;
 const siteUrl = `http://127.0.0.1:${String(SITE_PORT)}`;
 
@@ -54,6 +63,7 @@ export const servers = {
     env: {
       ...fakeMedia,
       ...siteDatabase(),
+      ...fakeLeadServices,
       NEXT_DIST_DIR: '.next-situs',
       SITE_STAGE: 'live',
       SITE_INDEXING: 'enabled',
@@ -62,6 +72,12 @@ export const servers = {
     },
   },
 } as const;
+
+export function siteDatabaseUrl(): string {
+  const url = siteDatabase()['DATABASE_URL'];
+  if (url === undefined) throw new Error('DATABASE_URL untuk e2e belum diisi.');
+  return url;
+}
 
 export function serverUrl(name: keyof typeof servers): string {
   return `http://127.0.0.1:${String(servers[name].port)}`;

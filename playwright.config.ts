@@ -3,6 +3,10 @@ import { serverUrl, servers } from './e2e/servers';
 import { authFiles } from './e2e/support/owner';
 
 const browserPath = process.env.E2E_CHROMIUM_PATH;
+const liveTurnstile = process.env.E2E_LIVE_TURNSTILE === '1';
+const LIVE_SPEC = /e2e\/turnstile-nyata\.spec\.ts$/;
+const serve =
+  'node --import ./e2e/support/fake-providers.mjs node_modules/next/dist/bin/next start';
 
 export default defineConfig({
   testDir: './e2e',
@@ -18,11 +22,12 @@ export default defineConfig({
     ...(browserPath === undefined ? {} : { launchOptions: { executablePath: browserPath } }),
   },
   projects: [
+    ...(liveTurnstile ? [{ name: 'turnstile-nyata', testMatch: LIVE_SPEC }] : []),
     { name: 'audit', testMatch: /e2e\/seo-audit\.spec\.ts$/ },
     {
       name: 'publik',
       testMatch: /e2e\/[^/]+\.spec\.ts$/,
-      testIgnore: /e2e\/seo-audit\.spec\.ts$/,
+      testIgnore: [/e2e\/seo-audit\.spec\.ts$/, LIVE_SPEC],
     },
     { name: 'masuk', testMatch: /admin\/masuk\.setup\.ts$/, dependencies: ['audit'] },
     {
@@ -39,7 +44,7 @@ export default defineConfig({
     },
   ],
   webServer: Object.values(servers).map(({ port, env }) => ({
-    command: `pnpm start --port ${String(port)}`,
+    command: `${serve} --port ${String(port)}`,
     url: `http://127.0.0.1:${String(port)}/api/health`,
     env,
     reuseExistingServer: !process.env.CI,

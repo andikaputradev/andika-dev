@@ -1,8 +1,13 @@
 import type { NextConfig } from 'next';
+import { indexingOpen } from './src/config/indexing';
 import { buildCsp } from './src/lib/security/csp';
 import { deliveryWidths } from './src/lib/media/transformations';
 
-const indexingEnabled = process.env.SITE_INDEXING === 'enabled';
+const indexingEnabled = indexingOpen({
+  SITE_INDEXING: process.env.SITE_INDEXING,
+  VERCEL_ENV: process.env.VERCEL_ENV,
+});
+const indexNowKey = /^[A-Za-z0-9-]{8,128}$/.exec(process.env.INDEXNOW_KEY ?? '')?.[0];
 
 const noindexHeader = { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' };
 
@@ -66,6 +71,9 @@ const nextConfig: NextConfig = {
           has: [{ type: 'query', key: 'layanan', value: '(?<layanan>[a-z0-9-]{1,100})' }],
           destination: '/portofolio/saring/:layanan',
         },
+        ...(indexNowKey === undefined
+          ? []
+          : [{ source: `/${indexNowKey}.txt`, destination: '/api/indexnow-key' }]),
       ],
       afterFiles: [],
       fallback: [],

@@ -8,7 +8,7 @@ import type {
 
 export function createFakeIntegrations() {
   const notices: { channel: LeadNotifier['channel']; notice: LeadNotice }[] = [];
-  const submitted: string[] = [];
+  const submitted: string[][] = [];
   const events: PublicEvent[] = [];
   const usedTokens = new Set<string>();
   const outcome: { delivery: DeliveryResult } = { delivery: { ok: true } };
@@ -24,8 +24,9 @@ export function createFakeIntegrations() {
   const integrations: Integrations = {
     leadNotifiers: [notifier('email'), notifier('telegram')],
     searchNotifier: {
+      active: true,
       notify: (urls) => {
-        if (outcome.delivery.ok) submitted.push(...urls);
+        if (outcome.delivery.ok) submitted.push([...urls]);
         return Promise.resolve(outcome.delivery);
       },
     },

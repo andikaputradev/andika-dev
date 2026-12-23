@@ -1,4 +1,5 @@
 import type { ServerEnv } from '@/config/env.schema';
+import { indexingOpen } from '@/config/indexing';
 import { mediaEnvironment } from '@/lib/media/environment';
 import type { MediaNamespace } from '@/lib/media/public-id';
 
@@ -7,7 +8,8 @@ export interface AppConfig {
   authBaseUrl: string;
   siteUrl: string;
   siteStage: ServerEnv['SITE_STAGE'];
-  siteIndexing: ServerEnv['SITE_INDEXING'];
+  indexing: boolean;
+  indexNowKey: string | null;
   deployed: boolean;
   previewTokenSecret: string;
   cronSecret: string;
@@ -50,7 +52,9 @@ export function configFromEnv(env: ServerEnv): AppConfig {
     authBaseUrl: env.BETTER_AUTH_URL,
     siteUrl: env.SITE_URL,
     siteStage: env.SITE_STAGE,
-    siteIndexing: env.SITE_INDEXING,
+    indexing: indexingOpen(env),
+    indexNowKey:
+      indexingOpen(env) && env.VERCEL_ENV === 'production' ? (env.INDEXNOW_KEY ?? null) : null,
     deployed: env.VERCEL_ENV === 'preview' || env.VERCEL_ENV === 'production',
     previewTokenSecret: env.PREVIEW_TOKEN_SECRET,
     cronSecret: env.CRON_SECRET,

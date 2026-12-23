@@ -84,6 +84,7 @@ describe('skema database', () => {
       'products',
       'rate_limits',
       'redirects',
+      'search_submissions',
       'service_packages',
       'services',
       'sessions',

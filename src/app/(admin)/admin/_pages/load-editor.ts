@@ -65,7 +65,7 @@ export async function loadEditor<Entity extends ContentEntity>(
       name: settings.brand.name,
       titleSuffix: settings.seo_defaults.titleSuffix,
       description: settings.seo_defaults.description,
-      indexing: config.siteIndexing === 'enabled',
+      indexing: config.indexing,
     },
     choices: {
       ...options,

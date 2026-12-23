@@ -3,6 +3,7 @@ import type { Integrations } from '@/server/ports/integrations';
 export const unconfiguredIntegrations: Integrations = {
   leadNotifiers: [],
   searchNotifier: {
+    active: false,
     notify: () =>
       Promise.resolve({ ok: false, retryable: false, reason: 'pemberitahuan belum dikonfigurasi' }),
   },

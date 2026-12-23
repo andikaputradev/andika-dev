@@ -104,8 +104,8 @@ export default async function SettingsPage({ searchParams }: PageProps<'/admin/p
           </dd>
           <dt className="text-ink-muted">Pengindeksan mesin pencari</dt>
           <dd>
-            <Badge tone={config.siteIndexing === 'enabled' ? 'success' : 'warning'}>
-              {config.siteIndexing === 'enabled' ? 'Dibuka' : 'Ditutup'}
+            <Badge tone={config.indexing ? 'success' : 'warning'}>
+              {config.indexing ? 'Dibuka' : 'Ditutup'}
             </Badge>
           </dd>
         </dl>

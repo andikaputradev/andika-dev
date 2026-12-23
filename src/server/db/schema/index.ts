@@ -10,4 +10,5 @@ export * from './outbox';
 export * from './pages';
 export * from './portfolio';
 export * from './products';
+export * from './search';
 export * from './services';

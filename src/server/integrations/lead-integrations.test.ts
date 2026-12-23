@@ -220,12 +220,20 @@ describe('pemasangan integrasi', () => {
 
   it('hanya memasang saluran yang dikonfigurasi', async () => {
     const empty = createIntegrations(
-      { analyticsMode: 'ga4', turnstile: null, leadEmail: null, leadTelegram: null },
+      {
+        analyticsMode: 'ga4',
+        turnstile: null,
+        leadEmail: null,
+        leadTelegram: null,
+        indexNowKey: null,
+        siteUrl: 'https://andikadev.test',
+      },
       db,
       logger,
     );
     expect(empty.leadNotifiers).toEqual([]);
     expect(empty.events.active).toBe(false);
+    expect(empty.searchNotifier.active).toBe(false);
     expect(await empty.turnstile.verify({ token: 'a', idempotencyKey: 'b' })).toEqual({
       ok: false,
       reason: 'unavailable',
@@ -236,12 +244,15 @@ describe('pemasangan integrasi', () => {
         leadEmail: { apiKey: 'kunci', to: 'a@contoh.test', from: 'b@contoh.test' },
         leadTelegram: { botToken: '123:token', chatId: '1' },
         analyticsMode: 'first-party',
+        indexNowKey: 'kunci-uji-indexnow',
+        siteUrl: 'https://andikadev.test',
       },
       db,
       logger,
     );
     expect(full.leadNotifiers.map(({ channel }) => channel)).toEqual(['email', 'telegram']);
     expect(full.events.active).toBe(true);
+    expect(full.searchNotifier.active).toBe(true);
     server.use(http.post(VERIFY, () => HttpResponse.error()));
     expect(await full.turnstile.verify({ token: 'a', idempotencyKey: 'b' })).toEqual({
       ok: false,

@@ -23,6 +23,7 @@ import { createMediaService } from '@/server/services/media-service';
 import { createPublicSiteService } from '@/server/services/public-site-service';
 import { createDatabaseRateLimiter } from '@/server/services/rate-limiter';
 import { createRedirectService } from '@/server/services/redirect-service';
+import { createSearchSubmissionService } from '@/server/services/search-submission-service';
 import { createSettingsService } from '@/server/services/settings-service';
 import { createTaxonomyService } from '@/server/services/taxonomy-service';
 import { createUnitOfWork } from '@/server/unit-of-work';
@@ -88,6 +89,14 @@ export function createContainer(deps: ContainerDeps) {
         content,
         leads,
         leadOutbox,
+        searchSubmission: createSearchSubmissionService({
+          db,
+          clock,
+          logger,
+          notifier: integrations.searchNotifier,
+          siteUrl: config.siteUrl,
+          sitemap: publicSite.sitemap,
+        }),
       }),
       leadIntake: createLeadIntakeService({
         uow,

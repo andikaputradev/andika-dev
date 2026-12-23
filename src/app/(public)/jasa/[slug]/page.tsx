@@ -14,6 +14,8 @@ import { PackageCard } from '@/features/services/components/package-card';
 import { ServiceFacts } from '@/features/services/components/service-facts';
 import { ServiceSections } from '@/features/services/components/service-sections';
 import { addOns, mainPackages } from '@/features/services/domain/pricing';
+import { ProjectCard } from '@/features/projects/components/project-card';
+import { getProjects } from '@/features/projects/public';
 import { getService, getServices } from '@/features/services/public';
 import { MissingPage } from '@/features/site/components/missing-page';
 import { getSiteContext, getSiteSettings, isDraftView } from '@/features/site/public';
@@ -44,16 +46,18 @@ export default async function ServicePage({ params }: Props) {
   const { slug } = await params;
   const service = await getService(slug);
   if (service === null) return <MissingPage />;
-  const [settings, site, services, articles] = await Promise.all([
+  const [settings, site, services, articles, projects] = await Promise.all([
     getSiteSettings(),
     getSiteContext(),
     getServices(),
     getArticles(1),
+    getProjects(),
   ]);
   const context = richTextMediaContext(settings, service.media);
   const whatsapp = serviceHref(settings, service);
   const extras = addOns(service);
   const related = articles.items.filter((article) => article.cluster === service.category);
+  const examples = projects.filter((item) => item.service?.path === service.path).slice(0, 2);
   const others = services.filter((item) => item.slug !== service.slug);
   const crumbs = [
     { name: 'Beranda', path: '/' },
@@ -122,6 +126,16 @@ export default async function ServicePage({ params }: Props) {
         <h2 className="type-h2 title-measure">{homeCopy.process.title}</h2>
         <ProcessSteps />
       </section>
+      {examples.length === 0 ? null : (
+        <section className="shell band grid gap-8 border-t-2 border-line">
+          <h2 className="type-h2">Contoh {service.name}</h2>
+          <ul className="grid gap-6 md:grid-cols-2">
+            {examples.map((project) => (
+              <ProjectCard key={project.path} project={project} heading="h3" />
+            ))}
+          </ul>
+        </section>
+      )}
       {service.faqs.length === 0 ? null : (
         <section className="shell band grid gap-8 border-t-2 border-line lg:grid-cols-12">
           <h2 className="type-h2 lg:col-span-4">Pertanyaan tentang {service.name}</h2>

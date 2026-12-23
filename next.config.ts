@@ -48,6 +48,29 @@ const nextConfig: NextConfig = {
   },
   experimental: { serverActions: { bodySizeLimit: '2mb' } },
   serverExternalPackages: ['cloudinary', 'pino'],
+  redirects() {
+    return Promise.resolve([
+      { source: '/blog/halaman/1', destination: '/blog', permanent: true },
+      {
+        source: '/blog/:kind(kategori|tag)/:slug/halaman/1',
+        destination: '/blog/:kind/:slug',
+        permanent: true,
+      },
+    ]);
+  },
+  rewrites() {
+    return Promise.resolve({
+      beforeFiles: [
+        {
+          source: '/portofolio',
+          has: [{ type: 'query', key: 'layanan', value: '(?<layanan>[a-z0-9-]{1,100})' }],
+          destination: '/portofolio/saring/:layanan',
+        },
+      ],
+      afterFiles: [],
+      fallback: [],
+    });
+  },
   headers() {
     return Promise.resolve([
       { source: '/:path*', headers: securityHeaders },

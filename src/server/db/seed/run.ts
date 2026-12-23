@@ -82,7 +82,13 @@ export async function runSeed(db: Database): Promise<SeedSummary> {
     const knownFaqSlugs = new Set(existingFaqs.map((row) => row.slug));
     const missingFaqs = faqSeeds.filter((seed) => !knownFaqSlugs.has(seed.slug));
     if (missingFaqs.length > 0) {
-      await tx.insert(faqs).values(missingFaqs);
+      await tx.insert(faqs).values(
+        missingFaqs.map(({ serviceSlug, ...seed }) => ({
+          ...seed,
+          serviceId: serviceSlug === undefined ? null : (serviceIdBySlug.get(serviceSlug) ?? null),
+          publishedAt: new Date(),
+        })),
+      );
     }
 
     const existingProjects = await tx

@@ -30,8 +30,8 @@ describe('seed', () => {
     const second = await runSeed(handle.db);
     expect(first).toEqual({
       services: 6,
-      packages: 19,
-      faqs: 8,
+      packages: 21,
+      faqs: 19,
       portfolioProjects: 3,
       products: 1,
       settings: 2,
@@ -45,6 +45,34 @@ describe('seed', () => {
     const projects = await handle.db.select().from(portfolioProjects);
     expect(projects.map((p) => p.status)).toEqual(['draft', 'draft', 'draft']);
     expect(projects.every((p) => p.publicationPermission === 'owner_confirmed')).toBe(true);
+  });
+
+  it('menerbitkan layanan dengan isi halaman yang lolos syarat terbit dari panel admin', async () => {
+    const app = createTestApp(handle, { siteStage: 'preview' });
+    app.clock.set(new Date(Date.now() + 60_000).toISOString());
+    const { content, publicSite } = app.services;
+    const visible = await publicSite.services();
+    expect(visible.map((service) => service.slug)).toEqual([
+      'pembuatan-website',
+      'pembuatan-aplikasi-android',
+      'upload-play-store',
+      'joki-koding',
+    ]);
+    for (const service of visible) {
+      const { meta, input } = await content.detail('service', service.id);
+      const saved = await content.save(owner, {
+        entity: 'service',
+        id: service.id,
+        version: meta.version,
+        input,
+        intent: { kind: 'publish' },
+      });
+      expect(saved.status).toBe('published');
+      const detail = await publicSite.service(service.slug);
+      expect(detail?.seo.title).toContain('Andika Putra Dev');
+      expect(detail?.faqs.length).toBeGreaterThanOrEqual(2);
+    }
+    expect(await publicSite.generalFaqs()).toHaveLength(8);
   });
 
   it('menyimpan layanan tanpa harga yang disetujui sebagai draf tanpa paket', async () => {

@@ -110,3 +110,42 @@ describe('simpan otomatis', () => {
     expect(editor.current.saveStatus).toMatch(status);
   });
 });
+
+describe('aksi pemilik saat simpan otomatis berjalan', () => {
+  function heldAutosave() {
+    let release = () => {};
+    saveContent
+      .mockImplementationOnce(
+        (request: { input: FaqInput }) =>
+          new Promise((resolve) => {
+            release = () => {
+              void accepted(request).then(resolve);
+            };
+          }),
+      )
+      .mockImplementation(accepted);
+    return () => {
+      release();
+    };
+  }
+
+  it('menerbitkan setelah simpan otomatis selesai, dengan versi terbaru', async () => {
+    const release = heldAutosave();
+    const editor = edited();
+    await seconds(20);
+    let published: Promise<boolean> | undefined;
+    act(() => {
+      published = editor.current.save({ kind: 'publish' });
+    });
+    expect(editor.current.pending).toBe('publish');
+    await act(async () => {
+      release();
+      await published;
+    });
+    await expect(published).resolves.toBe(true);
+    expect(saveContent).toHaveBeenCalledTimes(2);
+    expect(saveContent).toHaveBeenLastCalledWith(
+      expect.objectContaining({ version: 2, intent: { kind: 'publish' }, autosave: false }),
+    );
+  });
+});

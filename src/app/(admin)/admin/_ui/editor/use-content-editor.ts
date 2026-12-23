@@ -78,6 +78,26 @@ export function useContentEditor<Entity extends ContentEntity>({
   const [autosaveFailures, setAutosaveFailures] = useState(0);
   const [backupHandled, setBackupHandled] = useState(false);
   const busy = useRef(false);
+  const autosaving = useRef<Promise<boolean> | null>(null);
+  const latest = useRef(firstRecord);
+
+  const adopt = useCallback((next: ContentRecord<Entity>) => {
+    latest.current = next;
+    setRecord(next);
+  }, []);
+
+  const claim = useCallback(async (label: string): Promise<boolean> => {
+    if (busy.current) return false;
+    busy.current = true;
+    setPending(label);
+    await autosaving.current;
+    return true;
+  }, []);
+
+  const release = useCallback(() => {
+    busy.current = false;
+    setPending(null);
+  }, []);
 
   const baseline = record?.input ?? initial;
   const dirty = useMemo(() => !sameValue(value, baseline), [value, baseline]);
@@ -101,7 +121,7 @@ export function useContentEditor<Entity extends ContentEntity>({
   const accept = useCallback(
     (saved: ContentRecord, sent: Input | null) => {
       const next = saved as ContentRecord<Entity>;
-      setRecord(next);
+      adopt(next);
       setIssues(next.issues);
       setErrors({});
       setValue((current) => (sent === null ? next.input : mergeSaved(current, sent, next.input)));
@@ -109,28 +129,23 @@ export function useContentEditor<Entity extends ContentEntity>({
       dropDraftBackup(entity, null);
       setBackupHandled(true);
     },
-    [entity],
+    [adopt, entity],
   );
 
-  const save = useCallback(
-    async (intent: EditorIntent, autosave = false): Promise<boolean> => {
-      if (busy.current) return false;
-      busy.current = true;
+  const persist = useCallback(
+    async (intent: EditorIntent, autosave: boolean): Promise<boolean> => {
       const sent = value;
-      if (autosave) setSaveStatus('Menyimpan otomatis');
-      else setPending(intent.kind);
       const result: Saved = await callAction(() =>
         saveContent({
           entity,
           id,
-          version: record?.version ?? null,
+          version: latest.current?.version ?? null,
           input: sent,
           intent,
           autosave,
         }),
       );
-      busy.current = false;
-      setPending(null);
+      if (!autosave) release();
       if (result.ok) {
         if (id === null) {
           setSaveStatus('Tersimpan, membuka halaman sunting');
@@ -176,19 +191,33 @@ export function useContentEditor<Entity extends ContentEntity>({
       }
       return false;
     },
-    [accept, baseline, entity, fail, id, notify, record?.version, router, value],
+    [accept, baseline, entity, fail, id, notify, release, router, value],
+  );
+
+  const save = useCallback(
+    async (intent: EditorIntent, autosave = false): Promise<boolean> => {
+      if (!autosave) return (await claim(intent.kind)) && persist(intent, false);
+      if (busy.current || autosaving.current !== null) return false;
+      setSaveStatus('Menyimpan otomatis');
+      const run = persist(intent, true);
+      autosaving.current = run;
+      try {
+        return await run;
+      } finally {
+        autosaving.current = null;
+      }
+    },
+    [claim, persist],
   );
 
   const change = useCallback(
     async (next: EditorChange): Promise<boolean> => {
-      if (record === null || busy.current) return false;
-      busy.current = true;
-      setPending(next.kind);
+      if (record === null || !(await claim(next.kind))) return false;
+      const version = latest.current?.version ?? record.version;
       const result: Saved = await callAction(() =>
-        transitionContent({ entity, id: record.id, version: record.version, change: next }),
+        transitionContent({ entity, id: record.id, version, change: next }),
       );
-      busy.current = false;
-      setPending(null);
+      release();
       if (!result.ok) {
         if (result.error.code === 'CONFLICT') setConflict(result.error.message);
         else fail(result.error);
@@ -199,17 +228,17 @@ export function useContentEditor<Entity extends ContentEntity>({
       for (const notice of result.data.notices) notify(notice);
       return true;
     },
-    [accept, entity, fail, notify, record],
+    [accept, claim, entity, fail, notify, record, release],
   );
 
   const restoreVersion = useCallback(
     async (revisionId: string): Promise<boolean> => {
-      if (record === null) return false;
-      setPending('revision');
+      if (record === null || !(await claim('revision'))) return false;
+      const version = latest.current?.version ?? record.version;
       const result: Saved = await callAction(() =>
-        restoreRevision({ entity, id: record.id, version: record.version, revisionId }),
+        restoreRevision({ entity, id: record.id, version, revisionId }),
       );
-      setPending(null);
+      release();
       if (!result.ok) {
         if (result.error.code === 'CONFLICT') setConflict(result.error.message);
         else if (result.error.fieldErrors === undefined) fail(result.error);
@@ -220,7 +249,7 @@ export function useContentEditor<Entity extends ContentEntity>({
       notify('Versi lama dipulihkan sebagai versi baru.');
       return true;
     },
-    [accept, entity, fail, notify, record],
+    [accept, claim, entity, fail, notify, record, release],
   );
 
   const loadLatest = useCallback(async (): Promise<ContentRecord<Entity> | null> => {
@@ -241,8 +270,8 @@ export function useContentEditor<Entity extends ContentEntity>({
       setConflict(null);
       setSaveStatus('Memuat versi terbaru');
     },
-    keepMine: (latest: ContentRecord<Entity>) => {
-      setRecord(latest);
+    keepMine: (theirs: ContentRecord<Entity>) => {
+      adopt(theirs);
       setConflict(null);
       setSaveStatus('Versi Anda dipertahankan. Simpan untuk menggantikan versi terbaru.');
     },

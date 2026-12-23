@@ -238,3 +238,25 @@ Pelajaran proses: simulasi lokal memakai `--trace off`, sehingga berbeda dari al
 | `pnpm exec shadcn info`                                                        | gagal: `ui.shadcn.com` diblokir jaringan sandbox [Belum diketahui] |
 
 `vite` naik ke 8.4.4 (membawa `rolldown` 1.5.0) karena penyegaran mengambil versi matang tertinggi dalam rentang induk. `napi-windows-process-start-time` 0.1.0 masuk sebagai dependensi opsional `vite` khusus `win32`; tidak diuji pada Windows.
+
+## 13. Audit kode kedua
+
+2026-12-23, di atas SHA 90acb58, PostgreSQL 16 lokal. Cakupan: otorisasi, autentikasi, token, media, job, leads, redirect, publikasi terjadwal, dan editor. Tidak diaudit ulang: kelengkapan terhadap teks brief (tidak ada di repositori) dan perilaku Cloudinary nyata. Tiap cacat dibuktikan dengan tes yang gagal sebelum diperbaiki.
+
+| Cacat                                                                                         | Tingkat | Bukti sebelum perbaikan                              |
+| --------------------------------------------------------------------------------------------- | ------- | ---------------------------------------------------- |
+| Ekspor leads: kursor berpresisi milidetik terhadap kolom mikrodetik                           | tinggi  | 401 lead menjadi 403 baris; cap sama: tidak berhenti |
+| Editor: klik Simpan atau Terbitkan dibuang diam-diam saat simpan otomatis berjalan            | sedang  | tombol tidak masuk status menunggu; aksi hilang      |
+| Job yang dijalankan manual tidak tercatat atas nama pemilik; sebagian tanpa audit sama sekali | rendah  | metode pencatatan tidak ada                          |
+| Redirect: rantai dari arah masuk lolos; hasil impor bergantung urutan baris                   | rendah  | dua tes gagal pada kode lama                         |
+
+Tingkat keparahan adalah penilaian kualitatif (dampak terhadap data dan pemilik), bukan skor CVSS.
+
+| Pemeriksaan sesudah perbaikan                                                  | Hasil                                   |
+| ------------------------------------------------------------------------------ | --------------------------------------- |
+| format, tipografi, typecheck, lint, knip, depcruise, db:check, lisensi, deploy | keluar 0                                |
+| `pnpm test:coverage`, `pnpm test:security`, `pnpm db:generate`                 | keluar 0: 655 tes, cakupan baris 90,37% |
+| `pnpm build:e2e`, `pnpm check:bundle`, `pnpm sbom:generate`                    | keluar 0                                |
+| `pnpm test:e2e --trace off`                                                    | keluar 0: 74 lulus                      |
+
+Audit ini tidak membuktikan ketiadaan cacat lain. Status gerbang bagian 7 tidak berubah: enam gerbang tetap menunggu pemilik dan layanan nyata.

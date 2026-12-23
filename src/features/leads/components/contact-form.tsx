@@ -10,6 +10,8 @@ import {
   type ReactNode,
 } from 'react';
 import { WhatsAppLink } from '@/components/site/whatsapp-link';
+import { readAttribution } from '@/features/measurement/client/attribution';
+import { signal } from '@/features/measurement/client/signal';
 import { fieldId } from '@/lib/form';
 import { THANK_YOU_PATH } from '@/lib/routes';
 import {
@@ -167,7 +169,10 @@ export function ContactForm({
   const busy = pending || state.status === 'sent';
 
   useEffect(() => {
-    if (state.status === 'sent') window.location.assign(THANK_YOU_PATH);
+    if (state.status === 'rejected') signal('form_submit_error');
+    if (state.status !== 'sent') return;
+    signal('form_submit_success');
+    window.location.assign(THANK_YOU_PATH);
   }, [state]);
 
   return (
@@ -175,6 +180,7 @@ export function ContactForm({
       action={dispatch}
       noValidate
       aria-labelledby="judul-formulir"
+      data-ukur="form_view"
       className="grid gap-6"
       onFocus={() => {
         setStarted(true);
@@ -183,6 +189,10 @@ export function ContactForm({
         event.preventDefault();
         if (busy) return;
         const data = new FormData(event.currentTarget);
+        const origin = readAttribution();
+        data.set('utm_source', origin?.source ?? '');
+        data.set('utm_medium', origin?.medium ?? '');
+        data.set('utm_campaign', origin?.campaign ?? '');
         startTransition(() => {
           dispatch(data);
         });

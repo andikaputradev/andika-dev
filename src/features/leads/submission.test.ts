@@ -6,7 +6,8 @@ import {
   OTHER_NEED,
   type LeadNeed,
 } from './form-model';
-import { needQuerySchema, parseSubmission, sourceValue } from './submission';
+import { sourceValue } from '@/lib/traffic-source';
+import { needQuerySchema, parseSubmission } from './submission';
 
 const needs: LeadNeed[] = [
   {

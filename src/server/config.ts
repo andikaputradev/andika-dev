@@ -12,6 +12,7 @@ export interface AppConfig {
   previewTokenSecret: string;
   cronSecret: string;
   ipHashSecret: string | null;
+  analyticsMode: ServerEnv['ANALYTICS_MODE'];
   turnstile: { siteKey: string; secretKey: string } | null;
   leadEmail: { apiKey: string; to: string; from: string } | null;
   leadTelegram: { botToken: string; chatId: string } | null;
@@ -54,6 +55,7 @@ export function configFromEnv(env: ServerEnv): AppConfig {
     previewTokenSecret: env.PREVIEW_TOKEN_SECRET,
     cronSecret: env.CRON_SECRET,
     ipHashSecret: env.IP_HASH_SECRET ?? null,
+    analyticsMode: env.ANALYTICS_MODE,
     turnstile: turnstileFrom(env),
     leadEmail: leadEmailFrom(env),
     leadTelegram: leadTelegramFrom(env),

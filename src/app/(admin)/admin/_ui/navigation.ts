@@ -21,6 +21,7 @@ export const adminNavigation: readonly NavItem[] = [
   { label: 'FAQ', href: '/admin/faq' },
   { label: 'Halaman', href: '/admin/halaman' },
   { label: 'Leads', href: '/admin/leads' },
+  { label: 'Analitik', href: '/admin/analitik' },
   { label: 'Media', href: '/admin/media' },
   { label: 'Redirect', href: '/admin/redirect' },
   { label: 'Pengaturan', href: '/admin/pengaturan' },

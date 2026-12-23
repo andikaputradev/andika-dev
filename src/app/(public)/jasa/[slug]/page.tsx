@@ -66,7 +66,7 @@ export default async function ServicePage({ params }: Props) {
     { name: service.name, path: service.path },
   ];
   return (
-    <main id="konten-utama">
+    <main id="konten-utama" data-layanan={service.slug}>
       <JsonLd
         graph={pageGraph(site, {
           path: service.path,
@@ -106,7 +106,7 @@ export default async function ServicePage({ params }: Props) {
               .
             </p>
           </div>
-          <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <ul data-ukur="price_view" className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {mainPackages(service).map((item) => (
               <PackageCard
                 key={item.slug}

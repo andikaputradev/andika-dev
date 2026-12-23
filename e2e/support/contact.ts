@@ -1,6 +1,5 @@
 import type { Page } from '@playwright/test';
-import pg from 'pg';
-import { siteDatabaseUrl } from '../servers';
+import { siteQuery } from './site-query';
 
 const FILL_TIME_MS = 3100;
 
@@ -51,24 +50,21 @@ export async function fillContactForm(page: Page, phone: string): Promise<void> 
   await page.waitForTimeout(FILL_TIME_MS);
 }
 
-export async function storedLead(
-  phone: string,
-): Promise<{ consent_version: string; utm_source: string | null; status: string } | undefined> {
-  const client = new pg.Client({ connectionString: siteDatabaseUrl() });
-  await client.connect();
-  try {
-    const { rows } = await client.query<{
-      consent_version: string;
-      utm_source: string | null;
-      status: string;
-    }>(
-      `select leads.consent_version, leads.utm_source, lead_outbox.status
-       from leads join lead_outbox on lead_outbox.lead_id = leads.id
-       where leads.whatsapp = $1`,
-      [phone.replace(/^0/, '62')],
-    );
-    return rows[0];
-  } finally {
-    await client.end();
-  }
+interface StoredLead {
+  consent_version: string;
+  utm_source: string | null;
+  utm_medium: string | null;
+  utm_campaign: string | null;
+  status: string;
+}
+
+export async function storedLead(phone: string): Promise<StoredLead | undefined> {
+  const [lead] = await siteQuery<StoredLead>(
+    `select leads.consent_version, leads.utm_source, leads.utm_medium, leads.utm_campaign,
+            lead_outbox.status
+     from leads join lead_outbox on lead_outbox.lead_id = leads.id
+     where leads.whatsapp = $1`,
+    [phone.replace(/^0/, '62')],
+  );
+  return lead;
 }

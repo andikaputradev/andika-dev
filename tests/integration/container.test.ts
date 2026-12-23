@@ -52,15 +52,7 @@ describe('composition root', () => {
       reason: 'unavailable',
     });
     expect(await searchNotifier.notify(['https://andikadev.test/'])).toMatchObject({ ok: false });
-    expect(
-      await events.record({
-        event: 'uji',
-        path: '/',
-        service: null,
-        source: null,
-        device: 'mobile',
-      }),
-    ).toEqual({ recorded: false });
+    expect(events.active).toBe(false);
     expect(leadNotifiers).toEqual([]);
   });
 });

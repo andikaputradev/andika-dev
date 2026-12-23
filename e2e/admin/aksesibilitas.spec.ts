@@ -38,6 +38,8 @@ const routes: readonly (string | (() => string))[] = [
   () => `/admin/halaman/${ids().page}`,
   '/admin/leads',
   () => `/admin/leads/${ids().lead}`,
+  '/admin/analitik',
+  '/admin/analitik?hari=90&kejadian=service_view',
   '/admin/media',
   '/admin/media?tampilan=daftar',
   '/admin/media/kesehatan',

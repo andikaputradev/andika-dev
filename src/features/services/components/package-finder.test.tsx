@@ -14,6 +14,7 @@ const result = (packageName: string) => ({
 const options: FinderOption[] = [
   {
     id: 'website',
+    service: 'pembuatan-website',
     label: 'Website',
     notReady: 'Teks dapat kami tuliskan.',
     purposes: [
@@ -23,6 +24,7 @@ const options: FinderOption[] = [
   },
   {
     id: 'koding',
+    service: 'joki-koding',
     label: 'Bantuan koding',
     notReady: 'Siapkan akses repositori.',
     purposes: [{ id: 'bug', label: 'Memperbaiki bug', result: result('Perbaikan') }],

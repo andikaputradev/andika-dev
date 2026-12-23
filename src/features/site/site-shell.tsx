@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 import { ThemeRoot } from '@/components/providers/theme-root';
 import { WhatsAppLink } from '@/components/site/whatsapp-link';
 import { getServices } from '@/features/services/public';
+import { Measurement } from '@/features/measurement/components/measurement';
+import { measurementActive } from '@/features/measurement/public';
 import { DraftBanner } from './components/draft-banner';
 import { SiteFooter } from './components/site-footer';
 import { SiteHeader } from './components/site-header';
@@ -25,6 +27,7 @@ export async function SiteShell({
   return (
     <ThemeRoot {...theme}>
       {draft === null ? null : <DraftBanner path={draft} />}
+      {draft === null && measurementActive() ? <Measurement /> : null}
       <SiteHeader brand={settings.brand.name} links={navigation.header} whatsapp={whatsapp} />
       {children}
       <SiteFooter

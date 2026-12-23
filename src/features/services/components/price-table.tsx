@@ -10,6 +10,8 @@ export function PriceTable({ service }: Readonly<{ service: ServiceDto }>) {
       role="region"
       aria-label={`Tabel harga ${service.name}`}
       tabIndex={0}
+      data-ukur="price_view"
+      data-layanan={service.slug}
     >
       <table className="price-table">
         <caption className="text-ink-muted">Paket {service.name} dan kisaran harganya</caption>

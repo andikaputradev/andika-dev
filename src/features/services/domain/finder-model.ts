@@ -7,6 +7,7 @@ interface FinderResult {
 
 export interface FinderOption {
   id: string;
+  service: string;
   label: string;
   notReady: string;
   purposes: { id: string; label: string; result: FinderResult }[];

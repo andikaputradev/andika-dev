@@ -6,6 +6,7 @@ import { createAuth } from '../../src/server/auth/auth';
 import type { Clock } from '../../src/server/clock';
 import type { AppConfig } from '../../src/server/config';
 import { createContainer } from '../../src/server/container';
+import type { Integrations } from '../../src/server/ports/integrations';
 import type { DatabaseHandle } from '../../src/server/db/database';
 import { createLogger } from '../../src/server/logging/logger';
 import { createFakeStorage, type FakeMediaStorage } from '../../src/server/media/fake-storage';
@@ -21,6 +22,7 @@ export const testConfig: AppConfig = {
   previewTokenSecret: 'uji-integrasi-rahasia-pratinjau-01234',
   cronSecret: 'uji-integrasi-rahasia-cron-0123456789',
   ipHashSecret: 'uji-integrasi-rahasia-alamat-01234567',
+  analyticsMode: 'first-party',
   turnstile: { siteKey: '1x00000000000000000000AA', secretKey: 'uji-integrasi-turnstile' },
   leadEmail: null,
   leadTelegram: null,
@@ -68,6 +70,7 @@ export function createTestApp(
     uploadsEnabled?: boolean;
     siteStage?: AppConfig['siteStage'];
     wrapStorage?: (storage: FakeMediaStorage) => FakeMediaStorage;
+    integrations?: Partial<Integrations>;
   } = {},
 ) {
   const clock = new TestClock(options.start ?? '2026-12-01T03:00:00.000Z');
@@ -94,7 +97,7 @@ export function createTestApp(
     logger: createLogger({ level: 'silent' }),
     cache: { invalidate: (names) => tags.push(...names) },
     storage,
-    integrations: fakes.integrations,
+    integrations: { ...fakes.integrations, ...options.integrations },
   });
   return { clock, tags, storage, fakes, container, services: container.services };
 }

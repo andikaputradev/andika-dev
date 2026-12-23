@@ -7,5 +7,9 @@ export const unconfiguredIntegrations: Integrations = {
       Promise.resolve({ ok: false, retryable: false, reason: 'pemberitahuan belum dikonfigurasi' }),
   },
   turnstile: { verify: () => Promise.resolve({ ok: false, reason: 'unavailable' }) },
-  events: { record: () => Promise.resolve({ recorded: false }) },
+  events: {
+    active: false,
+    record: () => Promise.resolve(),
+    recordVitals: () => Promise.resolve(),
+  },
 };

@@ -38,10 +38,12 @@ export function createFakeIntegrations() {
       },
     },
     events: {
-      record: (event) => {
+      active: true,
+      record: (_day, event) => {
         events.push(event);
-        return Promise.resolve({ recorded: true });
+        return Promise.resolve();
       },
+      recordVitals: () => Promise.resolve(),
     },
   };
   return { integrations, notices, submitted, events, outcome };

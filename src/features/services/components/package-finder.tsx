@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { SiteLink } from '@/components/site/site-link';
 import { WhatsAppLink } from '@/components/site/whatsapp-link';
+import { signal } from '@/features/measurement/client/signal';
 import { finderMessage, type FinderOption } from '../domain/finder-model';
 
 interface ChoiceProps {
@@ -46,6 +47,13 @@ export function PackageFinder({
   const need = options.find((option) => option.id === needId);
   const purpose = need?.purposes.find((option) => option.id === purposeId);
   const done = need !== undefined && purpose !== undefined && ready !== undefined;
+  const reported = useRef(false);
+
+  useEffect(() => {
+    if (!done || reported.current) return;
+    reported.current = true;
+    signal('package_finder_complete', need.service);
+  }, [done, need]);
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
@@ -103,7 +111,7 @@ export function PackageFinder({
           </div>
         </fieldset>
       </div>
-      <div className="cut-plate outlined cut-lg self-start p-6 md:p-8">
+      <div data-layanan={need?.service} className="cut-plate outlined cut-lg self-start p-6 md:p-8">
         <h3 className="type-h3">Nota estimasi</h3>
         <div aria-live="polite" className="mt-4 min-h-72">
           {done ? (

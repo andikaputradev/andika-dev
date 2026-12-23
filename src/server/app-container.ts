@@ -35,7 +35,7 @@ export function getContainer(): Container {
     logger,
     cache: nextCacheInvalidator,
     storage: createMediaStorage(config, systemClock),
-    integrations: createIntegrations(config, logger),
+    integrations: createIntegrations(config, db, logger),
   });
   return cached;
 }

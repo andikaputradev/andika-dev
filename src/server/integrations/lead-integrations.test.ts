@@ -1,6 +1,7 @@
 import { delay, http, HttpResponse } from 'msw';
 import { setupServer } from 'msw/node';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Database } from '@/server/db/database';
 import { createLogger } from '@/server/logging/logger';
 import { createIntegrations } from './create-integrations';
 import { createResendNotifier } from './resend';
@@ -215,13 +216,16 @@ describe('Telegram', () => {
 
 describe('pemasangan integrasi', () => {
   const logger = createLogger({ level: 'silent' });
+  const db = {} as Database;
 
   it('hanya memasang saluran yang dikonfigurasi', async () => {
     const empty = createIntegrations(
-      { turnstile: null, leadEmail: null, leadTelegram: null },
+      { analyticsMode: 'ga4', turnstile: null, leadEmail: null, leadTelegram: null },
+      db,
       logger,
     );
     expect(empty.leadNotifiers).toEqual([]);
+    expect(empty.events.active).toBe(false);
     expect(await empty.turnstile.verify({ token: 'a', idempotencyKey: 'b' })).toEqual({
       ok: false,
       reason: 'unavailable',
@@ -231,10 +235,13 @@ describe('pemasangan integrasi', () => {
         turnstile: { siteKey: 'situs', secretKey: 'rahasia' },
         leadEmail: { apiKey: 'kunci', to: 'a@contoh.test', from: 'b@contoh.test' },
         leadTelegram: { botToken: '123:token', chatId: '1' },
+        analyticsMode: 'first-party',
       },
+      db,
       logger,
     );
     expect(full.leadNotifiers.map(({ channel }) => channel)).toEqual(['email', 'telegram']);
+    expect(full.events.active).toBe(true);
     server.use(http.post(VERIFY, () => HttpResponse.error()));
     expect(await full.turnstile.verify({ token: 'a', idempotencyKey: 'b' })).toEqual({
       ok: false,

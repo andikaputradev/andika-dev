@@ -27,6 +27,8 @@ export function finderOptions(services: readonly ServiceDto[]): FinderOption[] {
     const writing = addOns(service).find((item) => item.priceUnit === 'per_page');
     const notReady =
       writing === undefined ? need.notReady : `${need.notReady} ${packagePriceLabel(writing)}.`;
-    return purposes.length === 0 ? [] : [{ id: need.id, label: need.label, notReady, purposes }];
+    return purposes.length === 0
+      ? []
+      : [{ id: need.id, service: service.slug, label: need.label, notReady, purposes }];
   });
 }

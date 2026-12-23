@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { ServiceCategory } from '@/features/content/entities';
 import { SLUG_MAX, SLUG_PATTERN } from '@/lib/slug';
+import { sourceValue } from '@/lib/traffic-source';
 import { text } from '@/lib/validation';
 import {
   leadChannels,
@@ -14,7 +15,6 @@ import {
 import { normalizeWhatsApp } from './model';
 
 const MAX_EMAIL = 254;
-const SOURCE_PATTERN = /^[a-z0-9][a-z0-9 ._+-]{0,63}$/;
 
 export interface LeadSubmission {
   name: string;
@@ -69,11 +69,6 @@ function packageField(need: LeadNeed | undefined) {
       (value) => value === null || need?.packages.some(({ slug }) => slug === value) === true,
       'pilih paket dari daftar',
     );
-}
-
-export function sourceValue(value: string | undefined): string | null {
-  const cleaned = value?.trim().toLowerCase() ?? '';
-  return SOURCE_PATTERN.test(cleaned) ? cleaned : null;
 }
 
 export function parseSubmission(

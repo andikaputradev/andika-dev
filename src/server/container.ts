@@ -18,6 +18,7 @@ import { createJobService } from '@/server/services/job-service';
 import { createLeadIntakeService } from '@/server/services/lead-intake-service';
 import { createLeadOutboxService } from '@/server/services/lead-outbox-service';
 import { createLeadService } from '@/server/services/lead-service';
+import { createMeasurementService } from '@/server/services/measurement-service';
 import { createMediaService } from '@/server/services/media-service';
 import { createPublicSiteService } from '@/server/services/public-site-service';
 import { createDatabaseRateLimiter } from '@/server/services/rate-limiter';
@@ -100,6 +101,13 @@ export function createContainer(deps: ContainerDeps) {
       }),
       leadOutbox,
       leads,
+      measurement: createMeasurementService({
+        db,
+        clock,
+        config,
+        events: integrations.events,
+        rateLimiter,
+      }),
       media,
       publicSite,
       redirects: createRedirectService({ uow, clock }),

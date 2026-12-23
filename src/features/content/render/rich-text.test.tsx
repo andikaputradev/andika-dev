@@ -7,29 +7,32 @@ import { richTextSchema } from '../rich-text/schema';
 import type { RichTextDoc } from '../rich-text/types';
 import { unsafeHrefs, xssPayloads } from '../rich-text/xss-corpus.fixture';
 import { RichText, type RichTextContext } from './rich-text';
+import { imageRenderer } from './rich-text-image';
 
 const mediaId = '0b8f0f0e-9c3f-4a53-9a5e-0e7f7a1b2c3d';
 
 const context: RichTextContext = {
-  media: new Map([
-    [
-      mediaId,
-      {
-        publicId: 'andikadev/local/artikel/contoh-abc123',
-        cldVersion: 7,
-        width: 1200,
-        height: 800,
-        altText: 'Contoh',
-        isDecorative: false,
-        blurDataUrl: null,
-      },
-    ],
-  ]),
+  image: imageRenderer(
+    new Map([
+      [
+        mediaId,
+        {
+          publicId: 'andikadev/local/artikel/contoh-abc123',
+          cldVersion: 7,
+          width: 1200,
+          height: 800,
+          altText: 'Contoh',
+          isDecorative: false,
+          blurDataUrl: null,
+        },
+      ],
+    ]),
+  ),
   whatsappHref: (preset) => (preset === 'umum' ? 'https://wa.me/6281234567890?text=Halo' : null),
 };
 
 const allowedTags = new Set(
-  'P,H2,H3,H4,UL,OL,LI,BLOCKQUOTE,PRE,CODE,HR,FIGURE,IMG,FIGCAPTION,ASIDE,A,STRONG,EM,S,BR'.split(
+  'P,H2,H3,H4,UL,OL,LI,BLOCKQUOTE,PRE,CODE,HR,FIGURE,IMG,FIGCAPTION,ASIDE,A,STRONG,EM,S,BR,svg,path'.split(
     ',',
   ),
 );
@@ -37,6 +40,7 @@ const allowedTags = new Set(
 function assertSafe(container: HTMLElement): void {
   for (const element of container.querySelectorAll('*')) {
     expect(allowedTags).toContain(element.tagName);
+    if (element.tagName === 'svg') expect(element).toHaveAttribute('aria-hidden', 'true');
     for (const { name } of element.attributes) expect(name).not.toMatch(/^on|srcdoc|formaction/);
     const href = element.getAttribute('href');
     if (href !== null) expect(href).toMatch(/^(https:\/\/|mailto:|tel:|\/(?!\/)|#)/);

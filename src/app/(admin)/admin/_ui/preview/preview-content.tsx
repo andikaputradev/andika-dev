@@ -11,6 +11,7 @@ import type { ContentEntity } from '@/lib/routes';
 
 export interface PreviewContext extends RichTextContext {
   media: ReadonlyMap<string, MediaDto>;
+  image: NonNullable<RichTextContext['image']>;
 }
 
 interface PreviewProps<Entity extends ContentEntity> {

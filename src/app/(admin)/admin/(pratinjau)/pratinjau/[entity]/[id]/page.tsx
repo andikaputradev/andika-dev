@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { imageRenderer } from '@/features/content/render/rich-text-image';
 import { mediaRefsOf } from '@/features/content/rules';
 import { replyLink } from '@/features/leads/model';
 import { contentEntities } from '@/lib/routes';
@@ -29,10 +30,12 @@ async function loadPreview(
       media.byIds([...new Set(refs.map((ref) => ref.mediaId))]),
       settings.values(),
     ]);
+    const library = new Map(assets.map((asset) => [asset.id, asset]));
     return {
       item: { entity, input } as PreviewItem,
       context: {
-        media: new Map(assets.map((asset) => [asset.id, asset])),
+        media: library,
+        image: imageRenderer(library),
         whatsappHref: (preset) => {
           const template = templates.items.find((item) => item.key === preset);
           return template === undefined ? null : replyLink(contact.whatsapp, template.message);

@@ -3,7 +3,12 @@ import { emptyArticle, uniqueTags } from '@/features/articles/schemas';
 import { emptyFaq } from '@/features/faq/schemas';
 import { emptyPage, pageInputSchema } from '@/features/pages/schemas';
 import { emptyProduct } from '@/features/products/schemas';
-import { emptyProject, projectInputSchema, publicClientName } from '@/features/projects/schemas';
+import {
+  emptyProject,
+  projectGate,
+  projectInputSchema,
+  publicClientName,
+} from '@/features/projects/schemas';
 import { emptyService, serviceInputSchema } from '@/features/services/schemas';
 import { emptyPackage } from '@/features/services/empty-package';
 import { emptyTestimonial, testimonialInputSchema } from '@/features/testimonials/schemas';
@@ -39,6 +44,13 @@ describe('halaman statis', () => {
 describe('gerbang terbit', () => {
   it.each(contentEntities)('menahan %s kosong', (entity) => {
     expect(blockingIssues(ruleFor(entity).gate(empties[entity])).length).toBeGreaterThan(0);
+  });
+
+  it('menahan proyek yang kepemilikannya belum dinyatakan', () => {
+    const fieldsOf = (ownershipType: 'client' | 'own' | 'unknown') =>
+      projectGate({ ...emptyProject, ownershipType }).map(({ field }) => field);
+    expect(fieldsOf('unknown')).toContain('ownershipType');
+    expect(fieldsOf('own')).not.toContain('ownershipType');
   });
 
   it('melepas isi teks kaya hanya bila entitas punya isi', () => {
@@ -109,10 +121,14 @@ describe('judul halaman layanan', () => {
 
 describe('persetujuan', () => {
   it('menyembunyikan nama klien tanpa izin tampil', () => {
-    expect(publicClientName({ clientName: 'PT Uji', clientDisplayConsent: false })).toBe(
+    const client = { clientName: 'PT Uji', ownershipType: 'client' as const };
+    expect(publicClientName({ ...client, clientDisplayConsent: false })).toBe(
       'Klien tidak disebutkan',
     );
-    expect(publicClientName({ clientName: 'PT Uji', clientDisplayConsent: true })).toBe('PT Uji');
+    expect(publicClientName({ ...client, clientDisplayConsent: true })).toBe('PT Uji');
+    expect(publicClientName({ ...client, ownershipType: 'own', clientDisplayConsent: true })).toBe(
+      'Demo atau produk sendiri, bukan proyek klien',
+    );
     const parsed = projectInputSchema.safeParse({
       ...emptyProject,
       title: 'Proyek',

@@ -135,7 +135,7 @@ function ProjectFields({ form, record, choices }: FieldsProps<'project'>) {
                 <TextField
                   {...item.text('sourceNote')}
                   label="Catatan sumber"
-                  hint="Contoh: laporan PageSpeed 12 Maret 2026."
+                  hint="Tampil di bawah angka pada halaman publik. Contoh: laporan PageSpeed 12 Maret 2026."
                   max={300}
                   className="md:col-span-2"
                 />

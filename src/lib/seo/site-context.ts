@@ -32,6 +32,23 @@ export interface SiteContext {
   sameAs: string[];
 }
 
+export function fullImageOf(asset: ImageAsset, origin: string): ShareImage {
+  const path = deliveryUrl(
+    publicCloudName,
+    { publicId: asset.publicId, version: asset.cldVersion },
+    `site_fit_${SHARE_WIDTH}`,
+  );
+  const natural = asset.width ?? SHARE_WIDTH;
+  const width = Math.min(natural, SHARE_WIDTH);
+  const height = asset.height ?? heightFor('16x9', natural);
+  return {
+    url: new URL(path, origin).toString(),
+    width,
+    height: Math.round((height * width) / natural),
+    alt: asset.altText ?? '',
+  };
+}
+
 export function shareImageOf(asset: ImageAsset, origin: string): ShareImage {
   const path = deliveryUrl(
     publicCloudName,

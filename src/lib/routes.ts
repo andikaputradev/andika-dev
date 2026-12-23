@@ -53,6 +53,14 @@ export function publicPathFor(entity: ContentEntity, slug: string): string | nul
   return prefix === null ? null : `${prefix}/${slug}`;
 }
 
+export function termPath(kind: 'category' | 'tag', slug: string): string {
+  return `/blog/${kind === 'category' ? 'kategori' : 'tag'}/${slug}`;
+}
+
+export function listPagePath(base: string, page: number): string {
+  return page === 1 ? base : `${base}/halaman/${page}`;
+}
+
 export function parseDetailPath(path: string): { entity: ContentEntity; slug: string } | undefined {
   for (const entity of contentEntities) {
     const prefix = detailPrefixes[entity];

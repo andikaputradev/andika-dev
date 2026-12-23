@@ -133,13 +133,18 @@ function metaColumns(entity: ContentEntity) {
   };
 }
 
-function visibleNow(entity: ContentEntity, now: Date): SQL | undefined {
+export function visibleNow(entity: ContentEntity, now: Date): SQL | undefined {
   const table = tableOf(entity);
   return and(
     isNull(table.deletedAt),
     inArray(table.status, ['scheduled', 'published']),
     lte(table.publishedAt, now),
   );
+}
+
+export interface VisibleQuery extends PageRequest {
+  now: Date;
+  where?: SQL | undefined;
 }
 
 export type VisibleItem = Pick<RecordMeta, 'id' | 'title' | 'slug' | 'updatedAt'> & {
@@ -153,7 +158,7 @@ const visibleOrder = (entity: ContentEntity): SQL[] => {
     : [desc(table.publishedAt), desc(table.id)];
 };
 
-function lastChanged(entity: ContentEntity): SQL<Date> {
+export function lastChanged(entity: ContentEntity): SQL<Date> {
   const table = tableOf(entity);
   return sql<Date>`greatest(${table.updatedAt}, ${table.publishedAt})`.mapWith(table.updatedAt);
 }
@@ -172,10 +177,10 @@ function visibleColumns(entity: ContentEntity) {
 export async function visiblePage(
   db: DbExecutor,
   entity: ContentEntity,
-  query: PageRequest & { now: Date },
+  query: VisibleQuery,
 ): Promise<Page<VisibleItem>> {
   const table = tableOf(entity);
-  const where = visibleNow(entity, query.now);
+  const where = and(visibleNow(entity, query.now), query.where);
   return paginate(
     query,
     () => db.$count(table, where),
@@ -188,6 +193,20 @@ export async function visiblePage(
         .limit(limit)
         .offset(offset),
   );
+}
+
+export async function visibleItems(
+  db: DbExecutor,
+  entity: ContentEntity,
+  ids: readonly string[],
+  now: Date,
+): Promise<VisibleItem[]> {
+  if (ids.length === 0) return [];
+  const table = tableOf(entity);
+  return db
+    .select(visibleColumns(entity))
+    .from(table)
+    .where(and(inArray(table.id, [...ids]), visibleNow(entity, now)));
 }
 
 export async function visibleBySlug(

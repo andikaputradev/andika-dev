@@ -12,6 +12,7 @@ export interface PageSeo {
   title: string;
   seo: Omit<SeoDto, 'image' | 'canonicalUrl'> & Partial<Pick<SeoDto, 'image' | 'canonicalUrl'>>;
   draft?: boolean;
+  feed?: string;
   article?: Pick<ArticleDto, 'publishedAt' | 'updatedAt' | 'authorName' | 'category'>;
 }
 
@@ -53,7 +54,12 @@ export function buildMetadata(site: SeoSite, page: PageSeo): Metadata {
   return {
     title: { absolute: title },
     description,
-    alternates: { canonical },
+    alternates: {
+      canonical,
+      ...(page.feed === undefined
+        ? {}
+        : { types: { 'application/rss+xml': absoluteUrl(site.origin, page.feed) } }),
+    },
     robots: robotsFor(site, page),
     openGraph:
       article === undefined

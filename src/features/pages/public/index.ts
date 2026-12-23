@@ -19,6 +19,12 @@ export async function getPage(slug: string): Promise<PageDetailDto | null> {
     : visiblePage(slug);
 }
 
+export const getAboutPath = cachedRead(
+  'halaman-tentang',
+  [cacheTags.entity('page')],
+  async () => (await publicSite().pages()).find(({ kind }) => kind === 'about')?.path ?? null,
+);
+
 export const getPagePaths = cachedRead('halaman-jalur', [cacheTags.entity('page')], async () =>
   (await publicSite().pages()).map(({ path }) => path),
 );

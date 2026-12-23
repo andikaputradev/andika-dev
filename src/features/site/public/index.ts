@@ -7,9 +7,13 @@ import { draftPath } from '@/server/draft/draft-session';
 import { siteContext, type SiteContext } from '@/lib/seo/site-context';
 
 const publicSite = () => getContainer().services.publicSite;
-const contentTags = (['service', 'article', 'page'] as const).map((entity) =>
-  cacheTags.entity(entity),
-);
+const contentTags = [
+  ...(['service', 'project', 'article', 'testimonial', 'faq', 'page'] as const).map((entity) =>
+    cacheTags.entity(entity),
+  ),
+  cacheTags.taxonomy,
+  cacheTags.settings,
+];
 
 export const siteOpen = env.SITE_STAGE !== 'coming-soon';
 

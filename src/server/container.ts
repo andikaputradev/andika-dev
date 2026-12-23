@@ -78,7 +78,7 @@ export function createContainer(deps: ContainerDeps) {
       }),
       leads,
       media,
-      publicSite: createPublicSiteService({ db, clock, config, settings, media, taxonomy }),
+      publicSite: createPublicSiteService({ db, clock, config, settings, media }),
       redirects: createRedirectService({ uow, clock }),
       settings,
       taxonomy,

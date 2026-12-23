@@ -72,7 +72,13 @@ describe('seed', () => {
       expect(detail?.seo.title).toContain('Andika Putra Dev');
       expect(detail?.faqs.length).toBeGreaterThanOrEqual(2);
     }
-    expect(await publicSite.generalFaqs()).toHaveLength(8);
+    expect((await publicSite.faqGroups()).map(({ label, items }) => [label, items.length])).toEqual(
+      [
+        ['Biaya', 3],
+        ['Pengerjaan', 2],
+        ['Kepemilikan dan batasan', 3],
+      ],
+    );
   });
 
   it('menyimpan layanan tanpa harga yang disetujui sebagai draf tanpa paket', async () => {

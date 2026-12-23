@@ -450,6 +450,7 @@ export const packageSeeds: PackageSeed[] = [
 const generalFaqs: FaqSeed[] = [
   {
     slug: 'biaya-website',
+    groupLabel: 'Biaya',
     question: 'Berapa biaya membuat website?',
     answer:
       'Landing page mulai Rp 750.000, profil usaha mulai Rp 3.000.000. Harga akhir ditulis setelah ruang lingkup disepakati.',
@@ -457,12 +458,14 @@ const generalFaqs: FaqSeed[] = [
   },
   {
     slug: 'yang-tidak-termasuk',
+    groupLabel: 'Biaya',
     question: 'Apa yang tidak termasuk dalam harga?',
     answer: 'Biaya domain dan hosting, foto produk, iklan berbayar, dan jaminan peringkat Google.',
     sortOrder: 2,
   },
   {
     slug: 'lama-pengerjaan',
+    groupLabel: 'Pengerjaan',
     question: 'Berapa lama pengerjaannya?',
     answer:
       'Landing page sekitar 5 sampai 10 hari kerja. Waktu sebenarnya bergantung pada kecepatan Anda mengirim isi website.',
@@ -470,12 +473,14 @@ const generalFaqs: FaqSeed[] = [
   },
   {
     slug: 'domain-hosting',
+    groupLabel: 'Kepemilikan dan batasan',
     question: 'Domain dan hosting atas nama siapa?',
     answer: 'Atas nama Anda. Kami membantu menyiapkannya, lalu menyerahkan aksesnya.',
     sortOrder: 4,
   },
   {
     slug: 'lolos-play-store',
+    groupLabel: 'Kepemilikan dan batasan',
     question: 'Apakah aplikasi saya pasti lolos Play Store?',
     answer:
       'Tidak ada yang bisa menjamin. Google yang memutuskan. Kami memeriksa kelengkapan dan menangani revisi sesuai paket.',
@@ -483,18 +488,21 @@ const generalFaqs: FaqSeed[] = [
   },
   {
     slug: 'tugas-kuliah',
+    groupLabel: 'Kepemilikan dan batasan',
     question: 'Bisakah mengerjakan tugas kuliah atau skripsi?',
     answer: 'Tidak. Kami hanya mengerjakan proyek pribadi dan bisnis.',
     sortOrder: 6,
   },
   {
     slug: 'cara-pembayaran',
+    groupLabel: 'Biaya',
     question: 'Bagaimana pembayarannya?',
     answer: 'Uang muka dulu, sisanya saat serah terima. Rinciannya tertulis di estimasi.',
     sortOrder: 7,
   },
   {
     slug: 'revisi',
+    groupLabel: 'Pengerjaan',
     question: 'Bagaimana jika saya ingin revisi?',
     answer:
       'Setiap paket memuat jumlah putaran revisi. Perubahan di luar kesepakatan dihitung terpisah dengan estimasi tertulis.',

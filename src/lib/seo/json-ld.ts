@@ -1,6 +1,7 @@
 import type {
   BlogPosting,
   BreadcrumbList,
+  CreativeWork,
   ImageObject,
   ItemList,
   Offer,
@@ -11,10 +12,10 @@ import type {
   WebPage,
   WebSite,
 } from 'schema-dts';
-import type { ArticleDto, PackageDto, ServiceDto } from '@/features/content/dto';
+import type { ArticleDto, PackageDto, ProjectDetailDto, ServiceDto } from '@/features/content/dto';
 import { priceUnitLabels } from '@/features/services/model';
 import { absoluteUrl } from './metadata';
-import { shareImageOf, type ShareImage, type SiteContext } from './site-context';
+import { fullImageOf, shareImageOf, type ShareImage, type SiteContext } from './site-context';
 
 export type GraphSite = Omit<SiteContext, 'indexing' | 'titleSuffix' | 'shareImage'>;
 
@@ -26,6 +27,7 @@ export interface Crumb {
 type GraphNode =
   | BlogPosting
   | BreadcrumbList
+  | CreativeWork
   | ImageObject
   | ItemList
   | Organization
@@ -201,6 +203,29 @@ export function articleNode(site: GraphSite, article: ArticleDto): GraphNode[] {
     ...(article.cover === null
       ? []
       : [imageNode(imageId, shareImageOf(article.cover, site.origin))]),
+  ];
+}
+
+export function projectNodes(site: GraphSite, project: ProjectDetailDto): GraphNode[] {
+  const images = [
+    ...(project.cover === null ? [] : [shareImageOf(project.cover, site.origin)]),
+    ...project.gallery.map((asset) => fullImageOf(asset, site.origin)),
+  ].map((image, index) => imageNode(fragment(site, project.path, `gambar-${index + 1}`), image));
+  return [
+    {
+      '@type': 'CreativeWork',
+      '@id': fragment(site, project.path, 'karya'),
+      name: project.title,
+      description: project.summary,
+      url: absoluteUrl(site.origin, project.path),
+      genre: project.categoryLabel,
+      creator: { '@id': organizationId(site) },
+      mainEntityOfPage: { '@id': fragment(site, project.path, 'webpage') },
+      inLanguage: LANGUAGE,
+      ...(project.techStack.length === 0 ? {} : { keywords: project.techStack.join(', ') }),
+      image: images.map((image) => ({ '@id': String(image['@id']) })),
+    },
+    ...images,
   ];
 }
 

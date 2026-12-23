@@ -71,7 +71,6 @@ const article: ArticleDetailDto = {
     height: 900,
     altText: 'Sampul',
     isDecorative: false,
-    blurDataUrl: null,
   },
   category: { name: 'Panduan', path: '/blog/kategori/panduan' },
   cluster: 'website',

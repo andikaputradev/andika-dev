@@ -1,9 +1,8 @@
-'use client';
-
-import Image from 'next/image';
+import { getImageProps } from 'next/image';
 import { publicCloudName } from '@/config/public-env';
 import { loaderUrl } from '@/lib/media/delivery';
 import { heightFor, type ImageShape } from '@/lib/media/transformations';
+import { cn } from '@/lib/utils';
 
 export interface ImageAsset {
   publicId: string;
@@ -12,7 +11,6 @@ export interface ImageAsset {
   height: number | null;
   altText: string | null;
   isDecorative: boolean;
-  blurDataUrl: string | null;
 }
 
 interface CloudinaryImageProps {
@@ -41,25 +39,21 @@ export function CloudinaryImage({
   const size =
     shape === 'fit' ? natural : { width: BASE_WIDTH, height: heightFor(shape, BASE_WIDTH) };
   const text = alt ?? (asset.isDecorative ? '' : (asset.altText ?? ''));
-  return (
-    <Image
-      src={asset.publicId}
-      loader={({ width }) =>
-        loaderUrl(
-          publicCloudName,
-          { publicId: asset.publicId, version: asset.cldVersion },
-          shape,
-          width,
-        )
-      }
-      {...size}
-      sizes={sizes}
-      alt={text}
-      {...(asset.blurDataUrl === null
-        ? {}
-        : { placeholder: 'blur' as const, blurDataURL: asset.blurDataUrl })}
-      {...(eager ? { loading: 'eager' as const, fetchPriority: 'high' as const } : {})}
-      {...(className === undefined ? {} : { className })}
-    />
-  );
+  const { props } = getImageProps({
+    src: asset.publicId,
+    loader: ({ width }) =>
+      loaderUrl(
+        publicCloudName,
+        { publicId: asset.publicId, version: asset.cldVersion },
+        shape,
+        width,
+      ),
+    ...size,
+    sizes,
+    alt: text,
+    className: cn('bg-slot', className),
+    ...(eager ? { loading: 'eager' as const, fetchPriority: 'high' as const } : {}),
+  });
+  // eslint-disable-next-line @next/next/no-img-element -- getImageProps tidak menambah JavaScript klien.
+  return <img {...props} style={undefined} alt={text} />;
 }

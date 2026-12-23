@@ -23,7 +23,6 @@ const context: RichTextContext = {
           height: 800,
           altText: 'Contoh',
           isDecorative: false,
-          blurDataUrl: null,
         },
       ],
     ]),

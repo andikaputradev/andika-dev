@@ -88,7 +88,6 @@ function toAsset(media: MediaDto): ImageAsset {
     height: media.height,
     altText: media.altText,
     isDecorative: media.isDecorative,
-    blurDataUrl: media.blurDataUrl,
   };
 }
 

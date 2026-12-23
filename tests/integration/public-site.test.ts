@@ -129,7 +129,7 @@ describe('layanan baca publik', () => {
 
   it('menyusun sitemap hanya dari halaman yang ada, dapat diindeks, dan kanonik', async () => {
     const paths = async () => (await app.services.publicSite.sitemap()).map(({ path }) => path);
-    expect(await paths()).toEqual([]);
+    expect(await paths()).toEqual(['/kontak']);
     await save('service', serviceInput());
     await save('page', {
       ...emptyPage,
@@ -149,13 +149,21 @@ describe('layanan baca publik', () => {
       noindex: true,
       body: docFromText('Isi.'),
     });
-    expect(await paths()).toEqual(['/', '/jasa', '/harga', '/jasa/pembuatan-website', '/tentang']);
+    expect(await paths()).toEqual([
+      '/',
+      '/jasa',
+      '/harga',
+      '/kontak',
+      '/jasa/pembuatan-website',
+      '/tentang',
+    ]);
     await save('article', await articleInput(app));
     expect(await paths()).toEqual([
       '/',
       '/jasa',
       '/harga',
       '/blog',
+      '/kontak',
       expect.stringMatching(/^\/blog\/kategori\/panduan-/),
       '/jasa/pembuatan-website',
       '/blog/cara-memilih-domain',
@@ -165,7 +173,8 @@ describe('layanan baca publik', () => {
 
   it('menyusun navigasi dari halaman yang benar-benar berisi', async () => {
     const { publicSite } = app.services;
-    expect(await publicSite.navigation()).toEqual({ header: [], footer: [] });
+    const contact = { label: 'Kontak', href: '/kontak' };
+    expect(await publicSite.navigation()).toEqual({ header: [], footer: [contact] });
     await save('service', serviceInput());
     await save('page', {
       ...emptyPage,
@@ -180,7 +189,7 @@ describe('layanan baca publik', () => {
         { label: 'Jasa', href: '/jasa' },
         { label: 'Harga', href: '/harga' },
       ],
-      footer: [{ label: 'Kebijakan Privasi', href: '/kebijakan-privasi' }],
+      footer: [contact, { label: 'Kebijakan Privasi', href: '/kebijakan-privasi' }],
     });
   });
 
@@ -285,8 +294,11 @@ describe('layanan baca publik', () => {
       ['Biaya', ['harga', 'uang-muka']],
       ['Pengerjaan', ['revisi']],
     ]);
-    expect((await publicSite.navigation()).footer).toEqual([{ label: 'FAQ', href: '/faq' }]);
-    expect((await publicSite.sitemap()).map(({ path }) => path)).toEqual(['/faq']);
+    expect((await publicSite.navigation()).footer).toEqual([
+      { label: 'FAQ', href: '/faq' },
+      { label: 'Kontak', href: '/kontak' },
+    ]);
+    expect((await publicSite.sitemap()).map(({ path }) => path)).toEqual(['/faq', '/kontak']);
   });
 
   it('memecah arsip blog menurut halaman, kategori, dan tag', async () => {

@@ -73,7 +73,10 @@ test('dua tab yang menyunting artikel sama menampilkan dialog konflik', async ({
   ).toBeVisible();
 });
 
-test('mengganti slug artikel terbit membuat redirect 301', async ({ page }) => {
+test('mengganti slug artikel terbit membuat redirect 301 yang langsung berlaku', async ({
+  page,
+  request,
+}) => {
   const title = uniqueName('Artikel Slug');
   await openAdmin(page, '/admin/artikel/baru', 'Tambah artikel');
   await field(page, 'Judul').fill(title);
@@ -100,4 +103,11 @@ test('mengganti slug artikel terbit membuat redirect 301', async ({ page }) => {
   await openAdmin(page, `/admin/redirect?q=${before}`, 'Redirect');
   await expect(page.getByText(`/blog/${before}`, { exact: true }).first()).toBeVisible();
   await expect(page.getByText(`/blog/${before}-baru`).first()).toBeVisible();
+
+  const visit = async () => {
+    const response = await request.get(`/blog/${before}`, { maxRedirects: 0 });
+    return [response.status(), response.headers()['location']];
+  };
+  await expect.poll(visit, { timeout: 15_000 }).toEqual([301, `/blog/${before}-baru`]);
+  expect((await request.get(`/blog/${before}-baru`)).status()).toBe(200);
 });

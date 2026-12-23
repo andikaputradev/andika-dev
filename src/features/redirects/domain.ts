@@ -3,7 +3,16 @@ import { isInternalPath, splitInternalHref } from '@/features/content/rich-text/
 export const redirectCodes = [301, 302, 307, 308, 410] as const;
 export type RedirectCode = (typeof redirectCodes)[number];
 
-const reservedPrefixes = ['/admin', '/api', '/_next', '/design'] as const;
+const reservedPrefixes = ['/admin', '/api', '/_next', '/_vercel', '/design', '/brand'] as const;
+const reservedFiles: readonly string[] = [
+  '/favicon.ico',
+  '/icon.svg',
+  '/apple-icon.png',
+  '/robots.txt',
+  '/sitemap.xml',
+  '/manifest.webmanifest',
+  '/blog/rss.xml',
+];
 
 export const allowedRedirectHosts = ['wa.me', 'play.google.com', 'github.com'] as const;
 
@@ -46,7 +55,9 @@ export function normalizeFromPath(input: string): PathResult {
   ) {
     return { ok: false, reason: 'path memuat karakter yang tidak diizinkan' };
   }
-  if (isReserved(value)) return { ok: false, reason: 'path ini dipakai sistem' };
+  if (isReserved(value) || reservedFiles.includes(value)) {
+    return { ok: false, reason: 'path ini dipakai sistem' };
+  }
   return { ok: true, path: value };
 }
 

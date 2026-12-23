@@ -1,0 +1,75 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createRedirectLookup, type RedirectRules } from './redirect-lookup';
+
+const rule = { toPath: '/baru', statusCode: 301 };
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+function setup(load: () => Promise<RedirectRules>) {
+  const report = vi.fn();
+  const pending: Promise<unknown>[] = [];
+  const lookup = createRedirectLookup({ load, report });
+  return {
+    report,
+    pending,
+    find: (path: string) =>
+      lookup(path, (work) => {
+        pending.push(work);
+      }),
+  };
+}
+
+describe('pencarian redirect', () => {
+  it('memuat sekali untuk permintaan bersamaan, lalu menyegarkan di latar', async () => {
+    const load = vi.fn(() => Promise.resolve(new Map([['/lama', rule]])));
+    const { find, pending } = setup(load);
+    expect(await Promise.all([find('/lama'), find('/lain')])).toEqual([rule, undefined]);
+    expect(load).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(9000);
+    await find('/lama');
+    expect(load).toHaveBeenCalledTimes(1);
+    load.mockResolvedValue(new Map());
+    vi.advanceTimersByTime(2000);
+    expect(await find('/lama')).toEqual(rule);
+    await Promise.all(pending);
+    expect(load).toHaveBeenCalledTimes(2);
+    expect(await find('/lama')).toBeUndefined();
+  });
+
+  it('membiarkan halaman lewat dan menunda percobaan saat basis data gagal', async () => {
+    const load = vi.fn<() => Promise<RedirectRules>>().mockRejectedValueOnce(new Error('putus'));
+    const { find, report } = setup(load);
+    expect(await find('/lama')).toBeUndefined();
+    expect(await find('/lama')).toBeUndefined();
+    expect([load.mock.calls.length, report.mock.calls.length]).toEqual([1, 1]);
+    load.mockResolvedValue(new Map([['/lama', rule]]));
+    vi.advanceTimersByTime(10_000);
+    expect(await find('/lama')).toEqual(rule);
+  });
+
+  it('tetap memakai peta terakhir saat penyegaran gagal', async () => {
+    const load = vi
+      .fn<() => Promise<RedirectRules>>()
+      .mockResolvedValue(new Map([['/lama', rule]]));
+    const { find, pending } = setup(load);
+    await find('/lama');
+    load.mockRejectedValue(new Error('putus'));
+    vi.advanceTimersByTime(11_000);
+    await find('/lama');
+    await Promise.all(pending);
+    expect(await find('/lama')).toEqual(rule);
+  });
+
+  it('tidak menahan halaman lebih dari 1,5 detik', async () => {
+    const { find } = setup(() => new Promise(() => undefined));
+    const answer = find('/lama');
+    await vi.advanceTimersByTimeAsync(1500);
+    expect(await answer).toBeUndefined();
+  });
+});

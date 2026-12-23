@@ -6,8 +6,13 @@ import { ClosingBand } from '@/components/site/closing-band';
 import { DateText } from '@/components/site/date-text';
 import { SiteLink } from '@/components/site/site-link';
 import { WhatsAppLink } from '@/components/site/whatsapp-link';
+import { articlesCopy } from '@/content/articles';
 import { getArticle, getArticles } from '@/features/articles/public';
+import { ArticleList } from '@/features/articles/components/article-list';
+import { AuthorBox } from '@/features/articles/components/author-box';
+import { FEED_PATH } from '@/features/articles/feed';
 import { RichText } from '@/features/content/render/rich-text';
+import { getAboutPath } from '@/features/pages/public';
 import { getServices } from '@/features/services/public';
 import { MissingPage } from '@/features/site/components/missing-page';
 import { getSiteContext, getSiteSettings, isDraftView } from '@/features/site/public';
@@ -35,6 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     seo: { ...article.seo, description: article.seo.description ?? article.excerpt },
     article,
     draft,
+    feed: FEED_PATH,
   });
 }
 
@@ -42,10 +48,11 @@ export default async function ArticlePage({ params }: Props) {
   const { slug } = await params;
   const article = await getArticle(slug);
   if (article === null) return <MissingPage />;
-  const [settings, site, services] = await Promise.all([
+  const [settings, site, services, about] = await Promise.all([
     getSiteSettings(),
     getSiteContext(),
     getServices(),
+    getAboutPath(),
   ]);
   const service = services.find((item) => item.category === article.cluster);
   const contents = article.headings.filter((heading) => heading.level === 2);
@@ -54,6 +61,7 @@ export default async function ArticlePage({ params }: Props) {
   const crumbs = [
     { name: 'Beranda', path: '/' },
     { name: 'Blog', path: '/blog' },
+    ...(article.category === null ? [] : [article.category]),
     { name: article.title, path: article.path },
   ];
   return (
@@ -114,6 +122,39 @@ export default async function ArticlePage({ params }: Props) {
             <RichText doc={article.body} context={richTextMediaContext(settings, article.media)} />
           </div>
         </div>
+        {article.sources.length === 0 ? null : (
+          <section className="grid gap-2">
+            <h2 className="type-h3">{articlesCopy.sources}</h2>
+            <ol className="list-decimal ps-5">
+              {article.sources.map(({ href, text, host }) => (
+                <li key={href} className="py-1">
+                  <a href={href} rel="noopener noreferrer" className="text-link underline">
+                    {text}
+                  </a>{' '}
+                  <span className="text-ink-muted">({host})</span>
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+        {article.tags.length === 0 ? null : (
+          <nav aria-label="Tag tulisan ini">
+            <ul className="flex flex-wrap gap-x-5">
+              {article.tags.map((tag) => (
+                <li key={tag.path}>
+                  <SiteLink
+                    href={tag.path}
+                    rel="tag"
+                    className="inline-flex min-h-11 items-center text-link underline"
+                  >
+                    {tag.name}
+                  </SiteLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )}
+        <AuthorBox name={article.authorName} settings={settings} about={about} />
         {service === undefined ? null : (
           <p className="type-body border-t-2 border-line pt-5">
             Butuh bantuan mengerjakannya? Lihat isi dan kisaran harga{' '}
@@ -123,11 +164,14 @@ export default async function ArticlePage({ params }: Props) {
             .
           </p>
         )}
+        {article.related.length === 0 ? null : (
+          <section className="grid gap-4">
+            <h2 className="type-h2">{articlesCopy.related}</h2>
+            <ArticleList items={article.related} heading="h3" />
+          </section>
+        )}
       </article>
-      <ClosingBand
-        title="Masih ragu dengan langkah berikutnya?"
-        detail="Ceritakan keadaan Anda sekarang. Kami bantu memilih yang sesuai."
-      >
+      <ClosingBand {...articlesCopy.closing}>
         <WhatsAppLink
           href={
             service === undefined ? templateHref(settings, 'umum') : serviceHref(settings, service)

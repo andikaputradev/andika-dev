@@ -18,8 +18,13 @@ export default defineConfig({
     ...(browserPath === undefined ? {} : { launchOptions: { executablePath: browserPath } }),
   },
   projects: [
-    { name: 'publik', testMatch: /e2e\/[^/]+\.spec\.ts$/ },
-    { name: 'masuk', testMatch: /admin\/masuk\.setup\.ts$/ },
+    { name: 'audit', testMatch: /e2e\/seo-audit\.spec\.ts$/ },
+    {
+      name: 'publik',
+      testMatch: /e2e\/[^/]+\.spec\.ts$/,
+      testIgnore: /e2e\/seo-audit\.spec\.ts$/,
+    },
+    { name: 'masuk', testMatch: /admin\/masuk\.setup\.ts$/, dependencies: ['audit'] },
     {
       name: 'admin',
       testMatch: /admin\/.*\.spec\.ts$/,

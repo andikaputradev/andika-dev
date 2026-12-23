@@ -8,11 +8,12 @@ const EDITOR_MARKER = 'ProseMirror';
 const budgets: readonly { pattern: RegExp; limitKb: number }[] = [
   { pattern: /^\/admin\/masuk/, limitKb: 175 },
   {
-    pattern: /^\/admin\/(?:layanan|produk|portofolio|artikel|testimoni)\/(?:baru|\[id\])$/,
+    pattern: /^\/admin\/(?:layanan|produk|portofolio|artikel|testimoni|halaman)\/(?:baru|\[id\])$/,
     limitKb: 230,
   },
   { pattern: /^\/admin\/pengaturan$/, limitKb: 218 },
   { pattern: /^\/admin(?:\/|$)/, limitKb: 205 },
+  { pattern: /^\/(?!design(?:\/|$)|_)/, limitKb: 170 },
 ];
 
 const statsSchema = z.array(
@@ -35,7 +36,9 @@ export function budgetProblems(sizes: readonly RouteSize[], editorChunks: number
     ...(limitKb !== null && kb > limitKb ? [`${route}: ${kb} kB melampaui ${limitKb} kB`] : []),
     ...(hasEditor ? [`${route}: editor masuk muatan awal`] : []),
   ]);
-  if (!sizes.some(({ limitKb }) => limitKb !== null)) problems.push('tidak ada rute admin terukur');
+  for (const route of ['/', '/admin']) {
+    if (!sizes.some((size) => size.route === route)) problems.push(`rute ${route} tidak terukur`);
+  }
   if (editorChunks === 0)
     problems.push(`penanda ${EDITOR_MARKER} tidak ditemukan pada bundel mana pun`);
   return problems;

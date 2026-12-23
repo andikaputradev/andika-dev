@@ -1,8 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { serverUrl } from './servers';
-
-test.use({ baseURL: serverUrl('preview') });
 
 const sectionHeadings = [
   'Logo dan sudut tanda tangan',

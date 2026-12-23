@@ -1,0 +1,137 @@
+import { readdirSync } from 'node:fs';
+import { serverUrl } from './servers';
+import { expect, expectAccessibleEverywhere, test, widths } from './support/admin-test';
+
+test.use({ baseURL: serverUrl('situs') });
+
+const routes = [
+  '/',
+  '/jasa',
+  '/jasa/pembuatan-website',
+  '/jasa/pembuatan-aplikasi-android',
+  '/jasa/upload-play-store',
+  '/jasa/joki-koding',
+  '/harga',
+  '/blog',
+  '/blog/domain-hosting-atas-nama-siapa',
+  '/halaman-yang-tidak-ada',
+] as const;
+
+test('setiap templat publik masuk daftar pemeriksaan', () => {
+  const templates = readdirSync('src/app/(public)', { recursive: true, encoding: 'utf8' })
+    .filter((file) => /(^|[\\/])page\.tsx$/.test(file))
+    .map((file) => `/${file.split(/[\\/]/).slice(0, -1).join('/')}`);
+  const missed = templates.filter((template) => {
+    const pattern = new RegExp(`^${template.replace(/\[[^\]]+\]/g, '[^/]+')}$`);
+    return !routes.some((route) => pattern.test(route));
+  });
+  expect(missed).toEqual([]);
+});
+
+for (const path of routes) {
+  test(`axe, CSP, dan lebar layar pada ${path}`, async ({ page }) => {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    await expectAccessibleEverywhere(page, path);
+    for (const width of [320, ...widths]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect
+        .poll(
+          () =>
+            page.evaluate(
+              () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+            ),
+          { message: `gulir mendatar pada ${path} ${String(width)}` },
+        )
+        .toBeLessThanOrEqual(0);
+    }
+  });
+}
+
+test('alamat tak dikenal memberi 404 dengan isi lengkap pada HTML awal', async ({ request }) => {
+  for (const path of ['/tidak-ada', '/a/b/c', '/jasa/tidak-ada', '/blog/tidak-ada']) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(404);
+    const body = await response.text();
+    expect(body, path).toMatch(/<h1[^>]*>Halaman tidak ditemukan<\/h1>/);
+    expect(body, path).toMatch(/<meta name="robots" content="noindex/);
+    expect(body, path).not.toContain('rel="canonical"');
+  }
+});
+
+test('huruf besar dan garis miring akhir dialihkan sekali secara permanen', async ({ request }) => {
+  for (const path of ['/Jasa/Pembuatan-Website', '/jasa/pembuatan-website/']) {
+    const response = await request.get(`${path}?utm_source=ig`, { maxRedirects: 0 });
+    expect(response.status(), path).toBe(308);
+    const target = new URL(response.headers()['location'] ?? '', serverUrl('situs'));
+    expect(`${target.pathname}${target.search}`).toBe('/jasa/pembuatan-website?utm_source=ig');
+  }
+});
+
+test('parameter pelacakan tidak masuk canonical', async ({ page }) => {
+  await page.goto('/jasa/pembuatan-website?utm_source=ig&utm_campaign=uji');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    `${serverUrl('situs')}/jasa/pembuatan-website`,
+  );
+});
+
+test('halaman tetap terbaca dan tertaut tanpa JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    baseURL: serverUrl('situs'),
+  });
+  const page = await context.newPage();
+  await page.goto('/jasa/pembuatan-website');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Jasa Pembuatan Website/);
+  await expect(page.getByRole('heading', { name: 'Landing', exact: true })).toBeVisible();
+  await page.getByText('Apa beda landing page dan profil usaha?').click();
+  await expect(page.getByText(/halaman/).first()).toBeVisible();
+  await page.goto('/tidak-ada');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Halaman tidak ditemukan');
+  await context.close();
+});
+
+test('tautan bantuan WhatsApp berurutan sama pada setiap halaman', async ({ page }) => {
+  const orders = new Set<string>();
+  for (const path of routes) {
+    await page.goto(path);
+    const header = page.getByRole('banner').getByRole('link');
+    const footer = page.getByRole('contentinfo').getByRole('link');
+    const names = [...(await header.allInnerTexts()), ...(await footer.allInnerTexts())];
+    orders.add(names.map((name) => name.trim()).join('|'));
+  }
+  expect(orders.size).toBe(1);
+});
+
+test('perakit di beranda mengubah paket dan menuju kartu paketnya', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('checkbox', { name: 'Pendaftaran siswa' }).focus();
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('status')).toContainText('Sekolah');
+  await page.getByRole('link', { name: 'Lihat isi paket Sekolah' }).click();
+  await expect(page).toHaveURL(/\/jasa\/pembuatan-website#paket-sekolah$/);
+  await expect(page.locator('#paket-sekolah')).toBeInViewport();
+});
+
+test('penentu paket pada halaman harga menyusun nota WhatsApp', async ({ page }) => {
+  await page.goto('/jasa');
+  await page.getByRole('link', { name: 'Buka penentu paket' }).click();
+  await expect(page).toHaveURL(/\/harga#penentu-paket$/);
+  await page.getByRole('radio', { name: 'Website', exact: true }).check();
+  await page.getByRole('group', { name: '2. Untuk apa?' }).getByRole('radio').first().check();
+  await page.getByRole('radio', { name: 'Sudah' }).check();
+  const note = page.getByRole('link', { name: 'Kirim nota lewat WhatsApp' });
+  const href = new URL((await note.getAttribute('href')) ?? '');
+  expect(href.origin).toBe('https://wa.me');
+  expect(href.searchParams.get('text')).toContain('Konten dan berkas: sudah siap.');
+});
+
+test('pilihan kurangi animasi tersimpan', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('checkbox', { name: 'Kurangi animasi' }).check();
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
+  await page.goto('/harga');
+  await expect(page.locator('html')).toHaveAttribute('data-motion', 'reduced');
+  await expect(page.getByRole('checkbox', { name: 'Kurangi animasi' })).toBeChecked();
+});

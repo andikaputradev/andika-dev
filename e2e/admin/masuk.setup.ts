@@ -1,12 +1,12 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { authFiles, owner, totpCode } from '../support/owner';
-import { expect, expectAccessible, test as setup } from '../support/admin-test';
+import { expect, expectAccessibleEverywhere, test as setup } from '../support/admin-test';
 
 setup('pemilik mengaktifkan TOTP saat pertama masuk', async ({ page }) => {
   await page.goto('/admin/layanan');
   await expect(page).toHaveURL(/\/admin\/masuk\?lanjut=/);
-  await expectAccessible(page, 'halaman masuk');
+  await expectAccessibleEverywhere(page, 'halaman masuk');
   await page.getByLabel('Email').fill(owner.email);
   await page.getByLabel('Kata sandi').fill('kata-sandi-yang-salah');
   await page.getByRole('button', { name: 'Masuk' }).click();
@@ -24,7 +24,7 @@ setup('pemilik mengaktifkan TOTP saat pertama masuk', async ({ page }) => {
   await expect(
     page.getByRole('list', { name: 'Kode pemulihan' }).getByRole('listitem'),
   ).toHaveCount(10);
-  await expectAccessible(page, 'halaman aktivasi');
+  await expectAccessibleEverywhere(page, 'halaman aktivasi');
   await page.getByLabel('Kode pemulihan sudah saya simpan').check();
   await page.getByLabel('Kode autentikator').fill(totpCode(secret));
   await page.getByRole('button', { name: 'Aktifkan autentikator' }).click();

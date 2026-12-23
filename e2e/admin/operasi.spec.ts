@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { owner, savedTotpSecret, totpCode } from '../support/owner';
-import { expect, openAdmin, test, uniqueName } from '../support/admin-test';
+import {
+  expect,
+  expectAccessibleEverywhere,
+  openAdmin,
+  test,
+  uniqueName,
+} from '../support/admin-test';
 import { field, saveDraft, typeBody } from '../support/content';
 import { sampleIds } from '../support/samples';
 
@@ -12,6 +18,7 @@ test('masuk kembali meminta kode autentikator dan kode salah ditolak', async ({ 
   await field(page, 'Kata sandi').fill(owner.password);
   await page.getByRole('button', { name: 'Masuk' }).click();
   await expect(page).toHaveURL(/\/admin\/masuk\/verifikasi/);
+  await expectAccessibleEverywhere(page, 'halaman verifikasi');
   await page.goto('/admin/media');
   await expect(page).toHaveURL(/\/admin\/masuk/);
   await page.goto('/admin/masuk/verifikasi?lanjut=/admin/media');

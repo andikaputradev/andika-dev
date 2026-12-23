@@ -1,4 +1,5 @@
-import { expect, expectAccessible, test } from '../support/admin-test';
+import { readdirSync } from 'node:fs';
+import { expect, expectAccessible, test, themes, widths } from '../support/admin-test';
 import { sampleIds } from '../support/samples';
 
 const ids = () => sampleIds();
@@ -12,9 +13,11 @@ const routes: readonly (string | (() => string))[] = [
   () => `/admin/layanan/${ids().service}`,
   '/admin/produk',
   '/admin/produk/baru',
+  '/admin/produk/urutan',
   () => `/admin/produk/${ids().product}`,
   '/admin/portofolio',
   '/admin/portofolio/baru',
+  '/admin/portofolio/urutan',
   () => `/admin/portofolio/${ids().project}`,
   '/admin/artikel',
   '/admin/artikel?sampah=true',
@@ -24,6 +27,7 @@ const routes: readonly (string | (() => string))[] = [
   () => `/admin/artikel/${ids().article}`,
   '/admin/testimoni',
   '/admin/testimoni/baru',
+  '/admin/testimoni/urutan',
   () => `/admin/testimoni/${ids().testimonial}`,
   '/admin/faq',
   '/admin/faq/baru',
@@ -47,8 +51,37 @@ const routes: readonly (string | (() => string))[] = [
 
 const groups = 4;
 
-for (const theme of ['light', 'dark'] as const) {
-  for (const width of [390, 1440]) {
+const segmentPatterns: Record<string, string> = {
+  '[id]': '[0-9a-f-]{36}',
+  '[entity]': '[a-z]+',
+  '[...rest]': 'tidak-ada',
+};
+
+test('setiap halaman admin masuk daftar pemeriksaan', () => {
+  const pages = readdirSync('src/app/(admin)/admin', { recursive: true, encoding: 'utf8' })
+    .filter((file) => /(^|[\\/])page\.tsx$/.test(file))
+    .map((file) => file.split(/[\\/]/).slice(0, -1));
+  const pathOf = (segments: string[]) =>
+    ['/admin', ...segments.filter((segment) => !segment.startsWith('('))].join('/');
+  const checked = routes.map((route) => (typeof route === 'string' ? route : route()));
+  const missed = pages
+    .filter(([group]) => group !== '(masuk)')
+    .map(pathOf)
+    .filter((path) => {
+      const pattern = path.replace(/\[[^\]]+\]/g, (name) => segmentPatterns[name] ?? name);
+      return !checked.some((route) => new RegExp(`^${pattern}$`).test(route.split('?')[0] ?? ''));
+    });
+  expect(missed).toEqual([]);
+  expect(
+    pages
+      .filter(([group]) => group === '(masuk)')
+      .map(pathOf)
+      .sort(),
+  ).toEqual(['/admin/masuk', '/admin/masuk/aktifkan', '/admin/masuk/verifikasi']);
+});
+
+for (const theme of themes) {
+  for (const width of widths) {
     for (let group = 0; group < groups; group += 1) {
       test(`axe tema ${theme} lebar ${String(width)} bagian ${String(group + 1)}`, async ({
         page,

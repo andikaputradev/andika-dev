@@ -4,9 +4,19 @@ import { hasSessionCookie } from '@/lib/security/session-cookie';
 
 const LOGIN_PATH = '/admin/masuk';
 const PREVIEW_PREFIX = '/admin/pratinjau/';
+const PLAIN_PATH = /^(?:\/[A-Za-z0-9-]+)+$/;
+
+function lowercaseRedirect(request: NextRequest): NextResponse {
+  const { pathname } = request.nextUrl;
+  if (!PLAIN_PATH.test(pathname)) return NextResponse.next();
+  const target = request.nextUrl.clone();
+  target.pathname = pathname.toLowerCase();
+  return NextResponse.redirect(target, 308);
+}
 
 export function proxy(request: NextRequest): NextResponse {
   const { pathname, search, protocol } = request.nextUrl;
+  if (pathname !== '/admin' && !pathname.startsWith('/admin/')) return lowercaseRedirect(request);
   const isLogin = pathname === LOGIN_PATH || pathname.startsWith(`${LOGIN_PATH}/`);
   const isRead = request.method === 'GET' || request.method === 'HEAD';
 
@@ -36,4 +46,10 @@ export function proxy(request: NextRequest): NextResponse {
   return response;
 }
 
-export const config = { matcher: ['/admin', '/admin/:path*'] };
+export const config = {
+  matcher: [
+    '/admin',
+    '/admin/:path*',
+    '/((?!api/)(?=[^A-Z]*[A-Z])[A-Za-z0-9-]+(?:/[A-Za-z0-9-]+)*)',
+  ],
+};

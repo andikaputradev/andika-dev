@@ -1,6 +1,7 @@
+import { unstable_doesMiddlewareMatch } from 'next/experimental/testing/server';
 import { NextRequest } from 'next/server';
 import { describe, expect, it } from 'vitest';
-import { proxy } from './proxy';
+import { config, proxy } from './proxy';
 
 const signedIn = { cookie: 'andikadev.session_token=nilai' };
 const ask = (path: string, init: { headers?: Record<string, string>; method?: string } = {}) =>
@@ -39,5 +40,39 @@ describe('proxy admin', () => {
     expect(preview.get('x-frame-options')).toBe('SAMEORIGIN');
     expect(preview.get('content-security-policy')).toContain("frame-ancestors 'self'");
     expect(page.get('x-robots-tag')).toContain('noindex');
+  });
+});
+
+describe('huruf besar pada alamat publik', () => {
+  const matches = (url: string) =>
+    unstable_doesMiddlewareMatch({ config, nextConfig: {}, url: `https://andikadev.test${url}` });
+
+  it.each(['/Jasa', '/jasa/Pembuatan-Website', '/blog/A/B', '/Admin'])(
+    'mengalihkan %s secara permanen ke huruf kecil',
+    (path) => {
+      expect(matches(path)).toBe(true);
+      const response = ask(`${path}?utm_source=IG`);
+      expect(response.status).toBe(308);
+      expect(response.headers.get('location')).toBe(
+        `https://andikadev.test${path.toLowerCase()}?utm_source=IG`,
+      );
+    },
+  );
+
+  it.each([
+    '/',
+    '/jasa',
+    '/blog/panduan',
+    '/api/test/Berkas',
+    '/_next/static/AbC.js',
+    '/brand/Icon.png',
+    '//Contoh.invalid/a',
+  ])('tidak menyentuh %s', (path) => {
+    expect(matches(path)).toBe(false);
+  });
+
+  it('membiarkan alamat ganjil lewat tanpa pengalihan', () => {
+    const response = proxy(new NextRequest('https://andikadev.test//Contoh.invalid/a'));
+    expect(response.headers.get('location')).toBeNull();
   });
 });

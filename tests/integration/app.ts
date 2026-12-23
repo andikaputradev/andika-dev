@@ -62,6 +62,7 @@ export function createTestApp(
     start?: string;
     mediaDirectory?: string;
     uploadsEnabled?: boolean;
+    siteStage?: AppConfig['siteStage'];
     wrapStorage?: (storage: FakeMediaStorage) => FakeMediaStorage;
   } = {},
 ) {
@@ -76,6 +77,7 @@ export function createTestApp(
   const container = createContainer({
     config: {
       ...testConfig,
+      siteStage: options.siteStage ?? testConfig.siteStage,
       media: { ...testConfig.media, uploadsEnabled: options.uploadsEnabled ?? true },
     },
     db: handle.db,

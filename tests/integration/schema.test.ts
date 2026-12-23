@@ -1,6 +1,6 @@
 import type { Pool } from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { pageKinds } from '../../src/features/pages/schemas';
+import { pageKinds } from '../../src/features/pages/model';
 import { serviceCategories } from '../../src/features/content/entities';
 import type { DatabaseHandle } from '../../src/server/db/database';
 import { expectSqlState, migratedDatabase } from './helpers';

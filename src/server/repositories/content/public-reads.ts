@@ -3,6 +3,7 @@ import { publicPathFor, type ContentEntity } from '@/lib/routes';
 import type { DbExecutor } from '@/server/db/types';
 import type { Page, PageRequest } from '@/server/repositories/pagination';
 import {
+  activeBySlug,
   indexableItems,
   seoEntities,
   visibleBySlug,
@@ -29,7 +30,6 @@ async function withContent<Entity extends ContentEntity>(
   return content === undefined ? undefined : { ...item, content: toPublicContent[entity](content) };
 }
 
-/** @public Kontrak baca Fase 4, lihat docs/phase3/handoff.md */
 export async function listVisible<Entity extends ContentEntity>(
   db: DbExecutor,
   entity: Entity,
@@ -40,7 +40,6 @@ export async function listVisible<Entity extends ContentEntity>(
   return { ...page, items: records.filter((record) => record !== undefined) };
 }
 
-/** @public Kontrak baca Fase 4, lihat docs/phase3/handoff.md */
 export async function findVisible<Entity extends ContentEntity>(
   db: DbExecutor,
   entity: Entity,
@@ -51,14 +50,26 @@ export async function findVisible<Entity extends ContentEntity>(
   return item === undefined ? undefined : withContent(db, entity, item);
 }
 
-/** @public Kontrak baca Fase 4, lihat docs/phase3/handoff.md */
+export async function findDraft<Entity extends ContentEntity>(
+  db: DbExecutor,
+  entity: Entity,
+  slug: string,
+  now: Date,
+): Promise<VisibleRecord<Entity> | undefined> {
+  const meta = await activeBySlug(db, entity, slug);
+  return meta === undefined
+    ? undefined
+    : withContent(db, entity, { ...meta, publishedAt: meta.publishedAt ?? now });
+}
+
 export async function sitemapEntries(
   db: DbExecutor,
   siteUrl: string,
   now: Date,
+  entities: readonly (typeof seoEntities)[number][] = seoEntities,
 ): Promise<SitemapEntry[]> {
   const entries: SitemapEntry[] = [];
-  for (const entity of seoEntities) {
+  for (const entity of entities) {
     if (publicPathFor(entity, 'contoh') === null) continue;
     for (const { slug, updatedAt, canonicalUrl } of await indexableItems(db, entity, now)) {
       const path = publicPathFor(entity, slug);

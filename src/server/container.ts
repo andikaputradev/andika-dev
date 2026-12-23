@@ -17,6 +17,7 @@ import { createDatabaseJobLock } from '@/server/services/job-lock';
 import { createJobService } from '@/server/services/job-service';
 import { createLeadService } from '@/server/services/lead-service';
 import { createMediaService } from '@/server/services/media-service';
+import { createPublicSiteService } from '@/server/services/public-site-service';
 import { createDatabaseRateLimiter } from '@/server/services/rate-limiter';
 import { createRedirectService } from '@/server/services/redirect-service';
 import { createSettingsService } from '@/server/services/settings-service';
@@ -40,6 +41,17 @@ export function createContainer(deps: ContainerDeps) {
   const uow = createUnitOfWork(db, cache);
   const content = createContentService({ uow, clock, siteUrl: config.siteUrl });
   const leads = createLeadService({ uow, clock, tokenSecret: config.previewTokenSecret });
+  const media = createMediaService({
+    uow,
+    storage,
+    clock,
+    logger,
+    namespace,
+    videoEnabled,
+    uploadsEnabled,
+  });
+  const settings = createSettingsService({ uow, clock });
+  const taxonomy = createTaxonomyService({ uow, clock });
   return {
     config,
     clock,
@@ -65,18 +77,11 @@ export function createContainer(deps: ContainerDeps) {
         leads,
       }),
       leads,
-      media: createMediaService({
-        uow,
-        storage,
-        clock,
-        logger,
-        namespace,
-        videoEnabled,
-        uploadsEnabled,
-      }),
+      media,
+      publicSite: createPublicSiteService({ db, clock, config, settings, media, taxonomy }),
       redirects: createRedirectService({ uow, clock }),
-      settings: createSettingsService({ uow, clock }),
-      taxonomy: createTaxonomyService({ uow, clock }),
+      settings,
+      taxonomy,
     },
   };
 }

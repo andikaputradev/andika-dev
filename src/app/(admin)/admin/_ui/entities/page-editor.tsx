@@ -3,7 +3,8 @@
 import { Fieldset, optionsOf, SelectField, TextField } from '@/components/admin/fields';
 import { deriveContent, suggestExcerpt } from '@/features/content/rich-text/derive';
 import type { SeoValues } from '@/features/content/seo-input';
-import { pageKindLabels, type PageInput } from '@/features/pages/schemas';
+import { pageKindLabels } from '@/features/pages/model';
+import type { PageInput } from '@/features/pages/schemas';
 import { narrowForm } from '@/lib/form';
 import { publicPathFor } from '@/lib/routes';
 import { ContentEditor } from '../editor/content-editor';

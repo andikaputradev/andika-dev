@@ -7,7 +7,7 @@ export const priceUnits = [
   'per_month',
 ] as const;
 
-export const priceUnitLabels: Record<(typeof priceUnits)[number], string> = {
+export const priceUnitLabels: Record<PriceUnit, string> = {
   per_project: 'per proyek',
   per_hour: 'per jam',
   per_30_minutes: 'per 30 menit',
@@ -15,3 +15,5 @@ export const priceUnitLabels: Record<(typeof priceUnits)[number], string> = {
   per_page: 'per halaman',
   per_month: 'per bulan',
 };
+
+export type PriceUnit = (typeof priceUnits)[number];

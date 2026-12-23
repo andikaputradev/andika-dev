@@ -133,8 +133,7 @@ function metaColumns(entity: ContentEntity) {
   };
 }
 
-/** @public Kontrak baca Fase 4, lihat docs/phase3/handoff.md */
-export function visibleNow(entity: ContentEntity, now: Date): SQL | undefined {
+function visibleNow(entity: ContentEntity, now: Date): SQL | undefined {
   const table = tableOf(entity);
   return and(
     isNull(table.deletedAt),
@@ -154,13 +153,18 @@ const visibleOrder = (entity: ContentEntity): SQL[] => {
     : [desc(table.publishedAt), desc(table.id)];
 };
 
+function lastChanged(entity: ContentEntity): SQL<Date> {
+  const table = tableOf(entity);
+  return sql<Date>`greatest(${table.updatedAt}, ${table.publishedAt})`.mapWith(table.updatedAt);
+}
+
 function visibleColumns(entity: ContentEntity) {
   const table = tableOf(entity);
   return {
     id: table.id,
     title: titleOf(entity),
     slug: slugOf(entity),
-    updatedAt: table.updatedAt,
+    updatedAt: lastChanged(entity),
     publishedAt: sql<Date>`${table.publishedAt}`.mapWith(table.publishedAt),
   };
 }
@@ -202,6 +206,21 @@ export async function visibleBySlug(
   return rows[0];
 }
 
+export async function activeBySlug(
+  db: DbExecutor,
+  entity: ContentEntity,
+  slug: string,
+): Promise<RecordMeta | undefined> {
+  const table = tableOf(entity);
+  if (tables[entity].slug === null) return undefined;
+  const rows = await db
+    .select(metaColumns(entity))
+    .from(table)
+    .where(and(eq(table.slug, slug), isNull(table.deletedAt)))
+    .limit(1);
+  return rows[0];
+}
+
 export async function indexableItems(
   db: DbExecutor,
   entity: (typeof seoEntities)[number],
@@ -209,7 +228,11 @@ export async function indexableItems(
 ): Promise<{ slug: string; updatedAt: Date; canonicalUrl: string | null }[]> {
   const table = tableOf(entity);
   return db
-    .select({ slug: table.slug, updatedAt: table.updatedAt, canonicalUrl: table.canonicalUrl })
+    .select({
+      slug: table.slug,
+      updatedAt: lastChanged(entity),
+      canonicalUrl: table.canonicalUrl,
+    })
     .from(table)
     .where(and(visibleNow(entity, now), eq(table.noindex, false)))
     .orderBy(asc(table.slug));

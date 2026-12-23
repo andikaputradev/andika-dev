@@ -71,6 +71,15 @@ Konten terjadwal muncul karena waktu berjalan, bukan karena mutasi. Halaman yang
 
 `publicPathFor(entity, slug)` pada `src/lib/routes.ts` adalah satu-satunya pembuat alamat konten. Produk, testimoni, dan FAQ mengembalikan `null` karena tidak punya halaman detail pada peta URL Fase 0. Validasi tautan internal, sitemap, dan redirect memakai fungsi yang sama.
 
+### Halaman HW POS
+
+`/hwpos` adalah halaman tetap dengan alamat yang sama seperti situs lama (D3-35). Naskahnya ada pada `app/hwpos/page.tsx` dan `lib/hwpos.ts` di repositori `andikaputradev/andikadev`, SHA 1618ca1.
+
+- Berkas `/hwpos/unduhan/HWPOS-Setup-1.0.0.exe` wajib tetap pada alamat itu dan identik: 16.801.792 byte, SHA-256 `c99f2aa3086d9cb87bddae09fbc97c55216eb1a863e5d5f0dda28c70081fbd55`. [Terverifikasi: dihitung ulang dari berkas pada repositori lama]
+- Pindahkan juga tes situs lama yang mencocokkan ukuran dan sidik jari dengan berkasnya (`tests/hwpos-unduhan.test.ts`).
+- Pertahankan bagian batas versi: pemasang belum bertanda tangan digital, server dipasang terpisah, dan hal yang belum diuji.
+- Paket server dan APK Android tidak boleh dipublikasikan; paket server memuat kode sumber API.
+
 ## 9. Leads
 
 Panel hanya membaca dan menindaklanjuti. Fase 4 menulis jalur masuknya: formulir publik, validasi `leads_*`, `consent_recorded_at`, `retain_until`, hash IP, batas laju, dan perlindungan bot. Nomor dinormalkan dengan `normalizeWhatsApp`.
@@ -83,7 +92,8 @@ Panel hanya membaca dan menindaklanjuti. Fase 4 menulis jalur masuknya: formulir
 4. Pemindahan empat artikel situs lama, serta naskah dan tanya jawab dua halaman layanan (Keamanan Siber, Web3).
 5. Enam halaman layanan, bukan empat seperti peta URL Fase 0 (ADR-028). Formulir leads menanyakan kepemilikan atau izin tertulis bila layanan yang dipilih Keamanan Siber.
 6. Peninjauan CSP publik (ADR-018).
-7. Peralihan domain menurut `docs/runbooks/08-peralihan-domain.md`.
+7. `/feed.xml`, `/llms.txt`, dan `/llms-full.txt`: ada di situs lama, belum ada pada rencana. Buat ulang atau hentikan dengan sengaja. Berkas kunci IndexNow ikut rencana pada `docs/phase0/07-seo-teknis.md`.
+8. Peralihan domain menurut `docs/runbooks/08-peralihan-domain.md`.
 
 ## 11. Yang belum terbukti
 

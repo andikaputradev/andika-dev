@@ -14,6 +14,7 @@ Pemilik dapat membuka konten yang sama di dua tab atau dua perangkat. Penyimpana
 - Kolom `version` pada konten, media, redirect, dan pengaturan. Pembaruan memeriksa versi di dalam klausa `where` lalu menaikkannya.
 - Versi tidak cocok menghasilkan `ConflictError` dan dialog yang menampilkan perbedaan isian. Pilihannya mempertahankan isian sendiri atau memuat versi terbaru.
 - Status lead memakai compare-and-set pada status lama, karena status adalah satu-satunya kolom yang berubah.
+- Penyimpanan urutan membawa versi setiap baris. Satu baris yang berubah atau terhapus menolak seluruh urutan, dan halamannya menawarkan Muat urutan terbaru.
 - Perubahan sistem (perbaikan tautan internal, penerbitan terjadwal) ikut menaikkan versi.
 
 ## Alternatif

@@ -9,7 +9,8 @@ Keadaan pada 2026-12-22: andikadev.com dilayani proyek Vercel `andikadev` dari r
 - [ ] Halaman publik Fase 4 selesai, `SITE_STAGE=live` diuji di preview.
 - [ ] Keempat artikel situs lama sudah dipindahkan dengan slug yang sama.
 - [ ] Layanan Keamanan Siber dan Web3 sudah **terbit**. Selama masih draf, redirect dari alamat lamanya berakhir pada 404.
-- [ ] Tujuan untuk `/hwpos` sudah diputuskan.
+- [ ] `/hwpos` dan `/hwpos/unduhan/HWPOS-Setup-1.0.0.exe` menjawab 200, dan sidik jari berkasnya sama dengan yang tercatat pada docs/phase3/handoff.md bagian 8.
+- [ ] `/feed.xml`, `/llms.txt`, `/llms-full.txt`, dan berkas kunci IndexNow dibuat ulang atau sengaja dihentikan.
 - [ ] `docs/phase3/redirect-situs-lama.csv` diimpor ke basis data produksi lewat panel.
 - [ ] Pemulihan Neon pernah diuji.
 - [ ] TTL DNS diperiksa; akses ke registrar dan Vercel siap.

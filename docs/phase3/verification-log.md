@@ -1,6 +1,6 @@
 # Log Verifikasi Fase 3
 
-- Status: gerbang teknis lokal lulus pada SHA 0f702c9; gerbang yang memerlukan pemilik [Belum diketahui]
+- Status: gerbang teknis lokal lulus pada SHA 520140c; gerbang yang memerlukan pemilik [Belum diketahui]
 - Tanggal: 2026-12-22
 - Sumber: keluaran perintah di sandbox agen dan GitHub Actions
 - Alat: Node 24.24.0, pnpm 12.15.0, PostgreSQL 16 lokal, npm registry, GitHub REST API, Vercel API (hanya baca)
@@ -121,7 +121,7 @@ Rekaman layar pada lebar 1280 memperlihatkan isian tanggal di halaman Leads sali
 
 Tes baru memeriksa tumpang tindih isian di semua rute admin pada 768, 1024, dan 1280. Tes itu gagal pada kode lama dan lulus pada kode baru.
 
-Satu kegagalan e2e pada pengurutan FAQ dengan papan ketik pernah muncul sekali saat tes berjalan paralel. Kegagalan itu tidak terulang dan **penyebabnya tidak ditemukan**; bila muncul lagi di CI, perlakukan sebagai cacat nyata, bukan gangguan.
+Satu kegagalan e2e pada pengurutan FAQ dengan papan ketik pernah muncul sekali saat tes berjalan paralel. Saat itu penyebabnya tidak ditemukan. Kegagalan itu muncul lagi pada 2026-12-23 dan penyebabnya kini diketahui; lihat bagian 9.
 
 ## 7. Gerbang bagian 8 brief
 
@@ -156,3 +156,24 @@ SHA 0f702c9, 2026-12-22. Simulasi CI diulang pada klon bersih; langkah yang tida
 | Seluruh langkah alur CI, kecuali pemasangan peramban             | keluar 0: 602 tes, 71 e2e, cakupan baris 89,85%                                                                     |
 
 Jumlah pada bagian 5 (4 layanan, 4 migrasi) kini menjadi 6 layanan dan 5 migrasi.
+
+## 9. HW POS dan urutan konten
+
+2026-12-23. HW POS dipertahankan pada `/hwpos` (D3-35, SHA c515997). Cacat urutan diperbaiki pada SHA 520140c.
+
+| Pemeriksaan                                                                           | Hasil                                                                                     |
+| ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Tes rute situs lama: `vitest run tests/unit/situs-lama.test.ts`                       | kode lama keluar 1: 1 gagal (`/hwpos` tanpa tujuan); kode baru keluar 0: 17 lulus         |
+| Tes redirect: `vitest run --project integration tests/integration/operations.test.ts` | kode lama keluar 1: redirect dari `/hwpos` diterima; kode baru keluar 0: 12 lulus         |
+| Sidik jari `HWPOS-Setup-1.0.0.exe` di repositori lama                                 | sama dengan yang dipublikasikan situs lama                                                |
+| Simulasi CI, SHA c515997                                                              | semua langkah keluar 0, tetapi 1 dari 71 e2e baru lulus pada percobaan kedua (urutan FAQ) |
+| Simulasi CI, SHA 520140c                                                              | keluar 0: 621 tes, 71 e2e tanpa pengulangan, cakupan baris 89,87%                         |
+
+Simulasi SHA 520140c dijalankan tiga kali. Dua yang pertama berhenti pada langkah e2e karena porta 3100, lalu 3101, masih dipakai server uji lokal; tidak ada tes yang sempat berjalan pada langkah itu.
+
+### Penyebab kegagalan urutan FAQ
+
+- **Tes terlalu cepat.** dnd-kit 6.3.1 memasang pendengar tombol panah lewat `setTimeout` sesudah pengumuman item diangkat. Panah yang ditekan pada selang itu diabaikan. Pengukuran: 8 dari 40 penekanan hilang, dan kedelapannya mendahului pemasangan pendengar. Dengan jeda 100 ms: 0 dari 40. Setelah tes menunggu satu timer: 0 dari 120. Dampak pada orang [Inferensi]: tidak ada, karena selang pada contoh yang tercatat paling lama 17 milidetik.
+- **Cacat nyata.** Pengulangan tes secara paralel memperlihatkan penyimpanan urutan tidak memeriksa versi. Dua tab dapat saling menimpa tanpa pemberitahuan, bertentangan dengan ADR-021. Kini daftar usang ditolak, dan halamannya menawarkan Muat urutan terbaru.
+
+Tes integrasi baru untuk daftar usang dan penyimpanan bersamaan: kode lama keluar 1 dengan 2 gagal; kode baru keluar 0 dengan 25 lulus. Tes e2e memeriksa alurnya pada dua tab.

@@ -9,6 +9,7 @@ import { TextField } from '@/components/admin/fields';
 import { useNotices } from '@/components/admin/notices';
 import { Panel } from '@/components/admin/page-header';
 import { Button } from '@/components/ui/button';
+import { entityInfo } from '@/features/content/entities';
 import type { ContentRecord } from '@/features/content/record';
 import { callAction } from '@/lib/call-action';
 import { publicPathFor, type ContentEntity } from '@/lib/routes';
@@ -118,6 +119,9 @@ export function PublishPanel({
             {pending === 'publish' ? 'Menerbitkan' : 'Terbitkan'}
           </Button>
         )}
+        <Button asChild variant="ghost">
+          <Link href={entityInfo[entity].adminPath as Route}>Batal</Link>
+        </Button>
       </div>
       {status === 'published' ? null : (
         <div className="grid gap-2 border-t-2 border-line-soft pt-4">

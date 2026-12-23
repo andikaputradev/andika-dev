@@ -75,6 +75,7 @@ export function useContentEditor<Entity extends ContentEntity>({
   const [saveStatus, setSaveStatus] = useState('');
   const [issues, setIssues] = useState(firstIssues);
   const [conflict, setConflict] = useState<string | null>(null);
+  const [autosaveFailures, setAutosaveFailures] = useState(0);
   const [backupHandled, setBackupHandled] = useState(false);
   const busy = useRef(false);
 
@@ -143,6 +144,7 @@ export function useContentEditor<Entity extends ContentEntity>({
           return true;
         }
         accept(result.data.record, sent);
+        setAutosaveFailures(0);
         setSaveStatus(
           `${autosave ? 'Tersimpan otomatis' : 'Tersimpan'} pukul ${formatTime(new Date())}`,
         );
@@ -157,10 +159,12 @@ export function useContentEditor<Entity extends ContentEntity>({
         return false;
       }
       if (autosave) {
+        const retrying = error.code === 'INTERNAL';
+        if (retrying) setAutosaveFailures((count) => count + 1);
         setSaveStatus(
           error.code === 'VALIDATION'
             ? 'Belum tersimpan otomatis: ada isian yang belum valid'
-            : 'Belum tersimpan otomatis',
+            : `Belum tersimpan otomatis. ${error.message}${retrying ? ' Dicoba lagi otomatis.' : ''}`,
         );
         return false;
       }
@@ -251,13 +255,16 @@ export function useContentEditor<Entity extends ContentEntity>({
     dirty && record !== null && !trashed && record.status === 'draft' && conflict === null;
   useEffect(() => {
     if (!canAutosave) return;
-    const timer = setTimeout(() => {
+    const run = () => {
       void save({ kind: 'save' }, true);
-    }, AUTOSAVE_MS);
+    };
+    const timer = setTimeout(run, AUTOSAVE_MS);
+    if (autosaveFailures > 0) window.addEventListener('online', run);
     return () => {
       clearTimeout(timer);
+      window.removeEventListener('online', run);
     };
-  }, [canAutosave, save]);
+  }, [autosaveFailures, canAutosave, save]);
 
   useEffect(() => {
     if (!keepBackup || !dirty) return;

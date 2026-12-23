@@ -36,6 +36,7 @@ import {
 import { deleteWindowsBefore } from '@/server/repositories/rate-limit-repository';
 import type { ContentService } from '@/server/services/content/content-service';
 import type { LeadOutboxService } from '@/server/services/lead-outbox-service';
+import type { MeasurementService } from '@/server/services/measurement-service';
 import type { SearchSubmissionService } from '@/server/services/search-submission-service';
 import type { LeadService } from '@/server/services/lead-service';
 import type { UnitOfWork } from '@/server/unit-of-work';
@@ -58,7 +59,7 @@ export type JobName = (typeof jobNames)[number];
 export const jobLabels: Record<JobName, string> = {
   'publish-due': 'Terbitkan jadwal',
   'purge-media': 'Kosongkan Sampah',
-  'retention-leads': 'Retensi leads',
+  'retention-leads': 'Retensi leads dan pengukuran',
   'reconcile-media': 'Pencocokan media',
   'prune-intents': 'Bersihkan unggahan yatim',
   'lead-outbox': 'Kirim notifikasi lead',
@@ -101,6 +102,7 @@ interface JobServiceDeps {
   content: ContentService;
   leads: LeadService;
   leadOutbox: LeadOutboxService;
+  measurement: MeasurementService;
   searchSubmission: SearchSubmissionService;
 }
 
@@ -110,7 +112,7 @@ export function isJobName(value: string): value is JobName {
 
 export function createJobService(deps: JobServiceDeps) {
   const { uow, lock, clock, logger, storage, namespace, videoEnabled } = deps;
-  const { content, leads, leadOutbox, searchSubmission } = deps;
+  const { content, leads, leadOutbox, measurement, searchSubmission } = deps;
   const kinds: MediaKind[] = videoEnabled ? ['image', 'video'] : ['image'];
 
   async function publishDue(actor: Actor): Promise<Record<string, unknown>> {
@@ -282,6 +284,8 @@ export function createJobService(deps: JobServiceDeps) {
     'retention-leads': async (actor) => ({
       deleted: await leads.purgeExpired(actor),
       networksForgotten: await leads.forgetNetworks(actor),
+      deliveriesForgotten: await leadOutbox.forgetSent(),
+      measurementsForgotten: await measurement.forgetOld(),
     }),
     'reconcile-media': reconcile,
     'prune-intents': pruneIntents,

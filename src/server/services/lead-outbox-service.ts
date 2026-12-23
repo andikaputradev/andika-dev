@@ -6,6 +6,7 @@ import type { DeliveryResult, LeadNotifier } from '@/server/ports/lead-notifier'
 import {
   claimDeliveries,
   countDeliveries,
+  deleteSentBefore,
   deliveriesOf,
   failedDeliveries,
   requeueFailed,
@@ -20,6 +21,7 @@ const MINUTE_MS = 60_000;
 const LEASE_MS = 2 * MINUTE_MS;
 const FAILED_SHOWN = 10;
 const CRON_BATCH = 10;
+const SENT_RETENTION_MS = 30 * 24 * 60 * MINUTE_MS;
 
 export const MAX_DELIVERY_ATTEMPTS = 8;
 
@@ -115,6 +117,9 @@ export function createLeadOutboxService(deps: LeadOutboxDeps) {
       for (const status of await Promise.all(claimed.map(settle))) totals[status] += 1;
       return totals;
     },
+
+    forgetSent: () =>
+      deleteSentBefore(uow.read, new Date(clock.now().getTime() - SENT_RETENTION_MS)),
 
     overview: async (): Promise<DeliveryOverview> => {
       const [totals, failed] = await Promise.all([

@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, inArray, lte, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, lt, lte, sql } from 'drizzle-orm';
 import { leadOutbox, leads } from '@/server/db/schema';
 import type { DbExecutor, WriteTx } from '@/server/db/types';
 
@@ -121,6 +121,14 @@ export async function requeueFailed(tx: WriteTx, now: Date): Promise<number> {
       lastError: null,
     })
     .where(eq(leadOutbox.status, 'failed'))
+    .returning({ id: leadOutbox.id });
+  return rows.length;
+}
+
+export async function deleteSentBefore(db: DbExecutor, before: Date): Promise<number> {
+  const rows = await db
+    .delete(leadOutbox)
+    .where(and(eq(leadOutbox.status, 'sent'), lt(leadOutbox.sentAt, before)))
     .returning({ id: leadOutbox.id });
   return rows.length;
 }

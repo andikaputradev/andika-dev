@@ -169,4 +169,21 @@ describe('vitals dan ikhtisar', () => {
     ]);
     expect((await measurement.overview(30)).totals.service_view).toBe(3);
   });
+
+  it('menghapus angka harian yang lebih tua dari 25 bulan', async () => {
+    await pool.query(
+      `insert into analytics_events_daily (day, event, path, device, count)
+       values ('2024-10-31', 'wa_click', '/', 'mobile', 1), ('2024-11-01', 'wa_click', '/', 'mobile', 1)`,
+    );
+    await pool.query(
+      `insert into web_vitals_daily (day, metric, template, rating, count, sum_value)
+       values ('2024-10-31', 'LCP', '/', 'good', 1, 900), ('2024-11-01', 'LCP', '/', 'good', 1, 900)`,
+    );
+    expect(await app.services.jobs.run('retention-leads')).toMatchObject({
+      counts: { measurementsForgotten: 2 },
+    });
+    const days = 'select day::text from';
+    expect(await rows(`${days} analytics_events_daily`)).toEqual([{ day: '2024-11-01' }]);
+    expect(await rows(`${days} web_vitals_daily`)).toEqual([{ day: '2024-11-01' }]);
+  });
 });

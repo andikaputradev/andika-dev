@@ -301,4 +301,23 @@ describe('kontak email dan retensi', () => {
     });
     expect(await rows('select ip_hash from leads')).toEqual([{ ip_hash: null }]);
   });
+
+  it('memangkas antrean terkirim setelah 30 hari dan menyisakan yang gagal', async () => {
+    await send();
+    await app.services.leadOutbox.deliverDue();
+    await pool.query(
+      "update lead_outbox set status = 'failed', sent_at = null where channel = 'email'",
+    );
+    app.clock.advance(30 * 24 * 60 * MINUTE);
+    expect(await app.services.jobs.run('retention-leads')).toMatchObject({
+      counts: { deliveriesForgotten: 0 },
+    });
+    app.clock.advance(MINUTE);
+    expect(await app.services.jobs.run('retention-leads')).toMatchObject({
+      counts: { deliveriesForgotten: 1 },
+    });
+    expect(await rows('select channel, status from lead_outbox')).toEqual([
+      { channel: 'email', status: 'failed' },
+    ]);
+  });
 });

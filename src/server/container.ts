@@ -65,6 +65,13 @@ export function createContainer(deps: ContainerDeps) {
     notifiers: integrations.leadNotifiers,
     adminOrigin: new URL(config.authBaseUrl).origin,
   });
+  const measurement = createMeasurementService({
+    db,
+    clock,
+    config,
+    events: integrations.events,
+    rateLimiter,
+  });
   return {
     config,
     clock,
@@ -89,6 +96,7 @@ export function createContainer(deps: ContainerDeps) {
         content,
         leads,
         leadOutbox,
+        measurement,
         searchSubmission: createSearchSubmissionService({
           db,
           clock,
@@ -110,13 +118,7 @@ export function createContainer(deps: ContainerDeps) {
       }),
       leadOutbox,
       leads,
-      measurement: createMeasurementService({
-        db,
-        clock,
-        config,
-        events: integrations.events,
-        rateLimiter,
-      }),
+      measurement,
       media,
       publicSite,
       redirects: createRedirectService({ uow, clock }),

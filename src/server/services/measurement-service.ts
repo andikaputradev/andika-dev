@@ -18,6 +18,7 @@ import { RateLimitedError } from '@/server/errors';
 import type { EventSink } from '@/server/ports/event-sink';
 import type { RateLimiter, RateLimitRule } from '@/server/ports/rate-limiter';
 import {
+  deleteMeasurementsOlderThan,
   eventTotals,
   serviceTotals,
   sourceTotals,
@@ -27,6 +28,7 @@ import { dailyDigest, networkOf } from '@/server/security/ip-digest';
 
 const eventRules: readonly RateLimitRule[] = [{ limit: 60, windowSeconds: 60 }];
 const vitalRules: readonly RateLimitRule[] = [{ limit: 20, windowSeconds: 60 }];
+const RETENTION_MONTHS = 25;
 
 export type MeasurementOutcome = 'recorded' | 'inactive' | 'unlisted' | 'invalid' | 'limited';
 
@@ -213,5 +215,9 @@ export function createMeasurementService(deps: MeasurementDeps) {
           ),
       };
     },
+
+    forgetOld: () => deleteMeasurementsOlderThan(db, siteDay(clock.now()), RETENTION_MONTHS),
   };
 }
+
+export type MeasurementService = ReturnType<typeof createMeasurementService>;

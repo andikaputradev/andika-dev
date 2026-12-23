@@ -102,3 +102,20 @@ export function vitalTotals(
     .groupBy(table.template, table.metric, table.rating)
     .orderBy(asc(table.template), asc(table.metric));
 }
+
+export async function deleteMeasurementsOlderThan(
+  db: DbExecutor,
+  day: string,
+  months: number,
+): Promise<number> {
+  const cutoff = sql`${day}::date - make_interval(months => ${months})`;
+  const events = await db
+    .delete(analyticsEventsDaily)
+    .where(sql`${analyticsEventsDaily.day} < ${cutoff}`)
+    .returning({ day: analyticsEventsDaily.day });
+  const vitals = await db
+    .delete(webVitalsDaily)
+    .where(sql`${webVitalsDaily.day} < ${cutoff}`)
+    .returning({ day: webVitalsDaily.day });
+  return events.length + vitals.length;
+}

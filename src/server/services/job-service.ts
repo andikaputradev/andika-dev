@@ -273,24 +273,40 @@ export function createJobService(deps: JobServiceDeps) {
     'prune-intents': pruneIntents,
   };
 
+  async function run(job: JobName): Promise<JobResult> {
+    const lease = await lock.acquire(job, leaseSeconds[job]);
+    if (lease === undefined) return { status: 'skipped' };
+    try {
+      const counts = await runners[job](systemActor(job));
+      await lock.finish(lease, { status: 'succeeded', counts });
+      logger.info({ job, counts }, 'Job terjadwal selesai');
+      return { status: 'succeeded', counts };
+    } catch (error) {
+      logger.error({ err: error, job }, 'Job terjadwal gagal');
+      await lock.finish(lease, {
+        status: 'failed',
+        counts: {},
+        error: error instanceof Error ? error.name : 'Galat tidak dikenal',
+      });
+      return { status: 'failed' };
+    }
+  }
+
   return {
-    run: async (job: JobName): Promise<JobResult> => {
-      const lease = await lock.acquire(job, leaseSeconds[job]);
-      if (lease === undefined) return { status: 'skipped' };
-      try {
-        const counts = await runners[job](systemActor(job));
-        await lock.finish(lease, { status: 'succeeded', counts });
-        logger.info({ job, counts }, 'Job terjadwal selesai');
-        return { status: 'succeeded', counts };
-      } catch (error) {
-        logger.error({ err: error, job }, 'Job terjadwal gagal');
-        await lock.finish(lease, {
-          status: 'failed',
-          counts: {},
-          error: error instanceof Error ? error.name : 'Galat tidak dikenal',
+    run,
+
+    runManually: async (actor: Actor, job: JobName): Promise<JobResult> => {
+      const result = await run(job);
+      await uow.mutate(actor, ({ audit }) => {
+        audit({
+          action: 'job.manual_run',
+          entity: 'job',
+          entityId: job,
+          metadata: { status: result.status },
         });
-        return { status: 'failed' };
-      }
+        return Promise.resolve();
+      });
+      return result;
     },
 
     latest: async (): Promise<Map<string, JobRun>> =>

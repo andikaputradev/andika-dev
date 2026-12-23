@@ -82,6 +82,37 @@ describe('redirect', () => {
     ).rejects.toBeInstanceOf(ConflictError);
   });
 
+  it('tidak membiarkan rantai terbentuk dari arah masuk', async () => {
+    const { redirects } = app.services;
+    await redirects.create(owner, rule('/pertama', '/kedua'));
+    await expect(redirects.create(owner, rule('/kedua', '/jasa'))).rejects.toMatchObject({
+      fieldErrors: { to: [expect.stringContaining('ratakan')] },
+    });
+    await redirects.create(owner, rule('/kedua', '/jasa', 301, true));
+    await redirects.create(owner, rule('/lawas', '/usang', 302));
+    await redirects.create(owner, rule('/usang', '', 410, true));
+    expect(await publicRedirects(handle.db)).toEqual([
+      { fromPath: '/kedua', toPath: '/jasa', statusCode: 301 },
+      { fromPath: '/lawas', toPath: null, statusCode: 410 },
+      { fromPath: '/pertama', toPath: '/jasa', statusCode: 301 },
+      { fromPath: '/usang', toPath: null, statusCode: 410 },
+    ]);
+  });
+
+  it('memberi hasil impor yang sama apa pun urutan barisnya', async () => {
+    const { redirects } = app.services;
+    await redirects.create(owner, rule('/lebih-lama', '/satu'));
+    const csv = ['/satu,/dua,301', '/dua,/jasa,301'].join('\n');
+    const preview = await redirects.previewImport(csv);
+    expect(preview.rows.map((row) => row.to)).toEqual(['/jasa', '/jasa']);
+    expect(await redirects.importCsv(owner, csv)).toBe(2);
+    expect((await publicRedirects(handle.db)).map((item) => [item.fromPath, item.toPath])).toEqual([
+      ['/dua', '/jasa'],
+      ['/lebih-lama', '/jasa'],
+      ['/satu', '/jasa'],
+    ]);
+  });
+
   it('mengimpor CSV yang sah dan melewati baris bermasalah', async () => {
     const csv = [
       'dari,ke,kode',
@@ -112,7 +143,7 @@ describe('redirect', () => {
     const audit = await pool.query<{ metadata: unknown }>(
       "select metadata from audit_logs where action = 'redirect.import' order by created_at desc limit 1",
     );
-    expect(audit.rows[0]?.metadata).toEqual({ inserted: 3, skipped: 2 });
+    expect(audit.rows[0]?.metadata).toEqual({ inserted: 3, skipped: 2, flattened: 0 });
   });
 });
 
@@ -173,6 +204,27 @@ describe('leads', () => {
       "select metadata from audit_logs where action = 'lead.export'",
     );
     expect(audit.rows).toEqual([{ metadata: { rows: 2, columns: ['name', 'status'] } }]);
+  });
+
+  it.each([
+    ['berbeda detik', "interval '1 second'"],
+    ['bersamaan', "interval '0'"],
+  ])('mengekspor tiap lead tepat sekali saat cap waktu %s', async (_label, step) => {
+    await pool.query(
+      `insert into leads (name, whatsapp, service_category, message, consent_recorded_at, retain_until, created_at)
+       select 'Lead ' || n, '6281234567890', 'website', 'Pesan uji yang cukup', now(), '2027-11-20T00:00:00Z',
+              timestamptz '2026-11-20T00:00:00.000500Z' + n * ${step}
+       from generate_series(1, 401) as n`,
+    );
+    const { leads } = app.services;
+    const ticket = await leads.prepareExport(owner, { filter, columns: ['name'] });
+    const rows: string[] = [];
+    for await (const chunk of leads.exportRows(ticket.token, 'sesi-uji')) {
+      rows.push(...chunk.split('\r\n').filter((line) => line.startsWith('"Lead ')));
+      if (rows.length > 1000) break;
+    }
+    expect(rows).toHaveLength(401);
+    expect(new Set(rows).size).toBe(401);
   });
 
   it('menghapus lead yang melewati masa simpan', async () => {
@@ -260,6 +312,20 @@ describe('kategori dan tag', () => {
 });
 
 describe('infrastruktur mutasi', () => {
+  it.each(['reconcile-media', 'publish-due'] as const)(
+    'mencatat pemilik yang menjalankan %s secara manual',
+    async (job) => {
+      expect((await app.services.jobs.runManually(owner, job)).status).toBe('succeeded');
+      const audit = await pool.query(
+        "select actor_id, entity, entity_id, metadata from audit_logs where action = 'job.manual_run' and entity_id = $1 order by created_at desc limit 1",
+        [job],
+      );
+      expect(audit.rows).toEqual([
+        { actor_id: owner.id, entity: 'job', entity_id: job, metadata: { status: 'succeeded' } },
+      ]);
+    },
+  );
+
   it('membatalkan transaksi tanpa entri audit', async () => {
     const uow = createUnitOfWork(handle.db, { invalidate: () => undefined });
     await expect(uow.mutate(owner, () => Promise.resolve(1))).rejects.toBeInstanceOf(

@@ -29,6 +29,7 @@ import {
   leadStats,
   listLeads,
   moveLead,
+  type LeadCursor,
   type LeadFilter,
   type LeadNoteRecord,
   type LeadRecord,
@@ -193,9 +194,9 @@ export function createLeadService({ uow, clock, tokenSecret }: LeadServiceDeps) 
       };
       return (async function* stream() {
         yield `\uFEFF${csvRow(columns.map((column) => leadColumnLabels[column]))}`;
-        let after: { createdAt: Date; id: string } | null = null;
+        let after: LeadCursor | null = null;
         for (;;) {
-          const batch: LeadRecord[] = await leadBatch(uow.read, filter, after, EXPORT_BATCH);
+          const batch = await leadBatch(uow.read, filter, after, EXPORT_BATCH);
           if (batch.length > 0) {
             yield batch
               .map((lead) => csvRow(columns.map((column) => cellFor(lead, column))))
@@ -203,7 +204,7 @@ export function createLeadService({ uow, clock, tokenSecret }: LeadServiceDeps) 
           }
           const last = batch.at(-1);
           if (last === undefined || batch.length < EXPORT_BATCH) return;
-          after = { createdAt: last.createdAt, id: last.id };
+          after = last;
         }
       })();
     },

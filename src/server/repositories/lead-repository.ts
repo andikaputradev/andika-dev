@@ -1,4 +1,17 @@
-import { and, asc, desc, eq, gt, gte, ilike, inArray, lt, or, sql, type SQL } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  getTableColumns,
+  gte,
+  ilike,
+  inArray,
+  lt,
+  or,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 import type { LeadStatus } from '@/features/leads/model';
 import { leadNotes, leads } from '@/server/db/schema';
 import type { DbExecutor, WriteTx } from '@/server/db/types';
@@ -71,21 +84,20 @@ export function countLeads(db: DbExecutor, filter: LeadFilter): PromiseLike<numb
   return db.$count(leads, filterClause(filter));
 }
 
+export type LeadCursor = Pick<LeadRecord, 'id'> & { cursorAt: string };
+
 export async function leadBatch(
   db: DbExecutor,
   filter: LeadFilter,
-  after: { createdAt: Date; id: string } | null,
+  after: LeadCursor | null,
   limit: number,
-): Promise<LeadRecord[]> {
+): Promise<(LeadRecord & LeadCursor)[]> {
   const cursor =
     after === null
       ? undefined
-      : or(
-          gt(leads.createdAt, after.createdAt),
-          and(eq(leads.createdAt, after.createdAt), gt(leads.id, after.id)),
-        );
+      : sql`(${leads.createdAt}, ${leads.id}) > (${after.cursorAt}::timestamptz, ${after.id}::uuid)`;
   return db
-    .select()
+    .select({ ...getTableColumns(leads), cursorAt: sql<string>`${leads.createdAt}::text` })
     .from(leads)
     .where(and(filterClause(filter), cursor))
     .orderBy(asc(leads.createdAt), asc(leads.id))

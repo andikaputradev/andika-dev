@@ -144,12 +144,17 @@ export async function deleteRedirectFrom(tx: WriteTx, fromPath: string): Promise
 export async function retargetRedirects(
   tx: WriteTx,
   from: string,
-  to: string,
+  to: string | null,
   now: Date,
 ): Promise<number> {
   const rows = await tx
     .update(redirects)
-    .set({ toPath: to, updatedAt: now, version: sql`${redirects.version} + 1` })
+    .set({
+      toPath: to,
+      ...(to === null ? { statusCode: 410 } : {}),
+      updatedAt: now,
+      version: sql`${redirects.version} + 1`,
+    })
     .where(eq(redirects.toPath, from))
     .returning({ id: redirects.id });
   return rows.length;

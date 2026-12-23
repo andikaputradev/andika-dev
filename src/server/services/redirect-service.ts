@@ -7,6 +7,7 @@ import {
   normalizeToPath,
   parseCode,
   parseRedirectCsv,
+  retargetInMap,
   type RedirectCode,
 } from '@/features/redirects/domain';
 import { auditDiff } from '@/features/content/diff';
@@ -14,7 +15,7 @@ import { MAX_BULK } from '@/features/content/entities';
 import { cacheTags, isStaticPublicPath, parseDetailPath } from '@/lib/routes';
 import type { Actor } from '@/server/actor';
 import type { Clock } from '@/server/clock';
-import type { DbExecutor } from '@/server/db/types';
+import type { DbExecutor, WriteTx } from '@/server/db/types';
 import { ConflictError, NotFoundError, ValidationError } from '@/server/errors';
 import { publicTargets } from '@/server/repositories/content/lifecycle';
 import type { Page } from '@/server/repositories/pagination';
@@ -25,6 +26,7 @@ import {
   listRedirects,
   lockRedirects,
   redirectMap,
+  retargetRedirects,
   updateRedirect,
   type RedirectListQuery,
   type RedirectRecord,
@@ -104,6 +106,13 @@ export function createRedirectService({ uow, clock }: { uow: UnitOfWork; clock: 
     }
     const chain = analyzeChain(rule, map);
     if (chain.loop) return { ok: false, field: 'to', reason: 'redirect ini membentuk lingkaran' };
+    if (!flatten && [...map.values()].includes(rule.fromPath)) {
+      return {
+        ok: false,
+        field: 'to',
+        reason: 'path asal masih menjadi tujuan redirect lain; ratakan rantai',
+      };
+    }
     if (chain.hops.length === 0) return { ok: true, rule, note: null };
     if (!flatten) {
       return {
@@ -120,6 +129,23 @@ export function createRedirectService({ uow, clock }: { uow: UnitOfWork; clock: 
           : { ...rule, toPath: chain.finalTarget },
       note: `Rantai diratakan ke ${chain.finalTarget ?? 'kode 410'}`,
     };
+  }
+
+  async function flattenIncoming(
+    tx: WriteTx,
+    rules: readonly Checked[],
+    now: Date,
+  ): Promise<number> {
+    let flattened = 0;
+    for (const { fromPath, toPath } of rules) {
+      flattened += await retargetRedirects(tx, fromPath, toPath, now);
+    }
+    return flattened;
+  }
+
+  function settled(rule: Checked, map: ReadonlyMap<string, string | null>): Checked {
+    const toPath = map.get(rule.fromPath) ?? null;
+    return toPath === null ? { ...rule, toPath, statusCode: 410 } : { ...rule, toPath };
   }
 
   function rejected(result: Extract<CheckResult, { ok: false }>): ValidationError {
@@ -153,6 +179,7 @@ export function createRedirectService({ uow, clock }: { uow: UnitOfWork; clock: 
           note: null,
         };
       }
+      retargetInMap(map, checked.rule.fromPath, checked.rule.toPath);
       map.set(checked.rule.fromPath, checked.rule.toPath);
       rules.push(checked.rule);
       return {
@@ -164,7 +191,16 @@ export function createRedirectService({ uow, clock }: { uow: UnitOfWork; clock: 
         note: checked.note,
       };
     });
-    return { rows: preview, errors, valid: rules.length, rules };
+    const final = new Map(rules.map((rule) => [rule.fromPath, settled(rule, map)]));
+    return {
+      rows: preview.map((row) => {
+        const rule = row.problem === null ? final.get(row.from) : undefined;
+        return rule === undefined ? row : { ...row, to: rule.toPath, code: rule.statusCode };
+      }),
+      errors,
+      valid: rules.length,
+      rules: [...final.values()],
+    };
   }
 
   return {
@@ -186,6 +222,7 @@ export function createRedirectService({ uow, clock }: { uow: UnitOfWork; clock: 
         const taken = await occupied(scope.tx, [normalized.rule.fromPath]);
         const checked = checkRule(normalized.rule, map, taken, input.flatten);
         if (!checked.ok) throw rejected(checked);
+        const flattened = await flattenIncoming(scope.tx, [checked.rule], clock.now());
         const [record] = await insertRedirects(scope.tx, [
           { ...checked.rule, source: 'manual', createdBy: actor.id },
         ]);
@@ -194,7 +231,7 @@ export function createRedirectService({ uow, clock }: { uow: UnitOfWork; clock: 
           action: 'redirect.create',
           entity: 'redirect',
           entityId: record.id,
-          metadata: { ...checked.rule },
+          metadata: { ...checked.rule, flattened },
         });
         scope.invalidate(cacheTags.redirects);
         return record;
@@ -227,6 +264,7 @@ export function createRedirectService({ uow, clock }: { uow: UnitOfWork; clock: 
         if (record === undefined) {
           throw new ConflictError('Redirect sudah diubah di tempat lain. Muat ulang halaman.');
         }
+        const flattened = await flattenIncoming(scope.tx, [checked.rule], clock.now());
         scope.audit({
           action: 'redirect.update',
           entity: 'redirect',
@@ -240,6 +278,7 @@ export function createRedirectService({ uow, clock }: { uow: UnitOfWork; clock: 
               },
               checked.rule,
             ),
+            flattened,
           },
         });
         scope.invalidate(cacheTags.redirects);
@@ -282,6 +321,7 @@ export function createRedirectService({ uow, clock }: { uow: UnitOfWork; clock: 
             csv: [`Tidak ada baris sah dari ${rows.length} baris (maks ${MAX_CSV_ROWS}).`],
           });
         }
+        const flattened = await flattenIncoming(scope.tx, rules, clock.now());
         const inserted = await insertRedirects(
           scope.tx,
           rules.map((rule) => ({ ...rule, source: 'import', createdBy: actor.id })),
@@ -289,7 +329,11 @@ export function createRedirectService({ uow, clock }: { uow: UnitOfWork; clock: 
         scope.audit({
           action: 'redirect.import',
           entity: 'redirect',
-          metadata: { inserted: inserted.length, skipped: rows.length - inserted.length },
+          metadata: {
+            inserted: inserted.length,
+            skipped: rows.length - inserted.length,
+            flattened,
+          },
         });
         scope.invalidate(cacheTags.redirects);
         return inserted.length;

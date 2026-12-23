@@ -23,7 +23,7 @@ Buka **Redirect** untuk alamat yang bukan dari konten, misalnya halaman dari sit
 
 - Tujuan boleh berupa halaman di situs ini, atau alamat `https` pada wa.me, play.google.com, dan github.com. Situs lain ditolak.
 - Kode 301 untuk pindah permanen, 302 untuk sementara, 410 untuk halaman yang memang dihapus.
-- Panel menolak pengalihan yang berputar dan alamat yang masih dipakai halaman hidup.
+- Panel menolak pengalihan yang berputar dan alamat yang masih dipakai halaman hidup.\n- Bila pengalihan baru akan membentuk rantai, panel meminta Anda mencentang **Ratakan rantai ke tujuan akhir**. Pengalihan lama ikut diarahkan ke tujuan akhir.
 
 ## Mengimpor banyak pengalihan
 

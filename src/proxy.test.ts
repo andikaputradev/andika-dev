@@ -43,10 +43,29 @@ describe('proxy admin', () => {
   });
 });
 
-describe('huruf besar pada alamat publik', () => {
-  const matches = (url: string) =>
-    unstable_doesMiddlewareMatch({ config, nextConfig: {}, url: `https://andikadev.test${url}` });
+const matches = (url: string) =>
+  unstable_doesMiddlewareMatch({ config, nextConfig: {}, url: `https://andikadev.test${url}` });
 
+describe('halaman kontak', () => {
+  it('memakai CSP bernonce pada halaman dan pengiriman aksinya', () => {
+    for (const method of ['GET', 'POST']) {
+      const { headers, status } = ask('/kontak?layanan=pembuatan-website', { method });
+      const csp = headers.get('content-security-policy') ?? '';
+      expect(status).toBe(200);
+      expect(csp).toMatch(/script-src 'self' 'nonce-[^']+' 'strict-dynamic'/);
+      expect(csp).toContain('frame-src https://challenges.cloudflare.com');
+      expect(headers.get('x-frame-options')).toBe('DENY');
+      expect(headers.has('x-robots-tag')).toBe(false);
+    }
+  });
+
+  it('tidak menyentuh halaman terima kasih yang statis', () => {
+    expect(matches('/kontak')).toBe(true);
+    expect(matches('/kontak/terima-kasih')).toBe(false);
+  });
+});
+
+describe('huruf besar pada alamat publik', () => {
   it.each(['/Jasa', '/jasa/Pembuatan-Website', '/blog/A/B', '/Admin'])(
     'mengalihkan %s secara permanen ke huruf kecil',
     (path) => {

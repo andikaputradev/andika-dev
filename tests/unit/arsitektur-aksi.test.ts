@@ -6,11 +6,32 @@ const root = join(import.meta.dirname, '../..');
 const actionsFolder = 'src/app/(admin)/admin/_actions/';
 const wrapperImport = /import \{[^}]*\} from '@\/server\/actions\/define-action';/;
 const wrappedExport = /^export const \w+ = define(?:Auth)?Action\(/;
+const publicAction = {
+  path: 'src/features/leads/public/submit-lead.ts',
+  export: /^export async function submitLead\(/,
+  services: ['leadIntake', 'leadOutbox'],
+};
 const directive = /(['"`])use server\1/g;
+
+function publicActionProblems(source: string): string[] {
+  const { path, services } = publicAction;
+  const exported = source.split('\n').filter((line) => /^\s*export\b/.test(line));
+  const used = [...source.matchAll(/\bservices\.(\w+)/g)].map(([, name]) => name ?? '');
+  return [
+    ...(source.startsWith("'use server';\n") ? [] : [`${path}: direktif harus di baris pertama`]),
+    ...(exported.length === 1 && publicAction.export.test(exported[0] ?? '')
+      ? []
+      : [`${path}: hanya submitLead yang boleh diekspor`]),
+    ...used
+      .filter((name) => !services.includes(name))
+      .map((name) => `${path}: aksi publik tidak boleh memakai ${name}`),
+  ];
+}
 
 function actionProblems(path: string, source: string): string[] {
   const count = [...source.matchAll(directive)].length;
   if (count === 0) return [];
+  if (path === publicAction.path) return publicActionProblems(source);
   if (!path.startsWith(actionsFolder)) return [`${path}: Server Action di luar ${actionsFolder}`];
   const problems: string[] = [];
   if (!source.startsWith("'use server';\n")) {
@@ -44,6 +65,18 @@ describe('Server Action hanya lewat defineAction', () => {
       expect(source, path).toMatch(/^'use server';\n/);
     }
     expect(sources.flatMap(({ path, source }) => actionProblems(path, source))).toEqual([]);
+  });
+
+  it('mengizinkan satu aksi publik yang hanya menerima lead', () => {
+    const source = sources.find(({ path }) => path === publicAction.path)?.source ?? '';
+    expect(source).toContain('services.leadIntake.submit(');
+    expect(actionProblems(publicAction.path, source)).toEqual([]);
+    for (const extra of [
+      'export async function hapus() {}\n',
+      'await services.leads.remove(pelaku, id);\n',
+    ]) {
+      expect(actionProblems(publicAction.path, `${source}${extra}`)).toHaveLength(1);
+    }
   });
 
   const header =

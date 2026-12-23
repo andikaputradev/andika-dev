@@ -99,6 +99,20 @@ describe('pemeriksaan halaman', () => {
     expect(report.problems.join('\n')).toContain(problem);
   });
 
+  it('menerima tautan prapilih kontak hanya bila canonical menunjuk halaman aslinya', () => {
+    const contact = (address: string, canonical: string) =>
+      inspectPage(
+        { ...page(html.replaceAll(`"${url}"`, `"${origin}${canonical}"`)), url: origin + address },
+        'enabled',
+      );
+    const variant = contact('/kontak?layanan=joki-koding', '/kontak');
+    expect(variant.problems.filter((problem) => /canonical|og:url/.test(problem))).toEqual([]);
+    expect(variant).toMatchObject({ indexable: true, indexTarget: false });
+    const wrong = contact('/kontak?layanan=joki-koding', '/kontak?layanan=joki-koding');
+    expect(wrong.problems.join()).toContain('canonical menunjuk');
+    expect(contact('/kontak', '/kontak').indexTarget).toBe(true);
+  });
+
   it('menolak dua CSP dan HSTS yang hilang', () => {
     const report = inspectPage(
       page(html, {
@@ -145,6 +159,12 @@ describe('pemeriksaan situs', () => {
     expect(readSitemap(sitemap(''), origin, now).problems).toHaveLength(1);
   });
 
+  it('hanya mengizinkan lastmod kosong pada halaman tanpa tanggal isi', () => {
+    const undated = (path: string) => `<url><loc>${origin}${path}</loc></url>`;
+    const { problems } = readSitemap(sitemap(undated('/kontak') + undated('/harga')), origin, now);
+    expect(problems).toEqual([`lastmod tidak ada: ${origin}/harga`]);
+  });
+
   it('mencocokkan robots.txt dengan mode', () => {
     const open = `User-Agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api\nSitemap: ${origin}/sitemap.xml`;
     expect(robotsProblems(open, origin, [url], 'enabled')).toEqual([]);
@@ -160,6 +180,7 @@ describe('pemeriksaan situs', () => {
       title: 'Sama',
       description: `Deskripsi ${path}`,
       indexable: true,
+      indexTarget: true,
       links: links.map((link) => `${origin}${link}`),
       images: [],
       ids: new Set(['ada']),

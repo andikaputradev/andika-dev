@@ -34,6 +34,26 @@ describe('CSP', () => {
     expect(policy.get('frame-src')).toEqual(["'none'"]);
   });
 
+  it('halaman kontak memakai nonce dan hanya membuka asal Turnstile', () => {
+    const policy = parse(buildCsp({ variant: 'contact', nonce: 'abc' }));
+    const challenge = 'https://challenges.cloudflare.com';
+    expect(policy.get('script-src')).toEqual([
+      "'self'",
+      "'nonce-abc'",
+      "'strict-dynamic'",
+      challenge,
+    ]);
+    expect(policy.get('frame-src')).toEqual([challenge]);
+    expect(policy.get('connect-src')).toEqual(["'self'"]);
+    expect(policy.get('style-src')).toEqual(["'self'", "'nonce-abc'"]);
+    expect(policy.get('img-src')).toEqual(["'self'", 'data:', 'https://res.cloudinary.com']);
+    expect(policy.get('media-src')).toEqual(["'none'"]);
+    expect(policy.get('frame-ancestors')).toEqual(["'none'"]);
+    expect(() => buildCsp({ variant: 'contact' })).toThrow('contact');
+    expect(buildCsp({ variant: 'public' })).not.toContain(challenge);
+    expect(buildCsp({ variant: 'admin', nonce: 'abc' })).not.toContain(challenge);
+  });
+
   it('hanya pratinjau yang boleh dibingkai oleh asal sendiri', () => {
     const policy = parse(buildCsp({ variant: 'preview', nonce: 'abc', secure: false }));
     expect(policy.get('frame-ancestors')).toEqual(["'self'"]);

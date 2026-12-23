@@ -94,7 +94,7 @@ module.exports = {
       name: 'public-pages-read-api',
       severity: 'error',
       comment: 'Halaman publik membaca data hanya lewat features/*/public.',
-      from: { path: '^src/app/(\\(public\\)/|sitemap\\.ts)' },
+      from: { path: '^src/app/(\\((public|contact)\\)/|sitemap\\.ts)' },
       to: { path: '^src/server/' },
     },
     {

@@ -30,7 +30,7 @@ const publicHeaders = [
   },
 ];
 
-const NON_ADMIN_SOURCE = '/((?!admin$|admin/).*)';
+const STATIC_CSP_SOURCE = '/((?!admin$|admin/|kontak$).*)';
 
 const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR ?? '.next',
@@ -74,7 +74,7 @@ const nextConfig: NextConfig = {
   headers() {
     return Promise.resolve([
       { source: '/:path*', headers: securityHeaders },
-      { source: NON_ADMIN_SOURCE, headers: publicHeaders },
+      { source: STATIC_CSP_SOURCE, headers: publicHeaders },
       ...(indexingEnabled ? [{ source: '/design/:path*', headers: [noindexHeader] }] : []),
     ]);
   },

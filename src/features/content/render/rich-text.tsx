@@ -1,7 +1,6 @@
-import type { Route } from 'next';
-import Link from 'next/link';
 import { Fragment, type ReactNode } from 'react';
 import { createHeadingIds, inlineText, visitBlocks } from '../rich-text/derive';
+import { SiteLink } from '@/components/site/site-link';
 import { WhatsAppLink } from '@/components/site/whatsapp-link';
 import { isInternalPath, isSafeHref } from '../rich-text/links';
 import type {
@@ -40,9 +39,9 @@ function SafeLink({ href, children }: { href: string; children: ReactNode }) {
   if (!isSafeHref(href)) return <>{children}</>;
   if (isInternalPath(href)) {
     return (
-      <Link href={href as Route} className={linkClass}>
+      <SiteLink href={href} className={linkClass}>
         {children}
-      </Link>
+      </SiteLink>
     );
   }
   return href.startsWith('https://') ? (
@@ -179,9 +178,9 @@ function Block({ node, context, ids }: { node: BlockNode } & Omit<BlocksProps, '
       return (
         <p>
           {isInternalPath(href) ? (
-            <Link href={href as Route} className="cta cta-primary cut-plate outlined cut-sm">
+            <SiteLink href={href} className="cta cta-primary cut-plate outlined cut-sm">
               {node.attrs.label}
-            </Link>
+            </SiteLink>
           ) : (
             <WhatsAppLink href={href}>{node.attrs.label}</WhatsAppLink>
           )}

@@ -6,7 +6,11 @@ import type { AuditMode, PageReport } from './page-checks';
 
 const CRAWLER = 'Googlebot';
 
-const entrySchema = z.object({ loc: z.url(), lastmod: z.iso.datetime({ offset: true }) });
+const entrySchema = z.object({
+  loc: z.url(),
+  lastmod: z.iso.datetime({ offset: true }).optional(),
+});
+const undatedPaths = ['/kontak'];
 const sitemapSchema = z.object({ urlset: z.object({ url: z.array(entrySchema).min(1) }) });
 
 function wellFormed(xml: string): boolean {
@@ -38,8 +42,13 @@ export function readSitemap(xml: string, origin: string, now: Date) {
         .filter((url) => new URL(url).origin !== origin)
         .map((url) => `URL sitemap di luar domain: ${url}`),
       ...entries
-        .filter(({ lastmod }) => new Date(lastmod) > now)
+        .filter(({ lastmod }) => lastmod !== undefined && new Date(lastmod) > now)
         .map(({ loc }) => `lastmod di masa depan: ${loc}`),
+      ...entries
+        .filter(({ loc, lastmod }) => {
+          return lastmod === undefined && !undatedPaths.includes(new URL(loc).pathname);
+        })
+        .map(({ loc }) => `lastmod tidak ada: ${loc}`),
     ],
   };
 }
@@ -104,17 +113,17 @@ export function siteProblems(
     ...anchors,
     ...sitemap.filter((url) => !linked.has(url)).map((url) => `halaman yatim: ${url}`),
     ...pages
-      .filter((page) => page.indexable && !listed.has(page.url))
+      .filter((page) => page.indexTarget && !listed.has(page.url))
       .map((page) => `dapat diindeks tetapi tidak ada di sitemap: ${page.url}`),
     ...pages
       .filter((page) => !page.indexable && listed.has(page.url))
       .map((page) => `halaman noindex ada di sitemap: ${page.url}`),
     ...duplicates(
-      pages.filter((page) => page.indexable),
+      pages.filter((page) => page.indexTarget),
       'title',
     ),
     ...duplicates(
-      pages.filter((page) => page.indexable),
+      pages.filter((page) => page.indexTarget),
       'description',
     ),
   ];

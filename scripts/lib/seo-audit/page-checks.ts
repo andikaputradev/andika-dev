@@ -14,6 +14,7 @@ export interface PageReport {
   title: string;
   description: string;
   indexable: boolean;
+  indexTarget: boolean;
   links: string[];
   images: string[];
   ids: ReadonlySet<string>;
@@ -24,6 +25,13 @@ export type AuditMode = 'enabled' | 'disabled';
 
 const noindexPaths = [/^\/blog\/tag\//, /^\/kontak\/terima-kasih$/, /^\/portofolio\?layanan=/];
 
+const canonicalVariants = /^\/kontak\?layanan=[a-z0-9-]+$/;
+
+function isCanonicalVariant(url: string): boolean {
+  const { pathname, search } = new URL(url);
+  return canonicalVariants.test(`${pathname}${search}`);
+}
+
 function mayBeNoindex(url: string): boolean {
   const { pathname, search } = new URL(url);
   return noindexPaths.some((pattern) => pattern.test(`${pathname}${search}`));
@@ -31,7 +39,7 @@ function mayBeNoindex(url: string): boolean {
 
 function ownAddress(url: string): string {
   const address = new URL(url);
-  if (mayBeNoindex(url)) address.search = '';
+  if (mayBeNoindex(url) || isCanonicalVariant(url)) address.search = '';
   return address.toString();
 }
 
@@ -234,6 +242,7 @@ export function inspectPage(page: FetchedPage, mode: AuditMode): PageReport {
     title,
     description,
     indexable,
+    indexTarget: indexable && !isCanonicalVariant(page.url),
     links: [...new Set(links)],
     images: [...new Set(images)],
     ids: new Set(

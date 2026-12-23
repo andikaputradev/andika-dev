@@ -22,6 +22,7 @@ import { getSiteContext, getSiteSettings, isDraftView } from '@/features/site/pu
 import { richTextMediaContext } from '@/features/site/rich-text-media-context';
 import { packageHref, serviceHref } from '@/features/site/whatsapp';
 import { pageGraph, serviceNode } from '@/lib/seo/json-ld';
+import { CONTACT_PATH } from '@/lib/routes';
 import { absoluteUrl, buildMetadata, missingPage } from '@/lib/seo/metadata';
 
 type Props = PageProps<'/jasa/[slug]'>;
@@ -190,6 +191,12 @@ export default async function ServicePage({ params }: Props) {
       )}
       <ClosingBand {...homeCopy.closing}>
         <WhatsAppLink href={whatsapp}>Tanya {service.name} lewat WhatsApp</WhatsAppLink>
+        <SiteLink
+          href={`${CONTACT_PATH}?layanan=${service.slug}`}
+          className="cta cta-quiet cut-plate outlined cut-sm"
+        >
+          Tulis lewat formulir
+        </SiteLink>
       </ClosingBand>
     </main>
   );

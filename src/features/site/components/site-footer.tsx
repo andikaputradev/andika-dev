@@ -3,12 +3,9 @@ import { SiteLink } from '@/components/site/site-link';
 import { ThemeToggle } from '@/components/theme/theme-toggle';
 import type { NavigationDto } from '@/features/content/dto';
 import type { SettingValues } from '@/features/settings/registry';
+import { formatPhone } from '@/lib/phone';
 
 const linkClass = 'inline-flex min-h-8 items-center text-link underline';
-
-function formatPhone(digits: string): string {
-  return `+${digits.slice(0, 2)} ${digits.slice(2, 5)}-${digits.slice(5, 9)}-${digits.slice(9)}`;
-}
 
 export function SiteFooter({
   settings,

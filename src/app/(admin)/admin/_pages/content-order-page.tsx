@@ -36,9 +36,15 @@ export async function ContentOrderPage({ entity }: Readonly<{ entity: ContentEnt
         </EmptyState>
       ) : (
         <OrderEditor
-          key={list.items.map((item) => item.id).join()}
+          key={list.items.map(({ id, version }) => `${id}:${String(version)}`).join()}
           entity={entity}
-          initial={list.items.map(({ id, title, note, status }) => ({ id, title, note, status }))}
+          initial={list.items.map(({ id, version, title, note, status }) => ({
+            id,
+            version,
+            title,
+            note,
+            status,
+          }))}
         />
       )}
     </>

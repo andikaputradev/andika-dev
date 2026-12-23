@@ -370,10 +370,20 @@ export async function slugOwner(
 export async function setSortOrder(
   tx: WriteTx,
   entity: ContentEntity,
-  ids: readonly string[],
+  items: readonly { id: string; version: number }[],
   now: Date,
-): Promise<number> {
+): Promise<number | undefined> {
   const table = tableOf(entity);
+  const ids = items.map((item) => item.id);
+  const current = await tx
+    .select({ id: table.id, version: table.version })
+    .from(table)
+    .where(and(inArray(table.id, ids), isNull(table.deletedAt)))
+    .orderBy(asc(table.id))
+    .for('update');
+  const versions = new Map(current.map((row) => [row.id, row.version]));
+  const stale = items.some((item) => versions.get(item.id) !== item.version);
+  if (stale || versions.size !== items.length) return undefined;
   let updated = 0;
   for (const [index, id] of ids.entries()) {
     const rows = await tx

@@ -92,9 +92,15 @@ export const purgeContent = defineAction({
 export const reorderContent = defineAction({
   name: 'content.reorder',
   audit: 'mutation',
-  input: z.object({ entity, ids: z.array(z.uuid()).min(2).max(200) }),
+  input: z.object({
+    entity,
+    items: z
+      .array(target.pick({ id: true, version: true }))
+      .min(2)
+      .max(200),
+  }),
   handler: async ({ input, actor, container }) => ({
-    moved: await container.services.content.reorder(actor, input.entity, input.ids),
+    moved: await container.services.content.reorder(actor, input.entity, input.items),
   }),
 });
 

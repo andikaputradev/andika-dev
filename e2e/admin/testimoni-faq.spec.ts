@@ -22,7 +22,7 @@ test('testimoni tanpa persetujuan ditolak dan terbit setelah persetujuan dicatat
   await expect(page.getByRole('button', { name: 'Simpan perubahan' })).toBeVisible();
 });
 
-test('urutan FAQ dapat diubah hanya dengan papan ketik', async ({ page }) => {
+test('urutan FAQ dapat diubah hanya dengan papan ketik', async ({ page, context }) => {
   const names = [uniqueName('Pertanyaan pertama'), uniqueName('Pertanyaan kedua')];
   for (const [index, name] of names.entries()) {
     await openAdmin(page, '/admin/faq/baru', 'Tambah FAQ');
@@ -32,6 +32,8 @@ test('urutan FAQ dapat diubah hanya dengan papan ketik', async ({ page }) => {
     await saveDraft(page);
   }
   await openAdmin(page, '/admin/faq/urutan', /Urutan/);
+  const otherTab = await context.newPage();
+  await openAdmin(otherTab, '/admin/faq/urutan', /Urutan/);
   const list = page.getByRole('list', { name: 'Urutan tampil' });
   const position = async (name: string) => {
     const texts = await list.getByRole('listitem').allInnerTexts();
@@ -48,6 +50,8 @@ test('urutan FAQ dapat diubah hanya dengan papan ketik', async ({ page }) => {
     if (step > 0) await page.keyboard.press('ArrowUp');
     const place = (before[1] ?? 0) + 1 - step;
     await expect(page.getByText(`${second}? di atas posisi ${String(place)} dari`)).toBeAttached();
+    // dnd-kit memasang pendengar panah lewat setTimeout sesudah item diangkat; timer ini antre di belakangnya.
+    if (step === 0) await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)));
   }
   await page.keyboard.press('Space');
   await expect.poll(() => position(second)).toBeLessThan(await position(first));
@@ -57,5 +61,17 @@ test('urutan FAQ dapat diubah hanya dengan papan ketik', async ({ page }) => {
   await page.getByRole('button', { name: 'Simpan urutan' }).click();
   await expect(page.getByText(/[Uu]rutan (tersimpan|disimpan)/).first()).toBeVisible();
   await page.reload();
+  await expect(list.getByRole('button', { name: `Seret ${second}` })).toBeVisible();
   expect(await position(second)).toBeLessThan(await position(first));
+
+  const otherList = otherTab.getByRole('list', { name: 'Urutan tampil' });
+  await otherList.getByRole('button', { name: `Naikkan ${first}` }).click();
+  await otherTab.getByRole('button', { name: 'Simpan urutan' }).click();
+  await expect(otherTab.getByText(/Daftar ini sudah berubah di tempat lain/)).toBeVisible();
+  await expect(otherTab.getByRole('button', { name: 'Simpan urutan' })).toBeDisabled();
+  await otherTab.getByRole('button', { name: 'Muat urutan terbaru' }).click();
+  await expect(otherTab.getByRole('button', { name: 'Muat urutan terbaru' })).toHaveCount(0);
+  expect(await otherList.getByRole('listitem').allInnerTexts()).toEqual(
+    await list.getByRole('listitem').allInnerTexts(),
+  );
 });

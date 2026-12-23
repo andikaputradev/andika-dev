@@ -598,11 +598,10 @@ describe('daftar', () => {
     expect(search).toMatchObject({ total: 0, pageSize: 100 });
   });
 
-  it('mengurutkan ulang dan mencatat satu audit', async () => {
-    const { content } = app.services;
-    const ids: string[] = [];
-    for (const label of ['a', 'b', 'c']) {
-      const { id } = await content.save(owner, {
+  const saveFaqs = async (labels: readonly string[]) => {
+    const items: { id: string; version: number }[] = [];
+    for (const label of labels) {
+      const { id, version } = await app.services.content.save(owner, {
         entity: 'faq',
         id: null,
         version: null,
@@ -614,10 +613,64 @@ describe('daftar', () => {
         },
         intent: { kind: 'save' },
       });
-      ids.push(id);
+      items.push({ id, version });
     }
-    expect(await content.reorder(owner, 'faq', [...ids].reverse())).toBe(3);
-    expect(await content.reorder(owner, 'faq', [...ids].reverse())).toBe(0);
+    return items;
+  };
+  const faqOrder = async () => {
+    const list = await app.services.content.list('faq', {
+      q: '',
+      status: null,
+      trash: false,
+      sort: 'order',
+      direction: 'asc',
+      page: 1,
+      pageSize: 100,
+    });
+    return list.items.map(({ id, version }) => ({ id, version }));
+  };
+  const idsOf = (items: readonly { id: string }[]) => items.map((item) => item.id);
+
+  it('mengurutkan ulang dan mencatat satu audit', async () => {
+    const { content } = app.services;
+    const reversed = (await saveFaqs(['a', 'b', 'c'])).reverse();
+    expect(await content.reorder(owner, 'faq', reversed)).toBe(3);
+    const current = await faqOrder();
+    expect(idsOf(current)).toEqual(idsOf(reversed));
+    expect(await content.reorder(owner, 'faq', current)).toBe(0);
+  });
+
+  it('menolak urutan dari daftar yang sudah usang', async () => {
+    const { content } = app.services;
+    const [a, b, c] = await saveFaqs(['a', 'b', 'c']);
+    if (a === undefined || b === undefined || c === undefined) throw new Error('FAQ uji kurang');
+    await content.reorder(owner, 'faq', [c, b, a]);
+    await expect(content.reorder(owner, 'faq', [b, a, c])).rejects.toBeInstanceOf(ConflictError);
+    const current = await faqOrder();
+    expect(idsOf(current)).toEqual([c.id, b.id, a.id]);
+
+    const [first] = current;
+    if (first === undefined) throw new Error('FAQ uji kurang');
+    await content.transition(owner, { entity: 'faq', ...first }, { kind: 'trash' });
+    await expect(content.reorder(owner, 'faq', [...current].reverse())).rejects.toBeInstanceOf(
+      ConflictError,
+    );
+  });
+
+  it('hanya menerima satu dari dua urutan yang disimpan bersamaan', async () => {
+    const { content } = app.services;
+    const items = await saveFaqs(['a', 'b', 'c', 'd']);
+    const rotated = [...items.slice(1), ...items.slice(0, 1)];
+    const reversed = [...items].reverse();
+    const results = await Promise.allSettled([
+      content.reorder(owner, 'faq', rotated),
+      content.reorder(owner, 'faq', reversed),
+    ]);
+    expect(results.map((result) => result.status).sort()).toEqual(['fulfilled', 'rejected']);
+    const refused = results.find((result) => result.status === 'rejected');
+    expect(refused?.reason).toBeInstanceOf(ConflictError);
+    const winner = results[0].status === 'fulfilled' ? rotated : reversed;
+    expect(idsOf(await faqOrder())).toEqual(idsOf(winner));
   });
 });
 

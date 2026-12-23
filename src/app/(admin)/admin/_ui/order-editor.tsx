@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useTransition } from 'react';
 import { StatusBadge } from '@/components/admin/badge';
 import { useNotices } from '@/components/admin/notices';
 import { moveItem, SortableList } from '@/components/admin/sortable-list';
@@ -14,6 +14,7 @@ import { useLeaveGuard } from './use-leave-guard';
 
 interface OrderItem {
   id: string;
+  version: number;
   title: string;
   note: string | null;
   status: ContentStatus;
@@ -27,23 +28,33 @@ export function OrderEditor({
   const { notify, fail } = useNotices();
   const [items, setItems] = useState(initial);
   const [saved, setSaved] = useState(initial);
-  const [pending, setPending] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [stale, setStale] = useState(false);
+  const [refreshing, startRefresh] = useTransition();
+  const pending = saving || refreshing;
   const dirty = items.some((item, index) => item.id !== saved[index]?.id);
   const guard = useLeaveGuard(dirty);
 
+  function refresh() {
+    startRefresh(() => {
+      router.refresh();
+    });
+  }
+
   async function save() {
-    setPending(true);
+    setSaving(true);
     const result = await callAction(() =>
-      reorderContent({ entity, ids: items.map((item) => item.id) }),
+      reorderContent({ entity, items: items.map(({ id, version }) => ({ id, version })) }),
     );
-    setPending(false);
+    setSaving(false);
     if (!result.ok) {
+      setStale(result.error.code === 'CONFLICT');
       fail(result.error);
       return;
     }
     setSaved(items);
     notify('Urutan disimpan.');
-    router.refresh();
+    refresh();
   }
 
   return (
@@ -68,17 +79,23 @@ export function OrderEditor({
           </div>
         )}
       </SortableList>
-      <Button
-        type="button"
-        className="justify-self-start"
-        disabled={!dirty || pending}
-        aria-busy={pending}
-        onClick={() => {
-          void save();
-        }}
-      >
-        {pending ? 'Menyimpan' : 'Simpan urutan'}
-      </Button>
+      <div className="flex flex-wrap gap-3">
+        <Button
+          type="button"
+          disabled={!dirty || stale || pending}
+          aria-busy={pending}
+          onClick={() => {
+            void save();
+          }}
+        >
+          {saving ? 'Menyimpan' : 'Simpan urutan'}
+        </Button>
+        {stale ? (
+          <Button type="button" variant="outline" disabled={pending} onClick={refresh}>
+            Muat urutan terbaru
+          </Button>
+        ) : null}
+      </div>
     </div>
   );
 }

@@ -626,14 +626,19 @@ export function createContentService({ uow, clock, siteUrl }: ContentServiceDeps
     reorder: async (
       actor: Actor,
       entity: ContentEntity,
-      ids: readonly string[],
+      items: readonly { id: string; version: number }[],
     ): Promise<number> => {
       if (entity === 'article') {
-        throw new ValidationError({ ids: ['Artikel diurutkan menurut tanggal terbit.'] });
+        throw new ValidationError({ items: ['Artikel diurutkan menurut tanggal terbit.'] });
       }
       const now = clock.now();
       return uow.mutate(actor, async (scope) => {
-        const moved = await setSortOrder(scope.tx, entity, ids, now);
+        const moved = await setSortOrder(scope.tx, entity, items, now);
+        if (moved === undefined) {
+          throw new ConflictError(
+            'Daftar ini sudah berubah di tempat lain. Muat urutan terbaru, lalu susun lagi.',
+          );
+        }
         scope.audit({ action: 'content.reorder', entity, metadata: { moved } });
         scope.invalidate(cacheTags.entity(entity));
         return moved;

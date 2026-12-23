@@ -13,7 +13,7 @@ export default defineConfig({
   reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: serverUrl('bawaan'),
-    trace: 'retain-on-failure',
+    trace: { mode: 'retain-on-failure', snapshots: false },
     locale: 'id-ID',
     ...(browserPath === undefined ? {} : { launchOptions: { executablePath: browserPath } }),
   },

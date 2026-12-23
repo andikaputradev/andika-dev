@@ -31,6 +31,7 @@ export const staticPublicPaths = [
   '/faq',
   '/kontak',
   '/kontak/terima-kasih',
+  '/hwpos',
   '/kebijakan-privasi',
   '/syarat-layanan',
   '/jasa/website-jawa-tengah',

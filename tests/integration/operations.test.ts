@@ -47,9 +47,11 @@ describe('redirect', () => {
     const created = await redirects.create(owner, rule('https://lama.test/Layanan/', '/jasa'));
     expect(created).toMatchObject({ fromPath: '/layanan', toPath: '/jasa', source: 'manual' });
     expect(app.tags).toContain('redirects');
-    await expect(redirects.create(owner, rule('/harga', '/jasa'))).rejects.toBeInstanceOf(
-      ValidationError,
-    );
+    for (const page of ['/harga', '/hwpos']) {
+      await expect(redirects.create(owner, rule(page, '/jasa'))).rejects.toBeInstanceOf(
+        ValidationError,
+      );
+    }
     await expect(redirects.create(owner, rule('/layanan', '/blog'))).rejects.toBeInstanceOf(
       ValidationError,
     );

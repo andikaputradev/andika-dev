@@ -4,17 +4,26 @@ import type { Database } from '@/server/db/database';
 import {
   faqs,
   portfolioProjects,
+  products,
   servicePackages,
   services,
   siteSettings,
 } from '@/server/db/schema';
-import { faqSeeds, packageSeeds, portfolioSeeds, serviceSeeds, settingSeeds } from './data';
+import {
+  faqSeeds,
+  packageSeeds,
+  portfolioSeeds,
+  productSeeds,
+  serviceSeeds,
+  settingSeeds,
+} from './data';
 
 export interface SeedSummary {
   services: number;
   packages: number;
   faqs: number;
   portfolioProjects: number;
+  products: number;
   settings: number;
 }
 
@@ -91,24 +100,42 @@ export async function runSeed(db: Database): Promise<SeedSummary> {
       await tx.insert(portfolioProjects).values(missingProjects);
     }
 
+    const existingProducts = await tx
+      .select({ slug: products.slug })
+      .from(products)
+      .where(
+        inArray(
+          products.slug,
+          productSeeds.map((seed) => seed.slug),
+        ),
+      );
+    const knownProductSlugs = new Set(existingProducts.map((row) => row.slug));
+    const missingProducts = productSeeds.filter((seed) => !knownProductSlugs.has(seed.slug));
+    if (missingProducts.length > 0) {
+      await tx.insert(products).values(missingProducts);
+    }
+
     await tx
       .insert(siteSettings)
       .values(settingSeeds.map((seed) => ({ key: seed.key, value: seed.value })))
       .onConflictDoNothing({ target: siteSettings.key });
   });
 
-  const [serviceCount, packageCount, faqCount, projectCount, settingCount] = await Promise.all([
-    db.select({ total: count() }).from(services),
-    db.select({ total: count() }).from(servicePackages),
-    db.select({ total: count() }).from(faqs),
-    db.select({ total: count() }).from(portfolioProjects),
-    db.select({ total: count() }).from(siteSettings),
-  ]);
+  const [serviceCount, packageCount, faqCount, projectCount, productCount, settingCount] =
+    await Promise.all([
+      db.select({ total: count() }).from(services),
+      db.select({ total: count() }).from(servicePackages),
+      db.select({ total: count() }).from(faqs),
+      db.select({ total: count() }).from(portfolioProjects),
+      db.select({ total: count() }).from(products),
+      db.select({ total: count() }).from(siteSettings),
+    ]);
   return {
     services: serviceCount[0]?.total ?? 0,
     packages: packageCount[0]?.total ?? 0,
     faqs: faqCount[0]?.total ?? 0,
     portfolioProjects: projectCount[0]?.total ?? 0,
+    products: productCount[0]?.total ?? 0,
     settings: settingCount[0]?.total ?? 0,
   };
 }

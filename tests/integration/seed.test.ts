@@ -5,11 +5,13 @@ import type { DatabaseHandle } from '../../src/server/db/database';
 import {
   faqs,
   portfolioProjects,
+  products,
   servicePackages,
   services,
   testimonials,
 } from '../../src/server/db/schema';
 import { runSeed } from '../../src/server/db/seed/run';
+import { createTestApp, owner } from './app';
 import { migratedDatabase } from './helpers';
 
 let handle: DatabaseHandle;
@@ -31,6 +33,7 @@ describe('seed', () => {
       packages: 19,
       faqs: 8,
       portfolioProjects: 3,
+      products: 1,
       settings: 2,
     });
     expect(second).toEqual(first);
@@ -64,6 +67,40 @@ describe('seed', () => {
         ),
       );
     expect(packages).toHaveLength(0);
+  });
+
+  it('menyimpan HW POS sebagai produk draf yang harganya belum diisi', async () => {
+    const rows = await handle.db.select().from(products);
+    expect(rows.map((row) => [row.slug, row.status, row.publishedAt, row.priceIdr])).toEqual([
+      ['hwpos', 'draft', null, null],
+    ]);
+  });
+
+  it('membuat HW POS siap terbit begitu harganya diisi', async () => {
+    const { content } = createTestApp(handle).services;
+    const [row] = await handle.db.select().from(products);
+    if (row === undefined) throw new Error('Produk seed tidak ada');
+    const { meta, input } = await content.detail('product', row.id);
+    const saved = await content.save(owner, {
+      entity: 'product',
+      id: row.id,
+      version: meta.version,
+      input: { ...input, priceIdr: 1_000 },
+      intent: { kind: 'publish' },
+    });
+    expect(saved.status).toBe('published');
+    await runSeed(handle.db);
+    const [after] = await handle.db.select().from(products);
+    expect(after?.priceIdr).toBe(1_000);
+  });
+
+  it('tidak memunculkan kembali produk yang dibuang ke sampah', async () => {
+    await handle.db
+      .update(products)
+      .set({ deletedAt: new Date() })
+      .where(eq(products.slug, 'hwpos'));
+    await runSeed(handle.db);
+    expect(await handle.db.select().from(products)).toHaveLength(1);
   });
 
   it('menyediakan layanan untuk setiap tujuan redirect situs lama', async () => {

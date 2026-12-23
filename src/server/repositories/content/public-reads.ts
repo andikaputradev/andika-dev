@@ -1,0 +1,71 @@
+import { toPublicContent, type PublicContents } from '@/features/content/public-content';
+import { publicPathFor, type ContentEntity } from '@/lib/routes';
+import type { DbExecutor } from '@/server/db/types';
+import type { Page, PageRequest } from '@/server/repositories/pagination';
+import {
+  indexableItems,
+  seoEntities,
+  visibleBySlug,
+  visiblePage,
+  type VisibleItem,
+} from './lifecycle';
+import { contentMappers } from './mappers';
+
+export type VisibleRecord<Entity extends ContentEntity> = VisibleItem & {
+  content: PublicContents[Entity];
+};
+
+export interface SitemapEntry {
+  path: string;
+  lastModified: Date;
+}
+
+async function withContent<Entity extends ContentEntity>(
+  db: DbExecutor,
+  entity: Entity,
+  item: VisibleItem,
+): Promise<VisibleRecord<Entity> | undefined> {
+  const content = await contentMappers[entity].load(db, item.id);
+  return content === undefined ? undefined : { ...item, content: toPublicContent[entity](content) };
+}
+
+/** @public Kontrak baca Fase 4, lihat docs/phase3/handoff.md */
+export async function listVisible<Entity extends ContentEntity>(
+  db: DbExecutor,
+  entity: Entity,
+  query: PageRequest & { now: Date },
+): Promise<Page<VisibleRecord<Entity>>> {
+  const page = await visiblePage(db, entity, query);
+  const records = await Promise.all(page.items.map((item) => withContent(db, entity, item)));
+  return { ...page, items: records.filter((record) => record !== undefined) };
+}
+
+/** @public Kontrak baca Fase 4, lihat docs/phase3/handoff.md */
+export async function findVisible<Entity extends ContentEntity>(
+  db: DbExecutor,
+  entity: Entity,
+  slug: string,
+  now: Date,
+): Promise<VisibleRecord<Entity> | undefined> {
+  const item = await visibleBySlug(db, entity, slug, now);
+  return item === undefined ? undefined : withContent(db, entity, item);
+}
+
+/** @public Kontrak baca Fase 4, lihat docs/phase3/handoff.md */
+export async function sitemapEntries(
+  db: DbExecutor,
+  siteUrl: string,
+  now: Date,
+): Promise<SitemapEntry[]> {
+  const entries: SitemapEntry[] = [];
+  for (const entity of seoEntities) {
+    if (publicPathFor(entity, 'contoh') === null) continue;
+    for (const { slug, updatedAt, canonicalUrl } of await indexableItems(db, entity, now)) {
+      const path = publicPathFor(entity, slug);
+      const canonicalElsewhere =
+        canonicalUrl !== null && canonicalUrl !== new URL(path ?? '/', siteUrl).toString();
+      if (path !== null && !canonicalElsewhere) entries.push({ path, lastModified: updatedAt });
+    }
+  }
+  return entries;
+}

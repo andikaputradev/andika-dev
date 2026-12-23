@@ -1,11 +1,18 @@
 import { pgEnum } from 'drizzle-orm/pg-core';
 
-export const contentStatus = pgEnum('content_status', ['draft', 'published', 'archived']);
+export const contentStatus = pgEnum('content_status', [
+  'draft',
+  'scheduled',
+  'published',
+  'archived',
+]);
 export const serviceCategory = pgEnum('service_category', [
   'website',
   'aplikasi_android',
   'upload_play_store',
   'joki_koding',
+  'keamanan_siber',
+  'web3_blockchain',
 ]);
 export const priceUnit = pgEnum('price_unit', [
   'per_project',
@@ -50,3 +57,13 @@ export const evidenceKind = pgEnum('evidence_kind', [
   'other',
 ]);
 export const articleType = pgEnum('article_type', ['artikel', 'pilar']);
+
+export const mediaResourceType = pgEnum('media_resource_type', ['image', 'video']);
+export const mediaIntentStatus = pgEnum('media_intent_status', [
+  'issued',
+  'consumed',
+  'failed',
+  'orphaned',
+]);
+export const redirectSource = pgEnum('redirect_source', ['manual', 'slug_change', 'import']);
+export const jobStatus = pgEnum('job_status', ['running', 'succeeded', 'failed']);

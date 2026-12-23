@@ -1,5 +1,7 @@
 node_modules
 .next
+.next-produksi
+e2e/.auth
 out
 coverage
 playwright-report
@@ -7,6 +9,7 @@ test-results
 *.tsbuildinfo
 next-env.d.ts
 sbom.cdx.json
+bundle-report.json
 .vercel
 .DS_Store
 .idea

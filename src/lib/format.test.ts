@@ -1,6 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
+  formatPercent,
   formatPriceLabel,
   formatRupiah,
   formatRupiahRange,
@@ -131,5 +132,12 @@ describe('formatPriceLabel', () => {
         }
       }),
     );
+  });
+});
+
+describe('formatPercent', () => {
+  it('memakai koma desimal dan paling banyak satu angka', () => {
+    expect(formatPercent(0.26)).toBe('0,3');
+    expect(formatPercent(70)).toBe('70');
   });
 });

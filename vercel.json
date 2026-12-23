@@ -3,5 +3,27 @@
   "framework": "nextjs",
   "regions": ["sin1"],
   "installCommand": "pnpm install --frozen-lockfile",
-  "buildCommand": "pnpm build"
+  "buildCommand": "pnpm build",
+  "crons": [
+    {
+      "path": "/api/cron/publish-due",
+      "schedule": "5 17 * * *"
+    },
+    {
+      "path": "/api/cron/purge-media",
+      "schedule": "10 18 * * *"
+    },
+    {
+      "path": "/api/cron/prune-intents",
+      "schedule": "40 18 * * *"
+    },
+    {
+      "path": "/api/cron/retention-leads",
+      "schedule": "10 19 * * *"
+    },
+    {
+      "path": "/api/cron/reconcile-media",
+      "schedule": "40 19 * * 0"
+    }
+  ]
 }

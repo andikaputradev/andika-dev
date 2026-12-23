@@ -1,9 +1,13 @@
 import 'server-only';
 import { env } from '@/config/env';
+import { createAuth } from '@/server/auth/auth';
+import { nextCacheInvalidator } from '@/server/cache/next-cache-invalidator';
 import { systemClock } from '@/server/clock';
+import { configFromEnv } from '@/server/config';
 import { createContainer, type Container } from '@/server/container';
 import { createDatabase } from '@/server/db/database';
 import { createLogger } from '@/server/logging/logger';
+import { createMediaStorage } from '@/server/media/create-storage';
 
 let cached: Container | undefined;
 
@@ -11,6 +15,7 @@ export function getContainer(): Container {
   if (cached !== undefined) {
     return cached;
   }
+  const config = configFromEnv(env);
   const logger = createLogger({
     level: env.LOG_LEVEL,
     environment: env.VERCEL_ENV ?? env.NODE_ENV,
@@ -21,6 +26,14 @@ export function getContainer(): Container {
       logger.error({ err: error }, 'Kesalahan pada pool database');
     },
   });
-  cached = createContainer({ db, clock: systemClock, logger });
+  cached = createContainer({
+    config,
+    db,
+    auth: createAuth({ db, secret: config.authSecret, baseUrl: config.authBaseUrl }),
+    clock: systemClock,
+    logger,
+    cache: nextCacheInvalidator,
+    storage: createMediaStorage(config, systemClock),
+  });
   return cached;
 }

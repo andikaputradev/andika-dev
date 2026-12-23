@@ -1,30 +1,46 @@
 import { z } from 'zod';
-import { containsForbiddenDash } from '@/lib/typography';
+import { requireThat, type PublishIssue } from '@/features/content/issues';
+import { deriveContent } from '@/features/content/rich-text/derive';
+import { richTextSchema } from '@/features/content/rich-text/schema';
+import { emptyDoc } from '@/features/content/rich-text/types';
+import { characterCount, optionalId, slugField, sortOrderField, text } from '@/lib/validation';
 
-export const slugSchema = z
-  .string()
-  .min(3, 'minimal 3 karakter')
-  .max(80, 'maksimal 80 karakter')
-  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'hanya huruf kecil, angka, dan tanda hubung');
+export const faqInputSchema = z
+  .object({
+    question: text(5, 300),
+    slug: slugField,
+    answer: richTextSchema('limited'),
+    groupLabel: text(2, 60),
+    serviceId: optionalId,
+    sortOrder: sortOrderField,
+  })
+  .superRefine((value, ctx) => {
+    const length = characterCount(deriveContent(value.answer).plainText);
+    if (length < 10 || length > 4000) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['answer'],
+        message: 'jawaban harus 10 sampai 4000 karakter',
+      });
+    }
+  });
 
-function plainText(min: number, max: number) {
-  return z
-    .string()
-    .trim()
-    .min(min, `minimal ${String(min)} karakter`)
-    .max(max, `maksimal ${String(max)} karakter`)
-    .refine((value) => !containsForbiddenDash(value), 'tidak boleh memuat em dash atau en dash');
+export type FaqInput = z.output<typeof faqInputSchema>;
+
+export const emptyFaq: FaqInput = {
+  question: '',
+  slug: '',
+  answer: emptyDoc,
+  groupLabel: 'Umum',
+  serviceId: null,
+  sortOrder: 0,
+};
+
+export function faqGate(input: FaqInput): PublishIssue[] {
+  return requireThat(
+    input.question.endsWith('?'),
+    'pertanyaan',
+    'question',
+    'Akhiri pertanyaan dengan tanda tanya.',
+  );
 }
-
-const contentStatusSchema = z.enum(['draft', 'published', 'archived']);
-
-export const faqInputSchema = z.object({
-  slug: slugSchema,
-  question: plainText(5, 300),
-  answer: plainText(10, 4000),
-  serviceId: z.uuid().nullable().default(null),
-  sortOrder: z.number().int().min(0).max(10_000).default(0),
-  status: contentStatusSchema.default('draft'),
-});
-
-export type FaqInput = z.infer<typeof faqInputSchema>;

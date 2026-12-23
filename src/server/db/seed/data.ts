@@ -1,9 +1,17 @@
-import type { faqs, portfolioProjects, servicePackages, services } from '@/server/db/schema';
+import { docFromText } from '@/features/content/rich-text/transform';
+import type {
+  faqs,
+  portfolioProjects,
+  products,
+  servicePackages,
+  services,
+} from '@/server/db/schema';
 
 type ServiceSeed = typeof services.$inferInsert;
 type PackageSeed = Omit<typeof servicePackages.$inferInsert, 'serviceId'> & { serviceSlug: string };
 type FaqSeed = typeof faqs.$inferInsert;
 type PortfolioSeed = typeof portfolioProjects.$inferInsert;
+type ProductSeed = typeof products.$inferInsert;
 
 const GUARANTEE = 'Garansi perbaikan 30 hari';
 
@@ -43,6 +51,47 @@ export const serviceSeeds: ServiceSeed[] = [
       'Bantuan koding untuk proyek pribadi dan bisnis: perbaikan bug, fitur, refactor, integrasi API, deploy, pairing, dan konsultasi. Tidak untuk karya yang dinilai secara akademik.',
     sortOrder: 4,
     status: 'published',
+  },
+  {
+    slug: 'keamanan-siber',
+    category: 'keamanan_siber',
+    name: 'Keamanan Siber Defensif',
+    summary:
+      'Tinjauan keamanan aplikasi web dan API, tinjauan kode, dan pengerasan konfigurasi dengan acuan OWASP. Hanya untuk sistem milik klien atau yang berizin tertulis.',
+    sortOrder: 5,
+    status: 'draft',
+  },
+  {
+    slug: 'web3-blockchain',
+    category: 'web3_blockchain',
+    name: 'Pengembangan Web3 dan Smart Contract',
+    summary:
+      'Smart contract Solidity, pengujian, integrasi dApp, dan tinjauan keamanan awal. Tidak menggantikan audit independen dan tidak mencakup nasihat investasi.',
+    sortOrder: 6,
+    status: 'draft',
+  },
+];
+
+const HWPOS_BODY = `HW POS adalah aplikasi kasir dan back office untuk toko. Versi 1.0.0 berjalan di Windows 10 dan 11 64-bit.
+
+Aplikasi memerlukan server HW POS, yaitu API dan basis data PostgreSQL, yang dipasang terpisah. Perangkat baru harus disetujui di server sebelum dapat dipakai.
+
+Saat internet putus, penjualan tetap dicatat di perangkat lalu dikirim ketika sambungan kembali.
+
+Batas versi 1.0.0: pemasang belum bertanda tangan digital, dan versi Android belum tersedia. Pemasangan penuh di komputer bersih, sambungan dari PC kasir kedua, serta printer Epson TM-T88IV dan Blueprint BP-R80WD belum diuji.`;
+
+export const productSeeds: ProductSeed[] = [
+  {
+    slug: 'hwpos',
+    name: 'HW POS',
+    summary:
+      'Aplikasi kasir dan back office untuk toko di Windows 10 dan 11. Penjualan tetap tercatat saat internet putus. Memerlukan server HW POS yang dipasang terpisah.',
+    bodyJson: docFromText(HWPOS_BODY),
+    seoTitle: 'HW POS: Aplikasi Kasir dan Back Office Toko untuk Windows',
+    seoDescription:
+      'HW POS mencatat penjualan, stok, dan pembelian toko di Windows 10 dan 11, tetap berjalan saat internet putus. Lihat fitur, kebutuhan server, dan batas versinya.',
+    sortOrder: 1,
+    status: 'draft',
   },
 ];
 

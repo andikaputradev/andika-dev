@@ -9,6 +9,7 @@ import { createContainer } from '../../src/server/container';
 import type { DatabaseHandle } from '../../src/server/db/database';
 import { createLogger } from '../../src/server/logging/logger';
 import { createFakeStorage, type FakeMediaStorage } from '../../src/server/media/fake-storage';
+import { createFakeIntegrations } from './fake-integrations';
 
 export const testConfig: AppConfig = {
   authSecret: 'uji-integrasi-rahasia-auth-0123456789',
@@ -71,6 +72,7 @@ export function createTestApp(
     directory: options.mediaDirectory ?? mkdtempSync(join(tmpdir(), 'andikadev-uji-')),
   });
   const storage = options.wrapStorage?.(base) ?? base;
+  const fakes = createFakeIntegrations();
   const container = createContainer({
     config: {
       ...testConfig,
@@ -86,8 +88,9 @@ export function createTestApp(
     logger: createLogger({ level: 'silent' }),
     cache: { invalidate: (names) => tags.push(...names) },
     storage,
+    integrations: fakes.integrations,
   });
-  return { clock, tags, storage, container, services: container.services };
+  return { clock, tags, storage, fakes, container, services: container.services };
 }
 
 export type TestApp = ReturnType<typeof createTestApp>;

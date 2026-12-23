@@ -54,6 +54,8 @@ const labels: Readonly<Record<string, string>> = {
   publicationPermission: 'Izin publikasi',
   permissionDate: 'Tanggal izin publikasi',
   permissionNote: 'Catatan izin publikasi',
+  headline: 'Judul halaman',
+  kind: 'Jenis halaman',
   type: 'Jenis artikel',
   excerpt: 'Kutipan',
   categoryId: 'Kategori',

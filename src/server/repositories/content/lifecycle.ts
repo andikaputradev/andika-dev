@@ -16,11 +16,12 @@ import {
   type SQL,
 } from 'drizzle-orm';
 import { unionAll, type AnyPgColumn, type PgTable } from 'drizzle-orm/pg-core';
-import type { ContentStatus, ListSort } from '@/features/content/entities';
+import { entityInfo, type ContentStatus, type ListSort } from '@/features/content/entities';
 import { contentEntities, type ContentEntity } from '@/lib/routes';
 import {
   articles,
   faqs,
+  pages,
   portfolioProjects,
   products,
   servicePackages,
@@ -80,6 +81,13 @@ const tables: Record<ContentEntity, EntityTable> = {
     slug: faqs.slug,
     body: faqs.answerJson,
     note: faqs.groupLabel,
+  },
+  page: {
+    table: pages,
+    title: pages.title,
+    slug: pages.slug,
+    body: pages.bodyJson,
+    note: pages.kind,
   },
 };
 
@@ -141,9 +149,9 @@ export type VisibleItem = Pick<RecordMeta, 'id' | 'title' | 'slug' | 'updatedAt'
 
 const visibleOrder = (entity: ContentEntity): SQL[] => {
   const table = tableOf(entity);
-  return entity === 'article'
-    ? [desc(table.publishedAt), desc(table.id)]
-    : [asc(table.sortOrder), desc(table.publishedAt), desc(table.id)];
+  return entityInfo[entity].ordered
+    ? [asc(table.sortOrder), desc(table.publishedAt), desc(table.id)]
+    : [desc(table.publishedAt), desc(table.id)];
 };
 
 function visibleColumns(entity: ContentEntity) {
@@ -257,7 +265,7 @@ function sortColumn(entity: ContentEntity, sort: ListSort): SQL | AnyPgColumn {
     case 'published':
       return table.publishedAt;
     case 'order':
-      return entity === 'article' ? table.updatedAt : table.sortOrder;
+      return entityInfo[entity].ordered ? table.sortOrder : table.updatedAt;
     case 'updated':
       return table.updatedAt;
   }
@@ -291,10 +299,9 @@ export async function listContent(
       db
         .select({
           ...metaColumns(entity),
-          sortOrder:
-            entity === 'article'
-              ? sql<number | null>`null::integer`
-              : sql<number | null>`${table.sortOrder}`,
+          sortOrder: entityInfo[entity].ordered
+            ? sql<number | null>`${table.sortOrder}`
+            : sql<number | null>`null::integer`,
           note: note === null ? sql<string | null>`null::text` : sql<string | null>`${note}::text`,
         })
         .from(table)
@@ -667,7 +674,7 @@ export async function publicTargets(
   return found;
 }
 
-export const seoEntities = ['service', 'product', 'project', 'article'] as const;
+export const seoEntities = ['service', 'product', 'project', 'article', 'page'] as const;
 
 export async function duplicateFacts(
   db: DbExecutor,

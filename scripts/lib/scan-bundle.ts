@@ -9,6 +9,10 @@ const secretNames = [
   'DATABASE_URL',
   'DATABASE_URL_UNPOOLED',
   'SENTRY_AUTH_TOKEN',
+  'IP_HASH_SECRET',
+  'TURNSTILE_SECRET_KEY',
+  'RESEND_API_KEY',
+  'TELEGRAM_BOT_TOKEN',
 ] as const;
 
 const patterns: readonly { label: string; pattern: RegExp }[] = [

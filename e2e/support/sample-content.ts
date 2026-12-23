@@ -5,6 +5,7 @@ import { emptyArticle } from '../../src/features/articles/schemas';
 import type { RichTextDoc } from '../../src/features/content/rich-text/types';
 import { docFromText } from '../../src/features/content/rich-text/transform';
 import { emptyFaq } from '../../src/features/faq/schemas';
+import { emptyPage } from '../../src/features/pages/schemas';
 import { emptyProduct } from '../../src/features/products/schemas';
 import { emptyProject } from '../../src/features/projects/schemas';
 import { emptyPackage } from '../../src/features/services/empty-package';
@@ -169,6 +170,17 @@ export async function createSampleContent(handle: DatabaseHandle): Promise<void>
         question: 'Apakah ini contoh pertanyaan?',
         slug: 'apakah-ini-contoh-pertanyaan',
         answer: docFromText('Ya, ini jawaban contoh.'),
+      },
+      true,
+    ),
+    page: await save(
+      'page',
+      {
+        ...emptyPage,
+        ...seo,
+        title: 'Contoh Halaman',
+        slug: 'contoh-halaman',
+        body: docFromText('Isi halaman contoh pada basis data uji lokal.'),
       },
       true,
     ),

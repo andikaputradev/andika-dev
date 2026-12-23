@@ -11,6 +11,7 @@ import { requireOwner } from '@/server/auth/session';
 import {
   BrandSection,
   ContactSection,
+  PublicationSection,
   SeoDefaultsSection,
   SocialSection,
   TemplatesSection,
@@ -60,6 +61,10 @@ async function renderSection(key: SettingKey): Promise<ReactNode> {
           videoEnabled={config.media.videoEnabled}
         />
       );
+    }
+    case 'publication': {
+      const { value, version } = entries.publication;
+      return <PublicationSection initial={value} version={version} revisions={revisions} />;
     }
   }
 }

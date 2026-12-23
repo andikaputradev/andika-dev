@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import { articleInputSchema, type ArticleInput } from '@/features/articles/schemas';
 import { faqInputSchema, type FaqInput } from '@/features/faq/schemas';
+import { pageInputSchema, type PageInput } from '@/features/pages/schemas';
 import { productInputSchema, type ProductInput } from '@/features/products/schemas';
 import { projectInputSchema, type ProjectInput } from '@/features/projects/schemas';
 import { serviceInputSchema, type ServiceInput } from '@/features/services/schemas';
@@ -13,6 +14,7 @@ export interface ContentInputs {
   article: ArticleInput;
   testimonial: TestimonialInput;
   faq: FaqInput;
+  page: PageInput;
 }
 
 export const contentInputSchemas: {
@@ -24,4 +26,5 @@ export const contentInputSchemas: {
   article: articleInputSchema,
   testimonial: testimonialInputSchema,
   faq: faqInputSchema,
+  page: pageInputSchema,
 };

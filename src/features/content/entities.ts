@@ -10,6 +10,7 @@ export interface EntityInfo {
   revisioned: boolean;
   hasSlug: boolean;
   hasSeo: boolean;
+  ordered: boolean;
 }
 
 export const entityInfo: Record<ContentEntity, EntityInfo> = {
@@ -21,6 +22,7 @@ export const entityInfo: Record<ContentEntity, EntityInfo> = {
     revisioned: true,
     hasSlug: true,
     hasSeo: true,
+    ordered: true,
   },
   product: {
     label: 'Produk',
@@ -30,6 +32,7 @@ export const entityInfo: Record<ContentEntity, EntityInfo> = {
     revisioned: false,
     hasSlug: true,
     hasSeo: true,
+    ordered: true,
   },
   project: {
     label: 'Proyek',
@@ -39,6 +42,7 @@ export const entityInfo: Record<ContentEntity, EntityInfo> = {
     revisioned: true,
     hasSlug: true,
     hasSeo: true,
+    ordered: true,
   },
   article: {
     label: 'Artikel',
@@ -48,6 +52,7 @@ export const entityInfo: Record<ContentEntity, EntityInfo> = {
     revisioned: true,
     hasSlug: true,
     hasSeo: true,
+    ordered: false,
   },
   testimonial: {
     label: 'Testimoni',
@@ -57,6 +62,7 @@ export const entityInfo: Record<ContentEntity, EntityInfo> = {
     revisioned: false,
     hasSlug: false,
     hasSeo: false,
+    ordered: true,
   },
   faq: {
     label: 'FAQ',
@@ -66,6 +72,17 @@ export const entityInfo: Record<ContentEntity, EntityInfo> = {
     revisioned: false,
     hasSlug: true,
     hasSeo: false,
+    ordered: true,
+  },
+  page: {
+    label: 'Halaman',
+    plural: 'Halaman',
+    adminPath: '/admin/halaman',
+    titleLabel: 'Judul',
+    revisioned: true,
+    hasSlug: true,
+    hasSeo: true,
+    ordered: false,
   },
 };
 

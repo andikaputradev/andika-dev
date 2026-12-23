@@ -55,7 +55,7 @@ function ServicePreview({ input, context }: PreviewProps<'service'>) {
   return (
     <>
       <p className="text-ink-muted">{serviceCategoryLabels[input.category]}</p>
-      <h1 className="type-display">{input.name}</h1>
+      <h1 className="type-display">{input.headline ?? input.name}</h1>
       <Paragraphs text={input.summary} />
       <Prose>
         <RichText doc={input.body} context={context} />
@@ -220,6 +220,17 @@ function FaqPreview({ input, context }: PreviewProps<'faq'>) {
   );
 }
 
+function PagePreview({ input, context }: PreviewProps<'page'>) {
+  return (
+    <>
+      <h1 className="type-display">{input.title}</h1>
+      <Prose>
+        <RichText doc={input.body} context={context} />
+      </Prose>
+    </>
+  );
+}
+
 export type PreviewItem = {
   [Entity in ContentEntity]: { entity: Entity; input: ContentInputs[Entity] };
 }[ContentEntity];
@@ -241,5 +252,7 @@ export function PreviewContent({
       return <TestimonialPreview input={item.input} context={context} />;
     case 'faq':
       return <FaqPreview input={item.input} context={context} />;
+    case 'page':
+      return <PagePreview input={item.input} context={context} />;
   }
 }

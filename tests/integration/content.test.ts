@@ -2,6 +2,7 @@ import type { Pool } from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { emptyArticle, type ArticleInput } from '../../src/features/articles/schemas';
 import { emptyFaq } from '../../src/features/faq/schemas';
+import { emptyPage, type PageInput } from '../../src/features/pages/schemas';
 import { emptyProject } from '../../src/features/projects/schemas';
 import { emptyPackage } from '../../src/features/services/empty-package';
 import { emptyService, type ServiceInput } from '../../src/features/services/schemas';
@@ -33,7 +34,7 @@ afterAll(async () => {
 
 beforeEach(async () => {
   await pool.query(
-    'truncate table media_usages, portfolio_gallery, article_tag_links, articles, article_categories, article_tags, testimonials, portfolio_projects, faqs, products, service_packages, services, media, media_upload_intents, redirects, content_revisions, site_settings restart identity cascade',
+    'truncate table pages, media_usages, portfolio_gallery, article_tag_links, articles, article_categories, article_tags, testimonials, portfolio_projects, faqs, products, service_packages, services, media, media_upload_intents, redirects, content_revisions, site_settings restart identity cascade',
   );
   app = createTestApp(handle);
   const category = await app.services.taxonomy.saveCategory(owner, null, {
@@ -875,5 +876,89 @@ describe('kontrak baca publik', () => {
     await publish('tanpa-indeks', { noindex: true });
     const entries = await sitemapEntries(handle.db, 'https://andikadev.test', app.clock.now());
     expect(entries.map((entry) => entry.path)).toEqual(['/blog/biasa', '/blog/canonical-sendiri']);
+  });
+});
+
+describe('halaman statis', () => {
+  const page = (patch: Partial<PageInput> = {}): PageInput => ({
+    ...emptyPage,
+    ...seo,
+    title: 'Tentang Andika Putra Dev',
+    slug: 'tentang',
+    kind: 'about',
+    body: docFromText('Andika Putra Dev melayani seluruh Indonesia secara daring.'),
+    ...patch,
+  });
+  const create = (input: PageInput, kind: 'save' | 'publish') =>
+    app.services.content.save(owner, {
+      entity: 'page',
+      id: null,
+      version: null,
+      input,
+      intent: { kind },
+    });
+
+  it('terbit di akar situs, masuk sitemap, dan menyimpan riwayat versi', async () => {
+    const { id, version } = await create(page(), 'publish');
+    const now = app.clock.now();
+    expect((await findVisible(handle.db, 'page', 'tentang', now))?.content).toMatchObject({
+      kind: 'about',
+      title: 'Tentang Andika Putra Dev',
+    });
+    expect(
+      (await sitemapEntries(handle.db, 'https://andikadev.test', now)).map(({ path }) => path),
+    ).toEqual(['/tentang']);
+    await app.services.content.save(owner, {
+      entity: 'page',
+      id,
+      version,
+      input: page({ slug: 'tentang-kami' }),
+      intent: { kind: 'save' },
+    });
+    const detail = await app.services.content.detail('page', id);
+    expect(detail.revisions.length).toBeGreaterThan(0);
+    const redirects = await pool.query<{ from_path: string; to_path: string }>(
+      'select from_path, to_path from redirects',
+    );
+    expect(redirects.rows).toEqual([{ from_path: '/tentang', to_path: '/tentang-kami' }]);
+  });
+
+  it('menahan halaman tanpa isi dan alamat yang dipakai rute bawaan', async () => {
+    expect(
+      Object.keys(await fieldErrors(create(page({ body: emptyPage.body }), 'publish'))),
+    ).toEqual(['body']);
+    expect(await fieldErrors(create(page({ slug: 'harga' }), 'save'))).toEqual({
+      slug: ['alamat ini dipakai halaman bawaan'],
+    });
+  });
+
+  it('memeriksa tautan internal ke halaman statis terhadap basis data', async () => {
+    const linked = (href: string) =>
+      page({
+        slug: 'cara-kerja',
+        body: {
+          type: 'doc',
+          content: [
+            {
+              type: 'paragraph',
+              content: [
+                { type: 'text', text: 'kebijakan', marks: [{ type: 'link', attrs: { href } }] },
+              ],
+            },
+          ],
+        },
+      });
+    const broken = await app.services.content.check('page', null, linked('/kebijakan-privasi'));
+    expect(broken.map((issue) => issue.id)).toContain('tautan-rusak');
+    await create(page({ slug: 'kebijakan-privasi', kind: 'privacy' }), 'publish');
+    const fixed = await app.services.content.check('page', null, linked('/kebijakan-privasi'));
+    expect(fixed.map((issue) => issue.id)).not.toContain('tautan-rusak');
+  });
+
+  it('tidak menerima urutan manual', async () => {
+    const { id, version } = await create(page(), 'save');
+    expect(
+      await fieldErrors(app.services.content.reorder(owner, 'page', [{ id, version }])),
+    ).toHaveProperty('items');
   });
 });

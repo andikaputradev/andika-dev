@@ -40,6 +40,29 @@ export const serverEnvShape = {
   MEDIA_UPLOADS_ENABLED: flag.default('true').transform(isTrue),
   CRON_SECRET: secret,
   PREVIEW_TOKEN_SECRET: secret,
+  IP_HASH_SECRET: secret.optional(),
+  TURNSTILE_SITE_KEY: z.string().min(10, 'minimal 10 karakter').optional(),
+  TURNSTILE_SECRET_KEY: z.string().min(16, 'minimal 16 karakter').optional(),
+  RESEND_API_KEY: z.string().min(16, 'minimal 16 karakter').optional(),
+  LEAD_NOTIFY_EMAIL_TO: z.email().optional(),
+  LEAD_NOTIFY_EMAIL_FROM: z.email().optional(),
+  TELEGRAM_BOT_TOKEN: z
+    .string()
+    .regex(/^\d+:[\w-]{20,}$/, 'harus berformat angka:token')
+    .optional(),
+  TELEGRAM_CHAT_ID: z
+    .string()
+    .regex(/^(?:-?\d+|@\w+)$/, 'harus berupa angka atau @nama_kanal')
+    .optional(),
+  INDEXNOW_KEY: z
+    .string()
+    .regex(/^[A-Za-z0-9-]{8,128}$/, '8 sampai 128 huruf, angka, atau tanda hubung')
+    .optional(),
+  ANALYTICS_MODE: z.enum(['first-party', 'ga4']).default('first-party'),
+  GA4_MEASUREMENT_ID: z
+    .string()
+    .regex(/^G-[A-Z0-9]{4,20}$/, 'harus berformat G-XXXXXXX')
+    .optional(),
   SENTRY_DSN: z.url().optional(),
   SENTRY_AUTH_TOKEN: z.string().min(1).optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
@@ -51,6 +74,35 @@ export const serverEnvShape = {
 export const serverEnvSchema = z.object(serverEnvShape);
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
+
+const leadFormVariables = [
+  'TURNSTILE_SITE_KEY',
+  'TURNSTILE_SECRET_KEY',
+  'RESEND_API_KEY',
+  'LEAD_NOTIFY_EMAIL_TO',
+  'LEAD_NOTIFY_EMAIL_FROM',
+  'IP_HASH_SECRET',
+] as const;
+
+const integrationGroups = [
+  {
+    names: ['TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET_KEY'],
+    label: 'TURNSTILE_SITE_KEY dan TURNSTILE_SECRET_KEY',
+  },
+  {
+    names: ['RESEND_API_KEY', 'LEAD_NOTIFY_EMAIL_TO', 'LEAD_NOTIFY_EMAIL_FROM'],
+    label: 'RESEND_API_KEY, LEAD_NOTIFY_EMAIL_TO, dan LEAD_NOTIFY_EMAIL_FROM',
+  },
+  {
+    names: ['TELEGRAM_BOT_TOKEN', 'TELEGRAM_CHAT_ID'],
+    label: 'TELEGRAM_BOT_TOKEN dan TELEGRAM_CHAT_ID',
+  },
+] as const;
+
+type IntegrationVariable =
+  | (typeof leadFormVariables)[number]
+  | (typeof integrationGroups)[number]['names'][number]
+  | 'GA4_MEASUREMENT_ID';
 
 export function findEnvInvariantViolations(
   env: Pick<
@@ -65,7 +117,10 @@ export function findEnvInvariantViolations(
     | 'BETTER_AUTH_SECRET'
     | 'CRON_SECRET'
     | 'PREVIEW_TOKEN_SECRET'
-  > & { NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME?: string | undefined },
+    | 'ANALYTICS_MODE'
+  > & { NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME?: string | undefined } & Partial<
+      Pick<ServerEnv, IntegrationVariable>
+    >,
 ): string[] {
   const violations: string[] = [];
   const deployed = env.VERCEL_ENV === 'preview' || env.VERCEL_ENV === 'production';
@@ -80,11 +135,29 @@ export function findEnvInvariantViolations(
   if (env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME !== env.CLOUDINARY_CLOUD_NAME) {
     violations.push('NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME harus sama dengan CLOUDINARY_CLOUD_NAME');
   }
-  const secrets = [env.BETTER_AUTH_SECRET, env.CRON_SECRET, env.PREVIEW_TOKEN_SECRET];
+  const secrets = [
+    env.BETTER_AUTH_SECRET,
+    env.CRON_SECRET,
+    env.PREVIEW_TOKEN_SECRET,
+    env.IP_HASH_SECRET,
+  ].filter((value) => value !== undefined);
   if (new Set(secrets).size !== secrets.length) {
     violations.push(
-      'BETTER_AUTH_SECRET, CRON_SECRET, dan PREVIEW_TOKEN_SECRET harus berbeda satu sama lain',
+      'BETTER_AUTH_SECRET, CRON_SECRET, PREVIEW_TOKEN_SECRET, dan IP_HASH_SECRET harus berbeda satu sama lain',
     );
+  }
+  for (const { names, label } of integrationGroups) {
+    const filled = names.filter((name) => env[name] !== undefined).length;
+    if (filled > 0 && filled < names.length) violations.push(`${label} harus diisi bersama`);
+  }
+  if ((env.ANALYTICS_MODE === 'ga4') !== (env.GA4_MEASUREMENT_ID !== undefined)) {
+    violations.push('GA4_MEASUREMENT_ID diisi hanya dan selalu bersama ANALYTICS_MODE=ga4');
+  }
+  if (env.SITE_STAGE === 'live' && env.VERCEL_ENV === 'production') {
+    const missing = leadFormVariables.filter((name) => env[name] === undefined);
+    if (missing.length > 0) {
+      violations.push(`SITE_STAGE=live di produksi memerlukan ${missing.join(', ')}`);
+    }
   }
   if (
     env.SITE_INDEXING === 'enabled' &&

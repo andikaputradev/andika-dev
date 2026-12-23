@@ -67,3 +67,14 @@ export const mediaIntentStatus = pgEnum('media_intent_status', [
 ]);
 export const redirectSource = pgEnum('redirect_source', ['manual', 'slug_change', 'import']);
 export const jobStatus = pgEnum('job_status', ['running', 'succeeded', 'failed']);
+export const pageKind = pgEnum('page_kind', [
+  'about',
+  'privacy',
+  'terms',
+  'accessibility',
+  'other',
+]);
+export const outboxChannel = pgEnum('outbox_channel', ['email', 'telegram']);
+export const outboxStatus = pgEnum('outbox_status', ['pending', 'sent', 'failed']);
+export const webVitalMetric = pgEnum('web_vital_metric', ['LCP', 'INP', 'CLS']);
+export const webVitalRating = pgEnum('web_vital_rating', ['good', 'needs_improvement', 'poor']);

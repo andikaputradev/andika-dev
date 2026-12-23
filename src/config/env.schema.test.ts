@@ -15,6 +15,18 @@ const valid = {
   PREVIEW_TOKEN_SECRET: 'p'.repeat(32),
 };
 
+const integrations = {
+  TURNSTILE_SITE_KEY: '1x00000000000000000000AA',
+  TURNSTILE_SECRET_KEY: '1x0000000000000000000000000000000AA',
+  RESEND_API_KEY: 're_contoh_uji_bukan_kunci',
+  LEAD_NOTIFY_EMAIL_TO: 'pemilik@example.com',
+  LEAD_NOTIFY_EMAIL_FROM: 'situs@example.com',
+  TELEGRAM_BOT_TOKEN: `123456:${'t'.repeat(35)}`,
+  TELEGRAM_CHAT_ID: '-1001234567890',
+  INDEXNOW_KEY: 'kunci-uji-12345678',
+  IP_HASH_SECRET: 'i'.repeat(32),
+};
+
 describe('serverEnvSchema', () => {
   it('menerima konfigurasi valid dan memakai bawaan aman', () => {
     const parsed = serverEnvSchema.parse(valid);
@@ -41,8 +53,31 @@ describe('serverEnvSchema', () => {
     expect(serverEnvSchema.safeParse(rest).success).toBe(false);
   });
 
-  it.each(['CRON_SECRET', 'PREVIEW_TOKEN_SECRET'])('menolak %s di bawah 32 byte', (key) => {
-    expect(serverEnvSchema.safeParse({ ...valid, [key]: 'x'.repeat(31) }).success).toBe(false);
+  it.each(['CRON_SECRET', 'PREVIEW_TOKEN_SECRET', 'IP_HASH_SECRET'])(
+    'menolak %s di bawah 32 byte',
+    (key) => {
+      expect(serverEnvSchema.safeParse({ ...valid, [key]: 'x'.repeat(31) }).success).toBe(false);
+    },
+  );
+
+  it('menjadikan integrasi Fase 4 opsional dengan analitik pihak pertama sebagai bawaan', () => {
+    const parsed = serverEnvSchema.parse(valid);
+    expect(parsed.ANALYTICS_MODE).toBe('first-party');
+    expect(parsed.TURNSTILE_SECRET_KEY).toBeUndefined();
+    expect(serverEnvSchema.safeParse({ ...valid, ...integrations }).success).toBe(true);
+  });
+
+  it.each([
+    ['INDEXNOW_KEY', 'pendek'],
+    ['INDEXNOW_KEY', 'x'.repeat(129)],
+    ['INDEXNOW_KEY', 'kunci/dengan/garis-miring'],
+    ['LEAD_NOTIFY_EMAIL_TO', 'bukan-email'],
+    ['TELEGRAM_BOT_TOKEN', 'bukan-token'],
+    ['TELEGRAM_CHAT_ID', 'nama percakapan'],
+    ['GA4_MEASUREMENT_ID', 'UA-123'],
+    ['ANALYTICS_MODE', 'plausible'],
+  ])('menolak %s bernilai %s', (key, value) => {
+    expect(serverEnvSchema.safeParse({ ...valid, [key]: value }).success).toBe(false);
   });
 });
 
@@ -54,6 +89,7 @@ describe('findEnvInvariantViolations', () => {
     VERCEL_ENV: undefined,
     MEDIA_DRIVER: 'cloudinary' as const,
     NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME: valid.CLOUDINARY_CLOUD_NAME,
+    ANALYTICS_MODE: 'first-party' as const,
   };
 
   const fake = {
@@ -106,11 +142,55 @@ describe('findEnvInvariantViolations', () => {
   it('mengizinkan indeks aktif pada produksi bertahap live', () => {
     const violations = findEnvInvariantViolations({
       ...base,
+      ...integrations,
       SITE_INDEXING: 'enabled',
       SITE_STAGE: 'live',
       VERCEL_ENV: 'production',
     });
     expect(violations).toHaveLength(0);
+  });
+
+  it('menahan peluncuran bila formulir kontak belum dapat menerima leads dengan aman', () => {
+    const violations = findEnvInvariantViolations({
+      ...base,
+      SITE_STAGE: 'live',
+      VERCEL_ENV: 'production',
+    });
+    expect(violations).toEqual([
+      'SITE_STAGE=live di produksi memerlukan TURNSTILE_SITE_KEY, TURNSTILE_SECRET_KEY, RESEND_API_KEY, LEAD_NOTIFY_EMAIL_TO, LEAD_NOTIFY_EMAIL_FROM, IP_HASH_SECRET',
+    ]);
+  });
+
+  it.each([
+    ['TURNSTILE_SITE_KEY', 'TURNSTILE_SITE_KEY dan TURNSTILE_SECRET_KEY harus diisi bersama'],
+    [
+      'RESEND_API_KEY',
+      'RESEND_API_KEY, LEAD_NOTIFY_EMAIL_TO, dan LEAD_NOTIFY_EMAIL_FROM harus diisi bersama',
+    ],
+    ['TELEGRAM_CHAT_ID', 'TELEGRAM_BOT_TOKEN dan TELEGRAM_CHAT_ID harus diisi bersama'],
+  ] as const)('menolak %s yang diisi sendirian', (key, message) => {
+    expect(findEnvInvariantViolations({ ...base, [key]: integrations[key] })).toEqual([message]);
+  });
+
+  it('mengikat pengukuran GA4 dengan modenya', () => {
+    const message = 'GA4_MEASUREMENT_ID diisi hanya dan selalu bersama ANALYTICS_MODE=ga4';
+    expect(findEnvInvariantViolations({ ...base, ANALYTICS_MODE: 'ga4' })).toEqual([message]);
+    expect(findEnvInvariantViolations({ ...base, GA4_MEASUREMENT_ID: 'G-ABC12345' })).toEqual([
+      message,
+    ]);
+    expect(
+      findEnvInvariantViolations({
+        ...base,
+        ANALYTICS_MODE: 'ga4',
+        GA4_MEASUREMENT_ID: 'G-ABC12345',
+      }),
+    ).toEqual([]);
+  });
+
+  it('menolak rahasia hash IP yang sama dengan rahasia lain', () => {
+    expect(findEnvInvariantViolations({ ...base, IP_HASH_SECRET: base.CRON_SECRET })).toHaveLength(
+      1,
+    );
   });
 
   it('mewajibkan tahap live bila indeks aktif', () => {

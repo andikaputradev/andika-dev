@@ -81,6 +81,7 @@ export const toPublicContent: {
   product: same,
   article: same,
   faq: same,
+  page: same,
   testimonial: publicTestimonial,
   project: publicProject,
 };

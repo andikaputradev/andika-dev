@@ -630,8 +630,10 @@ export function createContentService({ uow, clock, siteUrl }: ContentServiceDeps
       entity: ContentEntity,
       items: readonly { id: string; version: number }[],
     ): Promise<number> => {
-      if (entity === 'article') {
-        throw new ValidationError({ items: ['Artikel diurutkan menurut tanggal terbit.'] });
+      if (!entityInfo[entity].ordered) {
+        throw new ValidationError({
+          items: [`${entityInfo[entity].label} tidak memakai urutan manual.`],
+        });
       }
       const now = clock.now();
       return uow.mutate(actor, async (scope) => {

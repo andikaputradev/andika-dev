@@ -7,6 +7,7 @@ export const contentEntities = [
   'article',
   'testimonial',
   'faq',
+  'page',
 ] as const;
 
 export type ContentEntity = (typeof contentEntities)[number];
@@ -18,6 +19,7 @@ const detailPrefixes: Record<ContentEntity, string | null> = {
   article: '/blog',
   testimonial: null,
   faq: null,
+  page: '',
 };
 
 export const staticPublicPaths = [
@@ -27,15 +29,24 @@ export const staticPublicPaths = [
   '/portofolio',
   '/blog',
   '/testimoni',
-  '/tentang',
   '/faq',
   '/kontak',
   '/kontak/terima-kasih',
   '/hwpos',
-  '/kebijakan-privasi',
-  '/syarat-layanan',
   '/jasa/website-jawa-tengah',
 ] as const;
+
+const reservedRootSlugs: ReadonlySet<string> = new Set([
+  'admin',
+  'api',
+  'brand',
+  'design',
+  ...staticPublicPaths.map((path) => path.split('/')[1] ?? ''),
+]);
+
+export function isReservedRootSlug(slug: string): boolean {
+  return reservedRootSlugs.has(slug);
+}
 
 export function publicPathFor(entity: ContentEntity, slug: string): string | null {
   const prefix = detailPrefixes[entity];
@@ -47,7 +58,9 @@ export function parseDetailPath(path: string): { entity: ContentEntity; slug: st
     const prefix = detailPrefixes[entity];
     if (prefix !== null && path.startsWith(`${prefix}/`)) {
       const slug = path.slice(prefix.length + 1);
-      if (SLUG_PATTERN.test(slug)) return { entity, slug };
+      if (SLUG_PATTERN.test(slug) && !(entity === 'page' && isReservedRootSlug(slug))) {
+        return { entity, slug };
+      }
     }
   }
   return undefined;

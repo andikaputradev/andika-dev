@@ -5,6 +5,7 @@ import type { AppConfig } from '@/server/config';
 import type { Database } from '@/server/db/database';
 import type { AppLogger } from '@/server/logging/logger';
 import type { CacheInvalidator } from '@/server/ports/cache-invalidator';
+import type { Integrations } from '@/server/ports/integrations';
 import type { MediaStorage } from '@/server/ports/media-storage';
 import { createHealthRepository } from '@/server/repositories/health-repository';
 import { createAuditService } from '@/server/services/audit-service';
@@ -30,10 +31,11 @@ export interface ContainerDeps {
   logger: AppLogger;
   cache: CacheInvalidator;
   storage: MediaStorage;
+  integrations: Integrations;
 }
 
 export function createContainer(deps: ContainerDeps) {
-  const { config, db, auth, clock, logger, cache, storage } = deps;
+  const { config, db, auth, clock, logger, cache, storage, integrations } = deps;
   const { namespace, videoEnabled, uploadsEnabled } = config.media;
   const uow = createUnitOfWork(db, cache);
   const content = createContentService({ uow, clock, siteUrl: config.siteUrl });
@@ -43,6 +45,7 @@ export function createContainer(deps: ContainerDeps) {
     clock,
     logger,
     storage,
+    integrations,
     rateLimiter: createDatabaseRateLimiter(db, clock),
     services: {
       audit: createAuditService(db),

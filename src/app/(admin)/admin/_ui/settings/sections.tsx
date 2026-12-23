@@ -1,9 +1,16 @@
 'use client';
 
-import { optionsOf, SelectField, TextAreaField, TextField } from '@/components/admin/fields';
+import {
+  CheckboxField,
+  NumberField,
+  optionsOf,
+  SelectField,
+  TextAreaField,
+  TextField,
+} from '@/components/admin/fields';
 import { serviceCategoryLabels } from '@/features/content/entities';
 import type { MediaDto } from '@/features/media/model';
-import { socialHosts } from '@/features/settings/model';
+import { businessSchemaTypeLabels, socialHosts } from '@/features/settings/model';
 import type { SettingKey, SettingValues } from '@/features/settings/registry';
 import { slugify } from '@/lib/slug';
 import { RowsField } from '../editor/rows-field';
@@ -211,5 +218,41 @@ export function SeoDefaultsSection({
         )}
       </SettingForm>
     </MediaLibraryProvider>
+  );
+}
+
+export function PublicationSection(props: SectionProps<'publication'>) {
+  return (
+    <SettingForm settingKey="publication" {...props}>
+      {(form) => (
+        <>
+          <NumberField
+            {...form.count('portfolioMinProjects')}
+            label="Jumlah minimum contoh pekerjaan"
+            hint="Halaman Portofolio dan modulnya di beranda baru tampil setelah jumlah ini tercapai."
+          />
+          <NumberField
+            {...form.count('testimonialsMinItems')}
+            label="Jumlah minimum testimoni"
+            hint="Halaman Testimoni dan modulnya di beranda baru tampil setelah jumlah ini tercapai."
+          />
+          <CheckboxField
+            {...form.toggle('publicAddressVisible')}
+            label="Tampilkan alamat fisik di situs"
+          />
+          <SelectField
+            name="businessSchemaType"
+            value={form.value.businessSchemaType}
+            errors={form.errorsOf('businessSchemaType')}
+            label="Jenis usaha pada data terstruktur"
+            hint="Jasa profesional hanya boleh dipilih bila alamat fisik ditampilkan."
+            options={optionsOf(businessSchemaTypeLabels)}
+            onChange={(type) => {
+              form.set('businessSchemaType', type);
+            }}
+          />
+        </>
+      )}
+    </SettingForm>
   );
 }

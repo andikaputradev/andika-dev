@@ -55,7 +55,6 @@ export async function ContentListPage({
       page: 1,
     });
   const filtered = params.q !== '' || params.status !== null;
-  const orderable = entity !== 'article';
 
   return (
     <>
@@ -80,7 +79,7 @@ export async function ContentListPage({
                   Sampah
                 </Link>
               </Button>
-              {orderable ? (
+              {info.ordered ? (
                 <Button asChild variant="outline">
                   <Link href={`${info.adminPath}/urutan` as Route}>Atur urutan</Link>
                 </Button>
@@ -92,7 +91,7 @@ export async function ContentListPage({
           )
         }
       />
-      <ContentFilters key={params.q} sortable={orderable} />
+      <ContentFilters key={params.q} sortable={info.ordered} />
       {list.items.length === 0 ? (
         <EmptyState
           title={

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { emptyArticle, uniqueTags } from '@/features/articles/schemas';
 import { emptyFaq } from '@/features/faq/schemas';
+import { emptyPage, pageInputSchema } from '@/features/pages/schemas';
 import { emptyProduct } from '@/features/products/schemas';
 import { emptyProject, projectInputSchema, publicClientName } from '@/features/projects/schemas';
 import { emptyService, serviceInputSchema } from '@/features/services/schemas';
@@ -20,7 +21,20 @@ const empties = {
   article: emptyArticle,
   testimonial: emptyTestimonial,
   faq: emptyFaq,
+  page: emptyPage,
 };
+
+describe('halaman statis', () => {
+  const page = { ...emptyPage, title: 'Tentang', slug: 'tentang' };
+
+  it('menolak slug yang sudah dipakai rute bawaan', () => {
+    expect(pageInputSchema.safeParse(page).success).toBe(true);
+    for (const slug of ['jasa', 'harga', 'kontak', 'admin', 'api']) {
+      const parsed = pageInputSchema.safeParse({ ...page, slug });
+      expect(parsed.error?.issues[0]?.message).toBe('alamat ini dipakai halaman bawaan');
+    }
+  });
+});
 
 describe('gerbang terbit', () => {
   it.each(contentEntities)('menahan %s kosong', (entity) => {
@@ -82,6 +96,14 @@ describe('harga paket', () => {
     const featured = { ...base, isFeatured: true };
     expect(parse([featured, { ...featured, slug: 'lain' }])).toEqual(['packages']);
     expect(parse([base, base])).toEqual(['packages.1.slug']);
+  });
+});
+
+describe('judul halaman layanan', () => {
+  it('membaca versi lama yang belum punya judul halaman', () => {
+    const { headline, ...older } = { ...emptyService, name: 'Layanan', slug: 'layanan' };
+    expect(headline).toBeNull();
+    expect(serviceInputSchema.parse(older).headline).toBeNull();
   });
 });
 

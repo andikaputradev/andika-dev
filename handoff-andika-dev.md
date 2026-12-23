@@ -123,7 +123,7 @@ Tidak ada keputusan baru dalam percakapan ini. Tabel berikut adalah keputusan be
 - `build:e2e`, `check:bundle` (bawaan dan `.next-produksi`), `sbom:generate`: kode keluar 0.
 - `test:e2e --trace off` dengan Chromium 159.0.8154.112 lewat `E2E_CHROMIUM_PATH`: 74 lulus.
 - `check:deploy`, `check:licenses`, `test:security`, uji aturan rahasia, gitleaks 8.30.0 (93 commit): kode keluar 0.
-- `pnpm audit --prod`: tanpa kerentanan yang diketahui. Audit penuh melaporkan advisory pada dev dependency yang belum ditangani.
+- Advisory dev dependency sudah ditutup (D3-41): `pnpm audit` dan `pnpm audit --prod` tanpa kerentanan yang diketahui; seluruh gerbang diulang dan lulus (648 tes, 74 e2e). Rincian pada `docs/phase3/verification-log.md` bagian 12.
 
 Identitas kontak pemilik (email, WhatsApp, akun sosial) sengaja tidak disalin; lihat `docs/HANDOFF.md` bagian 2.
 
@@ -149,13 +149,13 @@ Head cabang Fase 3 tetap `1cdb0a4` saat diperiksa ulang; apakah sesi agen lain m
 
 ## 11. Next steps
 
-1. **Next action:** minta pemilik menetapkan tugas di atas basis Fase 3; sebelum mulai, periksa apakah `claude/nifty-gauss-m1wbqa` maju melewati `1cdb0a4` dan gabungkan bila perlu.
+1. **Next action:** minta pemilik memutuskan pull request untuk `claude/vigilant-lovelace-qtdvmz` (CI GitHub belum berjalan pada perubahan dependensi); sebelum mulai, periksa apakah `claude/nifty-gauss-m1wbqa` maju melewati `1cdb0a4`.
 2. Sebelum mengubah kode pada kontainer baru: pasang Node 24.x, jalankan `pnpm install --frozen-lockfile` dan gerbang kualitas.
 3. Sesudah C1 sampai C3 disetujui: Fase 4 mengikuti `docs/phase3/handoff.md` bagian 10.
 
 ## 12. Open questions ⚠️
 
-- Apa tugas yang hendak dikerjakan di atas basis Fase 3? Kandidat: (a) tangani advisory dev dependency; (b) mulai Fase 4 halaman publik; (c) siapkan C1 sampai C3 Fase 3 untuk ditinjau.
+- Apa tugas berikutnya? Kandidat: (a) buka pull request dari cabang sesi agar CI GitHub menguji perubahan dependensi; (b) mulai Fase 4 halaman publik; (c) siapkan C1 sampai C3 Fase 3 untuk ditinjau.
 - Fase 4 menurut dokumen dimulai sesudah panel admin; apakah boleh dimulai sebelum C1 sampai C3 disetujui?
 - Apakah sesi agen lain pada `claude/nifty-gauss-m1wbqa` masih berjalan?
 

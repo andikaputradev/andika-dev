@@ -22,6 +22,7 @@ Hanya memuat perubahan terhadap `docs/phase1/dependency-register.md`. Seluruh ve
 | msw                                              | 3.0.3            | dev       | MIT     | tiruan HTTP Cloudinary pada tes                | tiruan `fetch` manual                 |
 | otplib                                           | 13.5.0           | dev       | MIT     | kode TOTP pada tes                             | implementasi sendiri                  |
 | @testing-library/user-event                      | 14.6.15          | dev       | MIT     | tes komponen                                   | `fireEvent`                           |
+| shadcn                                           | 4.22.1 ke 4.24.1 | dev       | MIT     | menutup advisory pada rantai dependensi CLI    | menghapus CLI (perubahan stack)       |
 
 ## Diminta brief tetapi tidak dipasang
 
@@ -33,7 +34,13 @@ Hanya memuat perubahan terhadap `docs/phase1/dependency-register.md`. Seluruh ve
 
 ## Override
 
-`semver@6` ke 6.3.2 dan `semver@7` ke 7.8.6, untuk menutup advisory pada dependensi transitif. Tinjau ulang saat induknya diperbarui.
+| Override                                                           | Alasan                                                                                                                                                               | Syarat dihapus                                             |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `semver@6` ke 6.3.2, `semver@7` ke 7.8.6                           | advisory pada dependensi transitif                                                                                                                                   | induk diperbarui                                           |
+| `@esbuild-kit/core-utils>esbuild` ke 0.25.12                       | GHSA-67mh-4wv8-2f99; induk mengunci `~0.18.20` dan `drizzle-kit` 0.31.11 masih mendeklarasikannya walau bundelnya tidak merujuknya                                   | `drizzle-kit` membuang `@esbuild-kit/*`                    |
+| `@typescript-eslint/typescript-estree@8.71.2>minimatch` ke 11.0.13 | GHSA-g3hv-75wg-m249 dan GHSA-c859-jr93-m5j4; melampaui rentang induk `^10.2.2`, sedangkan pemanggilan `minimatch` identik pada rilis induk 8.73.0 yang memakai `^11` | otomatis tidak berlaku saat `typescript-estree` naik versi |
+
+Kenaikan `typescript-eslint` ke 8.75.0 tidak dipilih: aturan `no-deprecated` memunculkan lima temuan (dua `message` pada zod, tiga `fontStretch` pada papan identitas). Penggantian `fontStretch` dengan `fontWidth` berisiko mengubah tampilan yang menunggu C1 [Inferensi: dukungan peramban belum diverifikasi]. Tangani dalam perubahan tersendiri.
 
 ## Lisensi
 

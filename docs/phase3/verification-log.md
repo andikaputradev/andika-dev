@@ -217,3 +217,46 @@ Hasil axe per halaman kini dilampirkan pada laporan Playwright, sehingga ikut da
 | Riwayat git dengan gitleaks     | tanpa temuan                                                      |
 
 Pelajaran proses: simulasi lokal memakai `--trace off`, sehingga berbeda dari alur CI pada satu hal yang ternyata menentukan. Sejak bagian ini, hasil GitHub Actions dicatat sebagai bukti utama dan simulasi hanya sebagai pelengkap.
+
+## 12. Advisory dependensi pengembangan
+
+2026-12-23, pohon kerja di atas SHA 545caf7, Node 24.24.0, pnpm 12.15.0, PostgreSQL 16 lokal, Chromium 159.0.8154.112 (D3-41).
+
+| Pemeriksaan                                                                    | Hasil                                                              |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| `pnpm audit` sebelum perbaikan                                                 | 24 advisory: 2 critical, 6 high, 12 moderate, 4 low                |
+| `pnpm audit` dan `pnpm audit --prod` sesudah perbaikan                         | keluar 0: tanpa kerentanan yang diketahui                          |
+| Umur 38 versi baru menurut `npm view time`                                     | semuanya 7 hari atau lebih; termuda vite 8.4.4 (7,7 hari)          |
+| Transform `@esbuild-kit/core-utils` dengan esbuild 0.25.12                     | keluar 0: `transform` dan `transformSync` berhasil                 |
+| `minimatch` 11.0.13 dari direktori `typescript-estree`, opsi `dot`             | keluar 0: 5 kasus, 0 gagal                                         |
+| format, tipografi, typecheck, lint, knip, depcruise, db:check, lisensi, deploy | keluar 0                                                           |
+| `pnpm db:generate`                                                             | keluar 0: tanpa perubahan skema                                    |
+| `pnpm test:coverage` dan `pnpm test:security`                                  | keluar 0: 648 tes, cakupan baris 90,30%                            |
+| `pnpm build:e2e`, `pnpm check:bundle` (dua keluaran), `pnpm sbom:generate`     | keluar 0                                                           |
+| `pnpm test:e2e --trace off`                                                    | keluar 0: 74 lulus                                                 |
+| `pnpm exec shadcn --version`                                                   | 4.24.1                                                             |
+| `pnpm exec shadcn info`                                                        | gagal: `ui.shadcn.com` diblokir jaringan sandbox [Belum diketahui] |
+
+`vite` naik ke 8.4.4 (membawa `rolldown` 1.5.0) karena penyegaran mengambil versi matang tertinggi dalam rentang induk. `napi-windows-process-start-time` 0.1.0 masuk sebagai dependensi opsional `vite` khusus `win32`; tidak diuji pada Windows.
+
+## 13. Audit kode kedua
+
+2026-12-23, di atas SHA 90acb58, PostgreSQL 16 lokal. Cakupan: otorisasi, autentikasi, token, media, job, leads, redirect, publikasi terjadwal, dan editor. Tidak diaudit ulang: kelengkapan terhadap teks brief (tidak ada di repositori) dan perilaku Cloudinary nyata. Tiap cacat dibuktikan dengan tes yang gagal sebelum diperbaiki.
+
+| Cacat                                                                                         | Tingkat | Bukti sebelum perbaikan                              |
+| --------------------------------------------------------------------------------------------- | ------- | ---------------------------------------------------- |
+| Ekspor leads: kursor berpresisi milidetik terhadap kolom mikrodetik                           | tinggi  | 401 lead menjadi 403 baris; cap sama: tidak berhenti |
+| Editor: klik Simpan atau Terbitkan dibuang diam-diam saat simpan otomatis berjalan            | sedang  | tombol tidak masuk status menunggu; aksi hilang      |
+| Job yang dijalankan manual tidak tercatat atas nama pemilik; sebagian tanpa audit sama sekali | rendah  | metode pencatatan tidak ada                          |
+| Redirect: rantai dari arah masuk lolos; hasil impor bergantung urutan baris                   | rendah  | dua tes gagal pada kode lama                         |
+
+Tingkat keparahan adalah penilaian kualitatif (dampak terhadap data dan pemilik), bukan skor CVSS.
+
+| Pemeriksaan sesudah perbaikan                                                  | Hasil                                   |
+| ------------------------------------------------------------------------------ | --------------------------------------- |
+| format, tipografi, typecheck, lint, knip, depcruise, db:check, lisensi, deploy | keluar 0                                |
+| `pnpm test:coverage`, `pnpm test:security`, `pnpm db:generate`                 | keluar 0: 655 tes, cakupan baris 90,37% |
+| `pnpm build:e2e`, `pnpm check:bundle`, `pnpm sbom:generate`                    | keluar 0                                |
+| `pnpm test:e2e --trace off`                                                    | keluar 0: 74 lulus                      |
+
+Audit ini tidak membuktikan ketiadaan cacat lain. Status gerbang bagian 7 tidak berubah: enam gerbang tetap menunggu pemilik dan layanan nyata.

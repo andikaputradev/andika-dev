@@ -43,6 +43,7 @@ const actionLabels: Readonly<Record<string, string>> = {
   'lead.export': 'Mengekspor leads',
   'lead.retention': 'Menghapus leads kedaluwarsa',
   'setting.update': 'Mengubah pengaturan',
+  'job.manual_run': 'Menjalankan job manual',
   'auth.sign_in': 'Masuk',
   'auth.sign_in_password': 'Kata sandi diterima',
   'auth.sign_in_failed': 'Gagal masuk',
@@ -66,6 +67,7 @@ const entityLabels: Readonly<Record<string, string>> = {
   lead: 'Lead',
   setting: 'Pengaturan',
   auth: 'Keamanan akun',
+  job: 'Job terjadwal',
 };
 
 export function auditActionLabel(action: string): string {

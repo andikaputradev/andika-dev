@@ -105,6 +105,16 @@ export function analyzeChain(
   return { loop: hops.length > MAX_HOPS, hops, finalTarget: target };
 }
 
+export function retargetInMap(
+  map: Map<string, string | null>,
+  from: string,
+  to: string | null,
+): void {
+  for (const [source, target] of map) {
+    if (target === from) map.set(source, to);
+  }
+}
+
 export interface CsvRow {
   line: number;
   from: string;

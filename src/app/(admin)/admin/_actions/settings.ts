@@ -27,5 +27,5 @@ export const runJobNow = defineAction({
   audit: 'mutation',
   rateLimit: [{ limit: 12, windowSeconds: 3600 }],
   input: z.object({ job: z.enum(jobNames) }),
-  handler: ({ input, container }) => container.services.jobs.run(input.job),
+  handler: ({ input, actor, container }) => container.services.jobs.runManually(actor, input.job),
 });

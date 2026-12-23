@@ -5,12 +5,12 @@
 
 ## 1. Menghambat C1
 
-| Nomor  | Tindakan                                                                               | Mengapa                                        | Cara memeriksa                               |
-| ------ | -------------------------------------------------------------------------------------- | ---------------------------------------------- | -------------------------------------------- |
-| OA4-01 | Tinjau paket C1 dan beri persetujuan tertulis atau catatan revisi                      | Checkpoint tidak boleh dilewati                | Balasan pada percakapan atau PR              |
-| OA4-02 | Setujui checkpoint yang tertunda: Fase 2 C1 dan Fase 3 C1 sampai C3                    | Fase 4 berdiri di atasnya                      | Tercatat pada decision-log.md                |
-| OA4-03 | Putuskan anggaran JavaScript awal (ADR-016)                                            | Dasar framework saja sudah di atas 170 KB      | ADR-016 berstatus diterima atau ditolak      |
-| OA4-04 | Buat proyek Vercel untuk repositori ini beserta basis data Neon terpisah untuk preview | URL preview terlindungi belum dapat disediakan | `/api/health/ready` pada preview memberi 200 |
+| Nomor  | Tindakan                                                                               | Mengapa                                                            | Cara memeriksa                               |
+| ------ | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------- |
+| OA4-01 | Tinjau paket C1 dan beri persetujuan tertulis atau catatan revisi                      | Checkpoint tidak boleh dilewati                                    | Balasan pada percakapan atau PR              |
+| OA4-02 | Setujui checkpoint yang tertunda: Fase 2 C1 dan Fase 3 C1 sampai C3                    | Fase 4 berdiri di atasnya                                          | Tercatat pada decision-log.md                |
+| OA4-03 | Setujui ADR-032: anggaran JavaScript awal tetap 170 KB, dihitung untuk peramban modern | ADR-016 semula meminta pelonggaran ke 200 KB; ternyata tidak perlu | ADR-032 berstatus diterima atau ditolak      |
+| OA4-04 | Buat proyek Vercel untuk repositori ini beserta basis data Neon terpisah untuk preview | URL preview terlindungi belum dapat disediakan                     | `/api/health/ready` pada preview memberi 200 |
 
 ## 2. Menghambat H9 sampai H11 (setelah C1)
 

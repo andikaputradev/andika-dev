@@ -1,6 +1,6 @@
 # ADR-016: Anggaran JS awal rute / berdasarkan baseline terukur
 
-- Status: diusulkan (menunggu persetujuan pemilik; brief melarang pelonggaran anggaran tanpa ADR dan persetujuan)
+- Status: usulan ditarik dan digantikan ADR-032 (docs/phase4/adr), karena 38,5 KB dari baseline adalah polyfill `nomodule` yang tidak diunduh peramban modern
 - Tanggal: 2026-11-08
 - Sumber: brief Fase 2 (N6 anggaran awal bertanda [Asumsi], N11, bagian 10); keluaran perintah pada docs/phase2/verification-log.md (langkah c1-route-js, c1-chunk-report, c1-lighthouse-home, c1-lighthouse-design)
 - Alat: Next.js 16.4.2 (Turbopack), gzip tingkat 9, Lighthouse 13.6.0 (seluler, Slow 4G simulasi, CPU 4x)

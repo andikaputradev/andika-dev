@@ -67,13 +67,13 @@ Pengecualian dinamis: `/api/*`, respons pratinjau, dan kelak `/kontak`.
 
 ## 6. Risiko
 
-| Risiko                                              | Dampak                               | Mitigasi                                                                                                   |
-| --------------------------------------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
-| Draf bocor ke cache bersama                         | Konten belum terbit tampil ke publik | `draftMode` melewati cache; kuki terikat path dan berumur 15 menit; uji peracunan cache                    |
-| Muatan JavaScript awal melampaui 170 KB             | Gerbang performa gagal               | Dasar framework terukur 190,7 KB (ADR-016, belum disetujui); ukur per templat dan ajukan keputusan pada C1 |
-| Halaman situs tampil di produksi sebelum peluncuran | Konten belum disetujui terbuka       | Pada `SITE_STAGE=coming-soon` semua rute situs memberi 404 dan beranda tetap sementara                     |
-| Halaman tipis                                       | Kualitas indeks turun                | Rute hub hanya ada bila ada isi; layanan tanpa isi tidak dapat terbit                                      |
-| Bukti uji berasal dari layanan palsu                | Integrasi nyata belum terbukti       | Dicatat terpisah pada owner-actions.md                                                                     |
+| Risiko                                              | Dampak                               | Mitigasi                                                                                 |
+| --------------------------------------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------- |
+| Draf bocor ke cache bersama                         | Konten belum terbit tampil ke publik | `draftMode` melewati cache; kuki terikat path dan berumur 15 menit; uji peracunan cache  |
+| Muatan JavaScript awal melampaui 170 KB             | Gerbang performa gagal               | Terukur 159 sampai 163 KB per templat untuk peramban modern; gerbang CI 170 KB (ADR-032) |
+| Halaman situs tampil di produksi sebelum peluncuran | Konten belum disetujui terbuka       | Pada `SITE_STAGE=coming-soon` semua rute situs memberi 404 dan beranda tetap sementara   |
+| Halaman tipis                                       | Kualitas indeks turun                | Rute hub hanya ada bila ada isi; layanan tanpa isi tidak dapat terbit                    |
+| Bukti uji berasal dari layanan palsu                | Integrasi nyata belum terbukti       | Dicatat terpisah pada owner-actions.md                                                   |
 
 ## 7. Batas pekerjaan ini
 

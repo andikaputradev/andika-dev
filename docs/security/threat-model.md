@@ -1,4 +1,4 @@
-# Model Ancaman Panel Admin dan Media
+# Model Ancaman Situs, Panel Admin, dan Media
 
 - Status: berlaku untuk kode Fase 3; bagian Cloudinary nyata [Belum diketahui] sampai uji kontrak dijalankan pemilik
 - Tanggal: 2026-12-22
@@ -65,6 +65,20 @@ Batas kepercayaan: peramban ke Vercel, peramban ke Cloudinary, Vercel ke Cloudin
 | Pemicu cron palsu                   | token bearer dibandingkan dalam waktu tetap; job idempoten                                                                                   | rendah                                                             |
 | Tautan pratinjau tersebar           | token HMAC, 15 menit, terikat pada satu path                                                                                                 | siapa pun yang memegang tautan dapat membukanya selama 15 menit    |
 | Penyimpanan palsu aktif di produksi | validasi env menolak `MEDIA_DRIVER=fake` pada preview dan produksi; rute uji mengembalikan 404                                               | rendah                                                             |
+
+## Halaman publik (Fase 4, sampai C1)
+
+Penilaian memakai matriks kemungkinan dikali dampak: rendah, sedang, tinggi. Formulir kontak dinilai pada H9.
+
+| Ancaman                                     | Risiko awal | Kontrol dan bukti                                                                                                                      | Residual                                                                        |
+| ------------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Draf masuk ke cache bersama                 | tinggi      | `draftMode` melewati cache; respons `private, no-store`; e2e mengirim tiga permintaan anonim setelah pratinjau dibuka dan semuanya 404 | rendah                                                                          |
+| Tautan pratinjau dipakai untuk halaman lain | sedang      | token terikat jalur dan diperiksa ulang pada setiap pembacaan; token diubah 401, kedaluwarsa 410                                       | pemegang tautan dapat membuka satu halaman selama 15 menit                      |
+| Pengalihan terbuka lewat `/api/draft`       | sedang      | tujuan hanya dari jalur di dalam token; parameter lain diabaikan                                                                       | rendah                                                                          |
+| Skrip tersisip lewat JSON-LD                | sedang      | `<`, `>`, `&`, U+2028, dan U+2029 diloloskan sebelum disisipkan                                                                        | rendah                                                                          |
+| Tautan berbahaya pada isi                   | sedang      | skema tautan diperiksa server dan perender; tautan luar memakai `noopener noreferrer`                                                  | rendah                                                                          |
+| Banjir alamat asing menulis hasil ISR       | sedang      | hanya jalur huruf, angka, dan tanda hubung yang diproses proxy; tiap 404 di-cache 300 detik                                            | biaya tulis naik saat dipindai; perlu aturan laju pada firewall Vercel (Fase 6) |
+| Halaman staging terindeks                   | sedang      | robots menutup semua, setiap halaman `noindex`, diuji audit mode nonaktif                                                              | rendah; preview tetap perlu Deployment Protection                               |
 
 ## Privasi (LINDDUN, data leads)
 

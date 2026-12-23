@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, lt, type SQL } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, lt, type SQL } from 'drizzle-orm';
 import type { Actor } from '@/server/actor';
 import { auditLogs } from '@/server/db/schema';
 import type { DbExecutor, WriteTx } from '@/server/db/types';
@@ -63,6 +63,24 @@ export async function listAudit(
         .limit(limit)
         .offset(offset),
   );
+}
+
+export async function latestSubjects(
+  db: DbExecutor,
+  actions: readonly string[],
+  limit: number,
+): Promise<ReadonlyMap<string, Date>> {
+  const rows = await db
+    .select({ id: auditLogs.entityId, at: auditLogs.createdAt })
+    .from(auditLogs)
+    .where(inArray(auditLogs.action, [...actions]))
+    .orderBy(desc(auditLogs.createdAt), desc(auditLogs.id))
+    .limit(limit);
+  const latest = new Map<string, Date>();
+  for (const { id, at } of rows) {
+    if (id !== null && !latest.has(id)) latest.set(id, at);
+  }
+  return latest;
 }
 
 export async function auditFacets(

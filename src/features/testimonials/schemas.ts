@@ -53,6 +53,17 @@ export const emptyTestimonial: TestimonialInput = {
   sortOrder: 0,
 };
 
+export function quoteEditProblems(
+  before: TestimonialInput,
+  after: TestimonialInput,
+): Record<string, string[]> {
+  const settled = before.consentStatus !== 'granted' || before.quote === after.quote;
+  if (settled || (after.editNote !== null && after.editNote !== before.editNote)) return {};
+  return {
+    editNote: ['jelaskan perbaikan ejaan pada kutipan yang sudah disetujui'],
+  };
+}
+
 export function testimonialGate(input: TestimonialInput): PublishIssue[] {
   return [
     ...requireThat(

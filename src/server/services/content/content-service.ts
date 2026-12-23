@@ -379,6 +379,8 @@ export function createContentService({ uow, clock, siteUrl }: ContentServiceDeps
     if (autosave && (meta.status !== 'draft' || intent.kind !== 'save')) {
       throw new ConflictError('Simpan otomatis hanya berlaku untuk draf.');
     }
+    const problems = rule.editProblems?.(before, input) ?? {};
+    if (Object.keys(problems).length > 0) throw new ValidationError(problems);
     const slug = rule.slug(input);
     await assertSlugFree(scope, entity, slug, id);
     await assertMedia(scope, entity, input);

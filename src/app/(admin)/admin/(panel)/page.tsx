@@ -111,7 +111,7 @@ export default async function DashboardPage() {
                   <span className="min-w-0">
                     <ContentLink {...item} />
                     <span className="block text-sm text-ink-muted">
-                      {entityInfo[item.entity].label}, {formatDateTime(item.updatedAt)}
+                      {entityInfo[item.entity].label}, {formatDateTime(item.editedAt)}
                     </span>
                   </span>
                   <StatusBadge status={item.status} />

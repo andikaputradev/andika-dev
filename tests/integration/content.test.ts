@@ -674,6 +674,46 @@ describe('daftar', () => {
   });
 });
 
+describe('suntingan terbaru', () => {
+  it('mengikuti log audit, bukan pengurutan ulang atau isi Sampah', async () => {
+    const { content, dashboard } = app.services;
+    const saveFaq = (index: number, saved: { id: string; version: number } | null, note: string) =>
+      content.save(owner, {
+        entity: 'faq',
+        id: saved?.id ?? null,
+        version: saved?.version ?? null,
+        input: {
+          ...emptyFaq,
+          question: `Suntingan ke ${index}?`,
+          slug: `suntingan-ke-${index}`,
+          answer: docFromText(note),
+        },
+        intent: { kind: 'save' },
+      });
+    const first = await saveFaq(1, null, 'Jawaban pertama.');
+    const second = await saveFaq(2, null, 'Jawaban kedua.');
+    const third = await saveFaq(3, null, 'Jawaban ketiga.');
+    const edited = await saveFaq(1, first, 'Jawaban pertama yang disunting.');
+    const recent = async () => (await dashboard.overview()).recent.map((item) => item.id);
+    expect(await recent()).toEqual([first.id, third.id, second.id]);
+
+    app.clock.advance(60_000);
+    await content.reorder(owner, 'faq', [
+      { id: second.id, version: second.version },
+      { id: third.id, version: third.version },
+      { id: edited.id, version: edited.version },
+    ]);
+    expect(await recent()).toEqual([first.id, third.id, second.id]);
+    const moved = await content.detail('faq', third.id);
+    await content.transition(
+      owner,
+      { entity: 'faq', id: third.id, version: moved.meta.version },
+      { kind: 'trash' },
+    );
+    expect(await recent()).toEqual([first.id, second.id]);
+  });
+});
+
 describe('gerbang khusus entitas', () => {
   it('menahan testimoni tanpa persetujuan tertulis', async () => {
     const errors = await fieldErrors(
@@ -691,6 +731,37 @@ describe('gerbang khusus entitas', () => {
     );
     expect(errors['consentStatus']).toBeDefined();
     expect(errors['consentNote']).toBeDefined();
+  });
+
+  it('mewajibkan catatan baru saat kutipan yang sudah disetujui disunting', async () => {
+    const { content } = app.services;
+    const draft = {
+      ...emptyTestimonial,
+      authorName: 'Pengguna Uji',
+      quote: 'Teks uji untuk pengujian, bkan testimoni nyata.',
+    };
+    const save = (saved: { id: string; version: number } | null, patch: object) =>
+      content.save(owner, {
+        entity: 'testimonial',
+        id: saved?.id ?? null,
+        version: saved?.version ?? null,
+        input: { ...draft, ...patch },
+        intent: { kind: 'save' },
+      });
+    const consent = { consentStatus: 'granted' as const };
+    const fixed = 'Teks uji untuk pengujian, bukan testimoni nyata.';
+
+    let saved = await save(null, {});
+    saved = await save(saved, { quote: `${draft.quote} Tambahan.` });
+    saved = await save(saved, consent);
+    const errors = await fieldErrors(save(saved, { ...consent, quote: fixed }));
+    expect(Object.keys(errors)).toEqual(['editNote']);
+    saved = await save(saved, { ...consent, quote: fixed, editNote: 'Memperbaiki salah ketik.' });
+    const stale = await fieldErrors(
+      save(saved, { ...consent, quote: `${fixed} Lagi.`, editNote: 'Memperbaiki salah ketik.' }),
+    );
+    expect(Object.keys(stale)).toEqual(['editNote']);
+    await save(saved, { ...consent, quote: fixed, editNote: 'Memperbaiki salah ketik.' });
   });
 
   it('menahan proyek tanpa izin, galeri, dan sumber angka', async () => {

@@ -8,7 +8,7 @@ import { faqGate } from '@/features/faq/schemas';
 import { productGate } from '@/features/products/schemas';
 import { projectGate } from '@/features/projects/schemas';
 import { serviceGate, type PackageInput, type ServiceInput } from '@/features/services/schemas';
-import { testimonialGate } from '@/features/testimonials/schemas';
+import { quoteEditProblems, testimonialGate } from '@/features/testimonials/schemas';
 import type { ContentEntity } from '@/lib/routes';
 
 export interface MediaRef {
@@ -25,6 +25,7 @@ export interface EntityRule<Input> {
   images: (input: Input) => MediaRef[];
   seo: (input: Input) => (SeoValues & { excerpt: string | null }) | null;
   auditExtra?: (before: Input, after: Input) => Record<string, unknown>;
+  editProblems?: (before: Input, after: Input) => Record<string, string[]>;
 }
 
 function ref(field: string, mediaId: string | null): MediaRef[] {
@@ -118,6 +119,7 @@ const entityRules: {
     withBody: (input) => input,
     images: (input) => ref('evidenceMediaId', input.evidenceMediaId),
     seo: () => null,
+    editProblems: quoteEditProblems,
   },
   faq: {
     title: (input) => input.question,

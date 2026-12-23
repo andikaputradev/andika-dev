@@ -540,8 +540,14 @@ async function acrossEntities(
     .limit(limit);
 }
 
-export function recentEdits(db: DbExecutor, limit: number): Promise<TaggedMeta[]> {
-  return acrossEntities(db, (table) => isNull(table.deletedAt), sql`"updated_at" desc`, limit);
+export async function activeAmong(db: DbExecutor, ids: readonly string[]): Promise<TaggedMeta[]> {
+  if (ids.length === 0) return [];
+  return acrossEntities(
+    db,
+    (table) => and(isNull(table.deletedAt), inArray(table.id, [...ids])),
+    sql`"updated_at" desc`,
+    ids.length,
+  );
 }
 
 export function upcomingSchedule(db: DbExecutor, now: Date, limit: number): Promise<TaggedMeta[]> {

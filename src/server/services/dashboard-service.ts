@@ -2,13 +2,14 @@ import { blockingIssues } from '@/features/content/issues';
 import { contentEntities, type ContentEntity } from '@/lib/routes';
 import type { Clock } from '@/server/clock';
 import type { Database } from '@/server/db/database';
+import { latestSubjects } from '@/server/repositories/audit-repository';
 import {
+  activeAmong,
   countByStatus,
   distinctGroups,
   draftsAcross,
   knownTechnologies,
   pickOptions,
-  recentEdits,
   searchContent,
   serviceFaqs,
   upcomingSchedule,
@@ -27,6 +28,14 @@ export interface EditorOptions {
 
 const LIST_LIMIT = 6;
 const READY_LIMIT = 8;
+const AUDIT_WINDOW = 200;
+const editActions = [
+  'content.create',
+  'content.update',
+  'content.autosave',
+  'content.publish',
+  'content.schedule',
+];
 
 export function createDashboardService(deps: {
   db: Database;
@@ -35,12 +44,23 @@ export function createDashboardService(deps: {
 }) {
   const { db, clock, content } = deps;
 
+  async function recentEdits(): Promise<(TaggedMeta & { editedAt: Date })[]> {
+    const edits = await latestSubjects(db, editActions, AUDIT_WINDOW);
+    return (await activeAmong(db, [...edits.keys()]))
+      .flatMap((meta) => {
+        const editedAt = edits.get(meta.id);
+        return editedAt === undefined ? [] : [{ ...meta, editedAt }];
+      })
+      .sort((a, b) => b.editedAt.getTime() - a.editedAt.getTime())
+      .slice(0, LIST_LIMIT);
+  }
+
   return {
     overview: async () => {
       const [counts, upcoming, recent] = await Promise.all([
         countByStatus(db),
         upcomingSchedule(db, clock.now(), LIST_LIMIT),
-        recentEdits(db, LIST_LIMIT),
+        recentEdits(),
       ]);
       const totals = { draft: 0, scheduled: 0, published: 0 };
       for (const entity of contentEntities) {

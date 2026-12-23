@@ -22,6 +22,7 @@ const ratings = [
 function TestimonialFields({ form, record, choices }: FieldsProps<'testimonial'>) {
   const { value } = form;
   const quoteEdited = record !== null && record.input.quote !== value.quote;
+  const noteRequired = quoteEdited && record.input.consentStatus === 'granted';
   return (
     <>
       <Fieldset legend="Isi testimoni">
@@ -33,7 +34,7 @@ function TestimonialFields({ form, record, choices }: FieldsProps<'testimonial'>
         <TextAreaField
           {...form.text('quote')}
           label="Kutipan testimoni"
-          hint="Salin apa adanya. Perbaikan ejaan wajib dicatat di bawah."
+          hint="Salin apa adanya. Setelah disetujui, hanya ejaan yang boleh diperbaiki dan wajib dicatat di bawah."
           required
           max={1200}
           rows={5}
@@ -42,10 +43,11 @@ function TestimonialFields({ form, record, choices }: FieldsProps<'testimonial'>
           {...form.optional('editNote')}
           label="Catatan penyuntingan"
           hint={
-            quoteEdited
-              ? 'Kutipan berubah dari versi tersimpan. Jelaskan apa yang disunting.'
+            noteRequired
+              ? 'Kutipan yang sudah disetujui berubah. Jelaskan ejaan yang diperbaiki.'
               : 'Isi bila kutipan disunting dari teks aslinya.'
           }
+          required={noteRequired}
           max={500}
           rows={2}
         />

@@ -5,7 +5,7 @@ test.describe('gerbang galeri desain', () => {
   test('tahap preview menampilkan galeri, noindex, dan tanpa cache bersama', async ({
     request,
   }) => {
-    const response = await request.get(`${serverUrl('preview')}/design`);
+    const response = await request.get(`${serverUrl('bawaan')}/design`);
     expect(response.status()).toBe(200);
     const headers = response.headers();
     expect(headers['x-robots-tag']).toBe('noindex, nofollow, noarchive');
@@ -16,8 +16,8 @@ test.describe('gerbang galeri desain', () => {
     expect(body).toMatch(/data-testid="site-stage"[^>]*>preview</);
   });
 
-  test('tahap coming-soon pada server bawaan mengembalikan 404', async ({ request }) => {
-    const response = await request.get(`${serverUrl('bawaan')}/design`);
+  test('situs terbit mengembalikan 404', async ({ request }) => {
+    const response = await request.get(`${serverUrl('situs')}/design`);
     expect(response.status()).toBe(404);
     expect(await response.text()).not.toContain('Galeri desain');
   });

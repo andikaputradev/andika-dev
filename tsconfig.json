@@ -38,7 +38,9 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     ".next-produksi/types/**/*.ts",
-    ".next-produksi/dev/types/**/*.ts"
+    ".next-produksi/dev/types/**/*.ts",
+    ".next-situs/types/**/*.ts",
+    ".next-situs/dev/types/**/*.ts"
   ],
   "exclude": ["node_modules"]
 }

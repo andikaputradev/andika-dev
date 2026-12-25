@@ -13,12 +13,13 @@ export interface DeliverableAsset {
   version: number;
 }
 
+export const DELIVERY_ORIGIN = 'https://res.cloudinary.com';
 const FAKE_BASE = '/api/test/media-file';
 
 function deliveryBase(cloudName: string): string {
   return cloudName === FAKE_CLOUD_NAME
     ? FAKE_BASE
-    : `https://res.cloudinary.com/${encodeURIComponent(cloudName)}`;
+    : `${DELIVERY_ORIGIN}/${encodeURIComponent(cloudName)}`;
 }
 
 function encodePublicId(publicId: string): string {

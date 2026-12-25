@@ -89,6 +89,7 @@ async function reconcilePackages(
 function toValues(input: ServiceInput) {
   return {
     name: input.name,
+    headline: input.headline,
     slug: input.slug,
     category: input.category,
     summary: input.summary,
@@ -110,6 +111,7 @@ export const serviceMapper: ContentMapper<ServiceInput> = {
       .orderBy(asc(servicePackages.sortOrder), asc(servicePackages.createdAt));
     return {
       name: row.name,
+      headline: row.headline,
       slug: row.slug,
       category: row.category,
       summary: row.summary,

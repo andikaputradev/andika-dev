@@ -2,6 +2,7 @@ import type { ContentInputs } from '@/features/content/inputs';
 import { articleMapper } from './article-mapper';
 import { faqMapper } from './faq-mapper';
 import type { ContentMapper } from './mapping';
+import { pageMapper } from './page-mapper';
 import { productMapper } from './product-mapper';
 import { projectMapper } from './project-mapper';
 import { serviceMapper } from './service-mapper';
@@ -16,4 +17,5 @@ export const contentMappers: {
   article: articleMapper,
   testimonial: testimonialMapper,
   faq: faqMapper,
+  page: pageMapper,
 };

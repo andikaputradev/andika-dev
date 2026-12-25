@@ -79,9 +79,7 @@ export function PublishPanel({
     }
     try {
       await navigator.clipboard.writeText(result.data.url);
-      notify(
-        `Tautan pratinjau disalin, berlaku ${result.data.minutes} menit. Tautan baru dapat dibuka setelah halaman publik tersedia.`,
-      );
+      notify(`Tautan pratinjau disalin, berlaku ${result.data.minutes} menit.`);
     } catch {
       fail('Peramban menolak akses papan klip. Izinkan akses lalu coba lagi.');
     }

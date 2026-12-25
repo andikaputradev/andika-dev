@@ -16,11 +16,12 @@ import {
   type SQL,
 } from 'drizzle-orm';
 import { unionAll, type AnyPgColumn, type PgTable } from 'drizzle-orm/pg-core';
-import type { ContentStatus, ListSort } from '@/features/content/entities';
+import { entityInfo, type ContentStatus, type ListSort } from '@/features/content/entities';
 import { contentEntities, type ContentEntity } from '@/lib/routes';
 import {
   articles,
   faqs,
+  pages,
   portfolioProjects,
   products,
   servicePackages,
@@ -81,6 +82,13 @@ const tables: Record<ContentEntity, EntityTable> = {
     body: faqs.answerJson,
     note: faqs.groupLabel,
   },
+  page: {
+    table: pages,
+    title: pages.title,
+    slug: pages.slug,
+    body: pages.bodyJson,
+    note: pages.kind,
+  },
 };
 
 type LifecycleTable = typeof products;
@@ -125,7 +133,6 @@ function metaColumns(entity: ContentEntity) {
   };
 }
 
-/** @public Kontrak baca Fase 4, lihat docs/phase3/handoff.md */
 export function visibleNow(entity: ContentEntity, now: Date): SQL | undefined {
   const table = tableOf(entity);
   return and(
@@ -135,16 +142,26 @@ export function visibleNow(entity: ContentEntity, now: Date): SQL | undefined {
   );
 }
 
-export type VisibleItem = Pick<RecordMeta, 'id' | 'title' | 'slug' | 'updatedAt'> & {
+export interface VisibleQuery extends PageRequest {
+  now: Date;
+  where?: SQL | undefined;
+}
+
+export type VisibleItem = Pick<RecordMeta, 'id' | 'title' | 'slug' | 'version' | 'updatedAt'> & {
   publishedAt: Date;
 };
 
 const visibleOrder = (entity: ContentEntity): SQL[] => {
   const table = tableOf(entity);
-  return entity === 'article'
-    ? [desc(table.publishedAt), desc(table.id)]
-    : [asc(table.sortOrder), desc(table.publishedAt), desc(table.id)];
+  return entityInfo[entity].ordered
+    ? [asc(table.sortOrder), desc(table.publishedAt), desc(table.id)]
+    : [desc(table.publishedAt), desc(table.id)];
 };
+
+export function lastChanged(entity: ContentEntity): SQL<Date> {
+  const table = tableOf(entity);
+  return sql<Date>`greatest(${table.updatedAt}, ${table.publishedAt})`.mapWith(table.updatedAt);
+}
 
 function visibleColumns(entity: ContentEntity) {
   const table = tableOf(entity);
@@ -152,7 +169,8 @@ function visibleColumns(entity: ContentEntity) {
     id: table.id,
     title: titleOf(entity),
     slug: slugOf(entity),
-    updatedAt: table.updatedAt,
+    version: table.version,
+    updatedAt: lastChanged(entity),
     publishedAt: sql<Date>`${table.publishedAt}`.mapWith(table.publishedAt),
   };
 }
@@ -160,10 +178,10 @@ function visibleColumns(entity: ContentEntity) {
 export async function visiblePage(
   db: DbExecutor,
   entity: ContentEntity,
-  query: PageRequest & { now: Date },
+  query: VisibleQuery,
 ): Promise<Page<VisibleItem>> {
   const table = tableOf(entity);
-  const where = visibleNow(entity, query.now);
+  const where = and(visibleNow(entity, query.now), query.where);
   return paginate(
     query,
     () => db.$count(table, where),
@@ -176,6 +194,20 @@ export async function visiblePage(
         .limit(limit)
         .offset(offset),
   );
+}
+
+export async function visibleItems(
+  db: DbExecutor,
+  entity: ContentEntity,
+  ids: readonly string[],
+  now: Date,
+): Promise<VisibleItem[]> {
+  if (ids.length === 0) return [];
+  const table = tableOf(entity);
+  return db
+    .select(visibleColumns(entity))
+    .from(table)
+    .where(and(inArray(table.id, [...ids]), visibleNow(entity, now)));
 }
 
 export async function visibleBySlug(
@@ -194,6 +226,21 @@ export async function visibleBySlug(
   return rows[0];
 }
 
+export async function activeBySlug(
+  db: DbExecutor,
+  entity: ContentEntity,
+  slug: string,
+): Promise<RecordMeta | undefined> {
+  const table = tableOf(entity);
+  if (tables[entity].slug === null) return undefined;
+  const rows = await db
+    .select(metaColumns(entity))
+    .from(table)
+    .where(and(eq(table.slug, slug), isNull(table.deletedAt)))
+    .limit(1);
+  return rows[0];
+}
+
 export async function indexableItems(
   db: DbExecutor,
   entity: (typeof seoEntities)[number],
@@ -201,7 +248,11 @@ export async function indexableItems(
 ): Promise<{ slug: string; updatedAt: Date; canonicalUrl: string | null }[]> {
   const table = tableOf(entity);
   return db
-    .select({ slug: table.slug, updatedAt: table.updatedAt, canonicalUrl: table.canonicalUrl })
+    .select({
+      slug: table.slug,
+      updatedAt: lastChanged(entity),
+      canonicalUrl: table.canonicalUrl,
+    })
     .from(table)
     .where(and(visibleNow(entity, now), eq(table.noindex, false)))
     .orderBy(asc(table.slug));
@@ -257,7 +308,7 @@ function sortColumn(entity: ContentEntity, sort: ListSort): SQL | AnyPgColumn {
     case 'published':
       return table.publishedAt;
     case 'order':
-      return entity === 'article' ? table.updatedAt : table.sortOrder;
+      return entityInfo[entity].ordered ? table.sortOrder : table.updatedAt;
     case 'updated':
       return table.updatedAt;
   }
@@ -291,10 +342,9 @@ export async function listContent(
       db
         .select({
           ...metaColumns(entity),
-          sortOrder:
-            entity === 'article'
-              ? sql<number | null>`null::integer`
-              : sql<number | null>`${table.sortOrder}`,
+          sortOrder: entityInfo[entity].ordered
+            ? sql<number | null>`${table.sortOrder}`
+            : sql<number | null>`null::integer`,
           note: note === null ? sql<string | null>`null::text` : sql<string | null>`${note}::text`,
         })
         .from(table)
@@ -667,7 +717,7 @@ export async function publicTargets(
   return found;
 }
 
-export const seoEntities = ['service', 'product', 'project', 'article'] as const;
+export const seoEntities = ['service', 'product', 'project', 'article', 'page'] as const;
 
 export async function duplicateFacts(
   db: DbExecutor,

@@ -54,6 +54,7 @@ export default defineConfig([
   globalIgnores([
     '.next/**',
     '.next-produksi/**',
+    '.next-situs/**',
     'out/**',
     'coverage/**',
     'drizzle/**',

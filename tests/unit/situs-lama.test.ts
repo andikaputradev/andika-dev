@@ -32,8 +32,15 @@ const redirects = new Map(
     }),
 );
 
-const isKnownPage = (path: string) =>
-  isStaticPublicPath(path) || parseDetailPath(path) !== undefined;
+const plannedPages = ['tentang', 'kebijakan-privasi', 'syarat-layanan', 'pernyataan-aksesibilitas'];
+
+const isKnownPage = (path: string) => {
+  const target = parseDetailPath(path);
+  return (
+    isStaticPublicPath(path) ||
+    (target !== undefined && (target.entity !== 'page' || plannedPages.includes(target.slug)))
+  );
+};
 
 describe('peta halaman situs lama', () => {
   it.each(legacyPages)('%s punya tujuan di situs baru', (path) => {

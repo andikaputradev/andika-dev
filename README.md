@@ -1,6 +1,6 @@
 # Andika Putra Dev
 
-Situs jasa pembuatan website dan aplikasi Android beserta panel adminnya (Fase 3 selesai pada kode; halaman publik menyusul di Fase 4). Next.js 16 App Router, TypeScript strict, Tailwind CSS v4, Postgres (Neon, Singapura) dengan Drizzle, deploy ke Vercel (region sin1). Situs berstatus noindex sampai pemilik mengaktifkan peluncuran.
+Situs jasa pembuatan website dan aplikasi Android beserta panel adminnya (halaman publik Fase 4 dibangun sampai checkpoint C1). Next.js 16 App Router, TypeScript strict, Tailwind CSS v4, Postgres (Neon, Singapura) dengan Drizzle, deploy ke Vercel (region sin1). Situs berstatus noindex sampai pemilik mengaktifkan peluncuran.
 
 ## Prasyarat
 
@@ -30,6 +30,7 @@ Untuk pengembangan tanpa akun Cloudinary, pakai `MEDIA_DRIVER=fake` dengan `CLOU
 | `pnpm db:generate`, `pnpm db:migrate`, `pnpm db:check`, `pnpm db:seed` | basis data                                                                                |
 | `pnpm test:coverage`, `pnpm test:security`                             | cakupan dengan ambang; subset keamanan                                                    |
 | `pnpm build:e2e`, `pnpm check:bundle`                                  | build untuk e2e; pemindaian rahasia dan anggaran bundel klien                             |
+| `pnpm seo:audit --base <url> --mode enabled` atau `disabled`           | menjelajahi situs yang sedang berjalan dan memeriksa SEO, JSON-LD, tautan, dan header     |
 | `pnpm check:deploy`, `pnpm check:licenses`                             | kesesuaian `vercel.json` dengan kode; lisensi dependensi produksi                         |
 | `pnpm auth:create-owner`                                               | membuat akun pemilik; `--reset` untuk pemulihan                                           |
 | `pnpm media:sync`                                                      | mencetak 32 transformasi; `--terapkan` menulis ke Cloudinary                              |

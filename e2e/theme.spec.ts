@@ -1,8 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
 import { themeColors } from '../src/config/theme';
-import { serverUrl } from './servers';
-
-test.use({ baseURL: serverUrl('preview') });
 
 async function themeColorContents(page: Page): Promise<string[]> {
   return page

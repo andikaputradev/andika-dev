@@ -1,6 +1,7 @@
 node_modules
 .next
 .next-produksi
+.next-situs
 e2e/.auth
 out
 coverage

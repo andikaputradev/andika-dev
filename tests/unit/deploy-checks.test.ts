@@ -60,15 +60,21 @@ describe('anggaran bundel', () => {
     hasEditor,
   });
 
-  it('memakai batas yang sesuai tiap kelompok rute dan mengabaikan rute publik', () => {
-    expect(limitFor('/')).toBeNull();
+  it('memakai batas yang sesuai tiap kelompok rute dan mengabaikan galeri internal', () => {
+    expect(limitFor('/design')).toBeNull();
+    expect(limitFor('/_not-found')).toBeNull();
+    for (const route of ['/', '/jasa/[slug]', '/[...path]']) expect(limitFor(route)).toBe(170);
     expect(limitFor('/admin/artikel/[id]')).toBeGreaterThan(limitFor('/admin/artikel') ?? Infinity);
-    expect(budgetProblems([size('/admin', 100), size('/', 999)], 1)).toEqual([]);
+    expect(budgetProblems([size('/admin', 100), size('/', 100), size('/design', 999)], 1)).toEqual(
+      [],
+    );
   });
 
   it('gagal bila batas terlampaui, editor ikut muatan awal, atau pengukuran hampa', () => {
-    expect(budgetProblems([size('/admin/artikel', 900)], 1)).toHaveLength(1);
-    expect(budgetProblems([size('/admin/artikel', 10, true)], 1)).toHaveLength(1);
+    const base = [size('/', 100), size('/admin', 100)];
+    expect(budgetProblems([...base, size('/admin/artikel', 900)], 1)).toHaveLength(1);
+    expect(budgetProblems([...base, size('/jasa', 171)], 1)).toHaveLength(1);
+    expect(budgetProblems([...base, size('/admin/artikel', 10, true)], 1)).toHaveLength(1);
     expect(budgetProblems([size('/', 10)], 0)).toHaveLength(2);
   });
 });

@@ -91,6 +91,20 @@ module.exports = {
       to: { path: '^src/server/(repositories|db)/', dependencyTypesNot: ['type-only'] },
     },
     {
+      name: 'public-pages-read-api',
+      severity: 'error',
+      comment: 'Halaman publik membaca data hanya lewat features/*/public.',
+      from: { path: '^src/app/(\\((public|contact)\\)/|sitemap\\.ts)' },
+      to: { path: '^src/server/' },
+    },
+    {
+      name: 'public-read-api-no-data-layer',
+      severity: 'error',
+      comment: 'API baca publik memanggil service lewat container, bukan repository atau database.',
+      from: { path: '^src/features/[^/]+/public/' },
+      to: { path: '^src/server/(repositories|db)/' },
+    },
+    {
       name: 'no-test-in-production',
       severity: 'error',
       comment: 'Kode produksi tidak boleh mengimpor berkas tes.',

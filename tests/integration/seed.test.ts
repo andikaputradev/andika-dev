@@ -1,18 +1,20 @@
 import { readFileSync } from 'node:fs';
 import { eq, inArray } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { DatabaseHandle } from '../../src/server/db/database';
 import {
   faqs,
+  pages,
   portfolioProjects,
   products,
   servicePackages,
   services,
   testimonials,
 } from '../../src/server/db/schema';
+import { seedPreviewFromEnv } from '../../scripts/lib/seed-preview-from-env';
 import { runSeed } from '../../src/server/db/seed/run';
 import { createTestApp, owner } from './app';
-import { migratedDatabase } from './helpers';
+import { migratedDatabase, requireTestDatabaseUrl } from './helpers';
 
 let handle: DatabaseHandle;
 
@@ -24,16 +26,48 @@ afterAll(async () => {
   await handle.close();
 });
 
+describe('seed saat build preview', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  function deployTo(environment: string): void {
+    vi.stubEnv('VERCEL_ENV', environment);
+    vi.stubEnv('DATABASE_URL_UNPOOLED', requireTestDatabaseUrl());
+  }
+
+  it.each(['production', 'development'])('menolak lingkungan %s tanpa menulis', async (name) => {
+    deployTo(name);
+    await expect(seedPreviewFromEnv()).rejects.toThrow('hanya untuk preview');
+    expect(await handle.db.select().from(services)).toHaveLength(0);
+  });
+
+  it('mengisi basis data kosong, lalu tidak menyentuhnya lagi meskipun barisnya dihapus', async () => {
+    deployTo('preview');
+    expect(await seedPreviewFromEnv()).toMatchObject({ services: 6, packages: 21, pages: 4 });
+
+    await handle.db.delete(faqs);
+    await handle.db.update(services).set({ deletedAt: new Date() });
+    expect(await seedPreviewFromEnv()).toBeUndefined();
+    expect(await handle.db.select().from(faqs)).toHaveLength(0);
+    expect(await handle.db.select().from(services)).toHaveLength(6);
+
+    await handle.close();
+    handle = await migratedDatabase();
+  });
+});
+
 describe('seed', () => {
   it('idempoten: menjalankan dua kali menghasilkan jumlah yang sama', async () => {
     const first = await runSeed(handle.db);
     const second = await runSeed(handle.db);
     expect(first).toEqual({
       services: 6,
-      packages: 19,
-      faqs: 8,
+      packages: 21,
+      faqs: 19,
       portfolioProjects: 3,
       products: 1,
+      pages: 4,
       settings: 2,
     });
     expect(second).toEqual(first);
@@ -45,6 +79,40 @@ describe('seed', () => {
     const projects = await handle.db.select().from(portfolioProjects);
     expect(projects.map((p) => p.status)).toEqual(['draft', 'draft', 'draft']);
     expect(projects.every((p) => p.publicationPermission === 'owner_confirmed')).toBe(true);
+  });
+
+  it('menerbitkan layanan dengan isi halaman yang lolos syarat terbit dari panel admin', async () => {
+    const app = createTestApp(handle, { siteStage: 'preview' });
+    app.clock.set(new Date(Date.now() + 60_000).toISOString());
+    const { content, publicSite } = app.services;
+    const visible = await publicSite.services();
+    expect(visible.map((service) => service.slug)).toEqual([
+      'pembuatan-website',
+      'pembuatan-aplikasi-android',
+      'upload-play-store',
+      'joki-koding',
+    ]);
+    for (const service of visible) {
+      const { meta, input } = await content.detail('service', service.id);
+      const saved = await content.save(owner, {
+        entity: 'service',
+        id: service.id,
+        version: meta.version,
+        input,
+        intent: { kind: 'publish' },
+      });
+      expect(saved.status).toBe('published');
+      const detail = await publicSite.service(service.slug);
+      expect(detail?.seo.title).toContain('Andika Putra Dev');
+      expect(detail?.faqs.length).toBeGreaterThanOrEqual(2);
+    }
+    expect((await publicSite.faqGroups()).map(({ label, items }) => [label, items.length])).toEqual(
+      [
+        ['Biaya', 3],
+        ['Pengerjaan', 2],
+        ['Kepemilikan dan batasan', 3],
+      ],
+    );
   });
 
   it('menyimpan layanan tanpa harga yang disetujui sebagai draf tanpa paket', async () => {
@@ -67,6 +135,23 @@ describe('seed', () => {
         ),
       );
     expect(packages).toHaveLength(0);
+  });
+
+  it('menyimpan halaman kebijakan dan Tentang sebagai draf yang siap ditinjau pemilik', async () => {
+    const app = createTestApp(handle, { siteStage: 'preview' });
+    const { content, publicSite } = app.services;
+    expect(await publicSite.pages()).toEqual([]);
+    const rows = await handle.db.select().from(pages).orderBy(pages.slug);
+    expect(rows.map(({ slug, kind, status }) => [slug, kind, status])).toEqual([
+      ['kebijakan-privasi', 'privacy', 'draft'],
+      ['pernyataan-aksesibilitas', 'accessibility', 'draft'],
+      ['syarat-layanan', 'terms', 'draft'],
+      ['tentang', 'about', 'draft'],
+    ]);
+    for (const { id } of rows) {
+      const { issues } = await content.detail('page', id);
+      expect(issues.filter(({ level }) => level === 'error')).toEqual([]);
+    }
   });
 
   it('menyimpan HW POS sebagai produk draf yang harganya belum diisi', async () => {

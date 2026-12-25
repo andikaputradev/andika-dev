@@ -55,6 +55,11 @@ describe('peta rute', () => {
     expect(publicPathFor('product', 'contoh')).toBeNull();
     expect(parseDetailPath('/produk/contoh')).toBeUndefined();
     expect(parseDetailPath('/blog/a/b')).toBeUndefined();
+    expect(publicPathFor('page', 'tentang')).toBe('/tentang');
+    expect(parseDetailPath('/tentang')).toEqual({ entity: 'page', slug: 'tentang' });
+    for (const path of ['/harga', '/jasa', '/kontak', '/admin', '/api', '/design']) {
+      expect(parseDetailPath(path)).toBeUndefined();
+    }
     expect(staticPublicPaths.every(isStaticPublicPath)).toBe(true);
   });
 });

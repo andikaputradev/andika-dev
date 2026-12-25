@@ -5,6 +5,7 @@ import type { ContentInputs } from '@/features/content/inputs';
 import { toRecord } from '@/features/content/record';
 import { mediaRefsOf } from '@/features/content/rules';
 import { emptyFaq } from '@/features/faq/schemas';
+import { emptyPage } from '@/features/pages/schemas';
 import { emptyProduct } from '@/features/products/schemas';
 import { emptyProject } from '@/features/projects/schemas';
 import { emptyService } from '@/features/services/schemas';
@@ -22,6 +23,7 @@ const empties: ContentInputs = {
   article: emptyArticle,
   testimonial: emptyTestimonial,
   faq: emptyFaq,
+  page: emptyPage,
 };
 
 async function detailOrNotFound<Entity extends ContentEntity>(entity: Entity, id: string) {
@@ -63,7 +65,7 @@ export async function loadEditor<Entity extends ContentEntity>(
       name: settings.brand.name,
       titleSuffix: settings.seo_defaults.titleSuffix,
       description: settings.seo_defaults.description,
-      indexing: config.siteIndexing === 'enabled',
+      indexing: config.indexing,
     },
     choices: {
       ...options,

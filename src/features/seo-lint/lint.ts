@@ -250,11 +250,11 @@ export const lintRules: readonly LintRule[] = [
   },
   {
     id: 'tanpa-og',
-    level: 'warning',
+    level: 'info',
     check: ({ document }) =>
       when(!document.hasOgImage, {
         field: 'ogMediaId',
-        message: 'Gambar berbagi (OG) belum dipilih.',
+        message: 'Gambar berbagi belum dipilih; kartu bawaan dari judul dipakai.',
       }),
   },
   {

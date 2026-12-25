@@ -11,6 +11,7 @@ import { requireOwner } from '@/server/auth/session';
 import {
   BrandSection,
   ContactSection,
+  PublicationSection,
   SeoDefaultsSection,
   SocialSection,
   TemplatesSection,
@@ -61,6 +62,10 @@ async function renderSection(key: SettingKey): Promise<ReactNode> {
         />
       );
     }
+    case 'publication': {
+      const { value, version } = entries.publication;
+      return <PublicationSection initial={value} version={version} revisions={revisions} />;
+    }
   }
 }
 
@@ -99,8 +104,8 @@ export default async function SettingsPage({ searchParams }: PageProps<'/admin/p
           </dd>
           <dt className="text-ink-muted">Pengindeksan mesin pencari</dt>
           <dd>
-            <Badge tone={config.siteIndexing === 'enabled' ? 'success' : 'warning'}>
-              {config.siteIndexing === 'enabled' ? 'Dibuka' : 'Ditutup'}
+            <Badge tone={config.indexing ? 'success' : 'warning'}>
+              {config.indexing ? 'Dibuka' : 'Ditutup'}
             </Badge>
           </dd>
         </dl>

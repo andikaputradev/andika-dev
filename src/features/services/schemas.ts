@@ -55,6 +55,7 @@ export type PackageInput = z.output<typeof packageInputSchema>;
 export const serviceInputSchema = z
   .object({
     name: text(3, 80),
+    headline: optionalText(110).default(null),
     slug: slugField,
     category: z.enum(serviceCategories),
     summary: text(0, 300),
@@ -88,6 +89,7 @@ export type ServiceInput = z.output<typeof serviceInputSchema>;
 
 export const emptyService: ServiceInput = {
   name: '',
+  headline: null,
   slug: '',
   category: 'website',
   summary: '',

@@ -50,4 +50,17 @@ describe('registri pengaturan', () => {
     const parsed = settingSchemas.whatsapp_templates.safeParse({ items: [item, item] });
     expect(parsed.error?.issues[0]?.path).toEqual(['items', 1, 'key']);
   });
+
+  it('mengunci ProfessionalService pada usaha yang menampilkan alamat', () => {
+    const base = settingDefaults.publication;
+    const parse = (patch: object) =>
+      settingSchemas.publication.safeParse({ ...base, ...patch }).success;
+    expect(parse({})).toBe(true);
+    expect(parse({ businessSchemaType: 'ProfessionalService' })).toBe(false);
+    expect(parse({ businessSchemaType: 'ProfessionalService', publicAddressVisible: true })).toBe(
+      true,
+    );
+    expect(parse({ portfolioMinProjects: 0 })).toBe(false);
+    expect(parse({ testimonialsMinItems: 2.5 })).toBe(false);
+  });
 });

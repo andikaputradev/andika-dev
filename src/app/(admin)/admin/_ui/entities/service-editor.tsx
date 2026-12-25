@@ -188,6 +188,12 @@ function ServiceFields({ form, record, choices }: FieldsProps<'service'>) {
           record={record}
           binding={form.text('slug')}
         />
+        <TextField
+          {...form.optional('headline')}
+          label="Judul halaman"
+          hint="Menjadi H1 halaman layanan. Bila kosong, dipakai nama layanan."
+          max={110}
+        />
         <div className="grid gap-5 md:grid-cols-2">
           <SelectField
             name="category"

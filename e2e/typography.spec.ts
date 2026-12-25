@@ -1,7 +1,4 @@
 import { expect, test, type Page } from '@playwright/test';
-import { serverUrl } from './servers';
-
-test.use({ baseURL: serverUrl('preview') });
 
 const layoutShiftLimit = 0.1;
 

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { serverUrl } from './servers';
 
 test('liveness mengembalikan ok tanpa cache', async ({ request }) => {
   const response = await request.get('/api/health');
@@ -27,6 +28,19 @@ test('beranda noindex, berbahasa Indonesia, dan memakai header keamanan', async 
   expect(body).toContain('lang="id"');
   expect(body).toMatch(/<meta name="robots" content="noindex/);
   expect(body).toContain('Tanya harga lewat WhatsApp');
+});
+
+test('server produksi hanya menampilkan halaman sementara dan sitemap kosong', async ({
+  request,
+}) => {
+  const base = serverUrl('produksi');
+  const home = await request.get(`${base}/`);
+  expect(home.status()).toBe(200);
+  expect(await home.text()).not.toContain('<nav');
+  for (const path of ['/jasa', '/harga', '/blog', '/jasa/pembuatan-website', '/tentang']) {
+    expect((await request.get(`${base}${path}`)).status(), path).toBe(404);
+  }
+  expect(await (await request.get(`${base}/sitemap.xml`)).text()).not.toContain('<url>');
 });
 
 test('robots.txt melarang semua perayap saat indeks nonaktif', async ({ request }) => {

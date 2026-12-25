@@ -3,7 +3,7 @@ import { serviceCategories } from '@/features/content/entities';
 import { normalizeWhatsApp } from '@/features/leads/model';
 import { SLUG_PATTERN } from '@/lib/slug';
 import { isHttpsUrl, optionalId, optionalText, text } from '@/lib/validation';
-import { socialHosts } from './model';
+import { businessSchemaTypes, socialHosts } from './model';
 
 export function isSocialUrl(value: string): boolean {
   if (!isHttpsUrl(value)) return false;
@@ -20,6 +20,12 @@ const whatsappField = z.string().transform((value, ctx) => {
   }
   return normalized;
 });
+
+const threshold = z
+  .number('angka harus diisi')
+  .int('angka harus bulat')
+  .min(1, 'minimal 1')
+  .max(50, 'maksimal 50');
 
 export const settingSchemas = {
   brand: z.object({
@@ -84,6 +90,17 @@ export const settingSchemas = {
     description: optionalText(320),
     ogMediaId: optionalId,
   }),
+  publication: z
+    .object({
+      portfolioMinProjects: threshold,
+      testimonialsMinItems: threshold,
+      publicAddressVisible: z.boolean(),
+      businessSchemaType: z.enum(businessSchemaTypes),
+    })
+    .refine((value) => value.businessSchemaType === 'Organization' || value.publicAddressVisible, {
+      path: ['businessSchemaType'],
+      message: 'ProfessionalService hanya boleh dipakai bila alamat ditampilkan',
+    }),
 } as const;
 
 export type SettingKey = keyof typeof settingSchemas;
@@ -114,9 +131,63 @@ export const settingDefaults: SettingValues = {
         serviceCategory: null,
         message: 'Halo, saya ingin bertanya tentang layanan Andika Putra Dev.',
       },
+      {
+        key: 'beranda',
+        label: 'Beranda',
+        serviceCategory: null,
+        message:
+          'Halo Andika Putra Dev, saya ingin tanya harga dan paket yang cocok untuk kebutuhan saya.',
+      },
+      {
+        key: 'harga',
+        label: 'Halaman harga',
+        serviceCategory: null,
+        message:
+          'Halo Andika Putra Dev, saya sudah melihat daftar harga dan ingin tanya paket yang cocok.',
+      },
+      {
+        key: 'portofolio',
+        label: 'Halaman portofolio',
+        serviceCategory: null,
+        message:
+          'Halo Andika Putra Dev, saya ingin melihat contoh pekerjaan yang serupa dengan kebutuhan saya.',
+      },
+      {
+        key: 'website',
+        label: 'Layanan website',
+        serviceCategory: 'website',
+        message: 'Halo Andika Putra Dev, saya ingin tanya harga pembuatan website. Kebutuhan saya:',
+      },
+      {
+        key: 'aplikasi-android',
+        label: 'Layanan aplikasi Android',
+        serviceCategory: 'aplikasi_android',
+        message:
+          'Halo Andika Putra Dev, saya ingin tanya harga pembuatan aplikasi Android. Kebutuhan saya:',
+      },
+      {
+        key: 'play-store',
+        label: 'Layanan Play Store',
+        serviceCategory: 'upload_play_store',
+        message:
+          'Halo Andika Putra Dev, saya ingin tanya paket upload aplikasi ke Play Store. Aplikasi saya:',
+      },
+      {
+        key: 'joki-koding',
+        label: 'Layanan joki koding',
+        serviceCategory: 'joki_koding',
+        message:
+          'Halo Andika Putra Dev, saya ingin tanya bantuan koding untuk proyek pribadi atau bisnis saya. Masalah saya:',
+      },
     ],
   },
   seo_defaults: { titleSuffix: null, description: null, ogMediaId: null },
+  publication: {
+    portfolioMinProjects: 3,
+    testimonialsMinItems: 5,
+    publicAddressVisible: false,
+    businessSchemaType: 'Organization',
+  },
 };
 
 export function readSetting<Key extends SettingKey>(key: Key, stored: unknown): SettingValues[Key] {

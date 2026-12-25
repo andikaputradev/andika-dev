@@ -4,13 +4,7 @@ import type { TestimonialInput } from '@/features/testimonials/schemas';
 
 type PublicTestimonial = Pick<
   TestimonialInput,
-  | 'authorName'
-  | 'authorRole'
-  | 'authorOrganization'
-  | 'quote'
-  | 'rating'
-  | 'sourceKind'
-  | 'projectId'
+  'authorName' | 'authorRole' | 'authorOrganization' | 'quote' | 'sourceKind' | 'projectId'
 >;
 
 type InternalProjectField =
@@ -21,12 +15,10 @@ type InternalProjectField =
   | 'ownershipType'
   | 'publicationPermission'
   | 'permissionDate'
-  | 'permissionNote'
-  | 'results';
+  | 'permissionNote';
 
 type PublicProject = Omit<ProjectInput, InternalProjectField> & {
   clientLabel: string;
-  results: { label: string; value: string }[];
 };
 
 export type PublicContents = Omit<ContentInputs, 'testimonial' | 'project'> & {
@@ -40,7 +32,6 @@ function publicTestimonial(input: TestimonialInput): PublicTestimonial {
     authorRole: input.authorRole,
     authorOrganization: input.authorOrganization,
     quote: input.quote,
-    rating: input.rating,
     sourceKind: input.sourceKind,
     projectId: input.projectId,
   };
@@ -55,7 +46,7 @@ function publicProject(input: ProjectInput): PublicProject {
     summary: input.summary,
     problem: input.problem,
     solution: input.solution,
-    results: input.results.map(({ label, value }) => ({ label, value })),
+    results: input.results,
     techStack: input.techStack,
     sourceUrl: input.sourceUrl,
     liveUrl: input.liveUrl,
@@ -81,6 +72,7 @@ export const toPublicContent: {
   product: same,
   article: same,
   faq: same,
+  page: same,
   testimonial: publicTestimonial,
   project: publicProject,
 };

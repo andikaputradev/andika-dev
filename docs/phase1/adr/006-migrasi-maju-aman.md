@@ -19,7 +19,7 @@ Down migration (ditolak per brief); migrasi manual (ditolak).
 
 ## Konsekuensi
 
-Penanda persetujuan saja lemah bila branch protection tidak mewajibkan tinjauan CODEOWNERS (lihat owner-actions). Perilaku build Vercel belum diuji. [Belum diketahui]
+Penanda persetujuan saja lemah bila branch protection tidak mewajibkan tinjauan CODEOWNERS (lihat owner-actions). Perilaku build Vercel belum diuji. [Belum diketahui] Sejak 2026-12-25 build preview juga mengisi naskah awal bila basis datanya kosong (D4-53).
 
 ## Tingkat keyakinan
 

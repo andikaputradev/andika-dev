@@ -6,4 +6,5 @@ export const settingLabels: Record<SettingKey, string> = {
   social: 'Tautan sosial',
   whatsapp_templates: 'Templat pesan WhatsApp',
   seo_defaults: 'Bawaan SEO',
+  publication: 'Ambang tampil dan profil usaha',
 };

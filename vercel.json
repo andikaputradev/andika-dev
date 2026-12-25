@@ -24,6 +24,14 @@
     {
       "path": "/api/cron/reconcile-media",
       "schedule": "40 19 * * 0"
+    },
+    {
+      "path": "/api/cron/lead-outbox",
+      "schedule": "*/5 * * * *"
+    },
+    {
+      "path": "/api/cron/search-notify",
+      "schedule": "*/15 * * * *"
     }
   ]
 }

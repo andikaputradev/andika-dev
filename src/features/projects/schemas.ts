@@ -103,10 +103,12 @@ export const emptyProject: ProjectInput = {
 };
 
 const ANONYMOUS_CLIENT = 'Klien tidak disebutkan';
+const OWN_PRODUCT = 'Demo atau produk sendiri, bukan proyek klien';
 
 export function publicClientName(
-  project: Pick<ProjectInput, 'clientName' | 'clientDisplayConsent'>,
+  project: Pick<ProjectInput, 'clientName' | 'clientDisplayConsent' | 'ownershipType'>,
 ): string {
+  if (project.ownershipType === 'own') return OWN_PRODUCT;
   return project.clientDisplayConsent && project.clientName !== null
     ? project.clientName
     : ANONYMOUS_CLIENT;
@@ -140,6 +142,12 @@ export function projectGate(input: ProjectInput): PublishIssue[] {
       'izin',
       'publicationPermission',
       'Catat izin publikasi dan tanggalnya.',
+    ),
+    ...requireThat(
+      input.ownershipType !== 'unknown',
+      'kepemilikan',
+      'ownershipType',
+      'Nyatakan apakah ini proyek klien atau produk sendiri.',
     ),
   ];
 }

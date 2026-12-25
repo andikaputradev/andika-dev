@@ -35,6 +35,9 @@ import {
 } from '@/server/repositories/media-repository';
 import { deleteWindowsBefore } from '@/server/repositories/rate-limit-repository';
 import type { ContentService } from '@/server/services/content/content-service';
+import type { LeadOutboxService } from '@/server/services/lead-outbox-service';
+import type { MeasurementService } from '@/server/services/measurement-service';
+import type { SearchSubmissionService } from '@/server/services/search-submission-service';
 import type { LeadService } from '@/server/services/lead-service';
 import type { UnitOfWork } from '@/server/unit-of-work';
 
@@ -48,15 +51,19 @@ export const jobNames = [
   'retention-leads',
   'reconcile-media',
   'prune-intents',
+  'lead-outbox',
+  'search-notify',
 ] as const;
 export type JobName = (typeof jobNames)[number];
 
 export const jobLabels: Record<JobName, string> = {
   'publish-due': 'Terbitkan jadwal',
   'purge-media': 'Kosongkan Sampah',
-  'retention-leads': 'Retensi leads',
+  'retention-leads': 'Retensi leads dan pengukuran',
   'reconcile-media': 'Pencocokan media',
   'prune-intents': 'Bersihkan unggahan yatim',
+  'lead-outbox': 'Kirim notifikasi lead',
+  'search-notify': 'Kabari mesin pencari',
 };
 
 const leaseSeconds: Record<JobName, number> = {
@@ -65,6 +72,8 @@ const leaseSeconds: Record<JobName, number> = {
   'retention-leads': 280,
   'reconcile-media': 280,
   'prune-intents': 280,
+  'lead-outbox': 120,
+  'search-notify': 120,
 };
 
 export type JobResult =
@@ -92,6 +101,9 @@ interface JobServiceDeps {
   videoEnabled: boolean;
   content: ContentService;
   leads: LeadService;
+  leadOutbox: LeadOutboxService;
+  measurement: MeasurementService;
+  searchSubmission: SearchSubmissionService;
 }
 
 export function isJobName(value: string): value is JobName {
@@ -99,7 +111,8 @@ export function isJobName(value: string): value is JobName {
 }
 
 export function createJobService(deps: JobServiceDeps) {
-  const { uow, lock, clock, logger, storage, namespace, videoEnabled, content, leads } = deps;
+  const { uow, lock, clock, logger, storage, namespace, videoEnabled } = deps;
+  const { content, leads, leadOutbox, measurement, searchSubmission } = deps;
   const kinds: MediaKind[] = videoEnabled ? ['image', 'video'] : ['image'];
 
   async function publishDue(actor: Actor): Promise<Record<string, unknown>> {
@@ -268,9 +281,16 @@ export function createJobService(deps: JobServiceDeps) {
   const runners: Record<JobName, (actor: Actor) => Promise<Record<string, unknown>>> = {
     'publish-due': publishDue,
     'purge-media': purgeTrash,
-    'retention-leads': async (actor) => ({ deleted: await leads.purgeExpired(actor) }),
+    'retention-leads': async (actor) => ({
+      deleted: await leads.purgeExpired(actor),
+      networksForgotten: await leads.forgetNetworks(actor),
+      deliveriesForgotten: await leadOutbox.forgetSent(),
+      measurementsForgotten: await measurement.forgetOld(),
+    }),
     'reconcile-media': reconcile,
     'prune-intents': pruneIntents,
+    'lead-outbox': () => leadOutbox.deliverDue(),
+    'search-notify': () => searchSubmission.submitChanges(),
   };
 
   async function run(job: JobName): Promise<JobResult> {

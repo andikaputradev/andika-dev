@@ -5,6 +5,7 @@ import { deriveContent } from '@/features/content/rich-text/derive';
 import type { RichTextDoc } from '@/features/content/rich-text/types';
 import type { SeoValues } from '@/features/content/seo-input';
 import { faqGate } from '@/features/faq/schemas';
+import { pageGate } from '@/features/pages/schemas';
 import { productGate } from '@/features/products/schemas';
 import { projectGate } from '@/features/projects/schemas';
 import { serviceGate, type PackageInput, type ServiceInput } from '@/features/services/schemas';
@@ -129,6 +130,15 @@ const entityRules: {
     withBody: (input, answer) => ({ ...input, answer }),
     images: () => [],
     seo: () => null,
+  },
+  page: {
+    title: (input) => input.title,
+    slug: (input) => input.slug,
+    gate: pageGate,
+    body: (input) => ({ field: 'body', doc: input.body }),
+    withBody: (input, body) => ({ ...input, body }),
+    images: (input) => ref('ogMediaId', input.ogMediaId),
+    seo: (input) => ({ ...input, excerpt: null }),
   },
 };
 

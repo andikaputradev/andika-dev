@@ -1,8 +1,13 @@
 import type { NextConfig } from 'next';
+import { indexingOpen } from './src/config/indexing';
 import { buildCsp } from './src/lib/security/csp';
 import { deliveryWidths } from './src/lib/media/transformations';
 
-const indexingEnabled = process.env.SITE_INDEXING === 'enabled';
+const indexingEnabled = indexingOpen({
+  SITE_INDEXING: process.env.SITE_INDEXING,
+  VERCEL_ENV: process.env.VERCEL_ENV,
+});
+const indexNowKey = /^[A-Za-z0-9-]{8,128}$/.exec(process.env.INDEXNOW_KEY ?? '')?.[0];
 
 const noindexHeader = { key: 'X-Robots-Tag', value: 'noindex, nofollow, noarchive' };
 
@@ -30,7 +35,7 @@ const publicHeaders = [
   },
 ];
 
-const NON_ADMIN_SOURCE = '/((?!admin$|admin/).*)';
+const STATIC_CSP_SOURCE = '/((?!admin$|admin/|kontak$).*)';
 
 const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR ?? '.next',
@@ -48,10 +53,36 @@ const nextConfig: NextConfig = {
   },
   experimental: { serverActions: { bodySizeLimit: '2mb' } },
   serverExternalPackages: ['cloudinary', 'pino'],
+  redirects() {
+    return Promise.resolve([
+      { source: '/blog/halaman/1', destination: '/blog', permanent: true },
+      {
+        source: '/blog/:kind(kategori|tag)/:slug/halaman/1',
+        destination: '/blog/:kind/:slug',
+        permanent: true,
+      },
+    ]);
+  },
+  rewrites() {
+    return Promise.resolve({
+      beforeFiles: [
+        {
+          source: '/portofolio',
+          has: [{ type: 'query', key: 'layanan', value: '(?<layanan>[a-z0-9-]{1,100})' }],
+          destination: '/portofolio/saring/:layanan',
+        },
+        ...(indexNowKey === undefined
+          ? []
+          : [{ source: `/${indexNowKey}.txt`, destination: '/api/indexnow-key' }]),
+      ],
+      afterFiles: [],
+      fallback: [],
+    });
+  },
   headers() {
     return Promise.resolve([
       { source: '/:path*', headers: securityHeaders },
-      { source: NON_ADMIN_SOURCE, headers: publicHeaders },
+      { source: STATIC_CSP_SOURCE, headers: publicHeaders },
       ...(indexingEnabled ? [{ source: '/design/:path*', headers: [noindexHeader] }] : []),
     ]);
   },

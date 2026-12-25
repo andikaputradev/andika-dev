@@ -28,6 +28,17 @@ export const removeLead = defineAction({
   handler: ({ input, actor, container }) => container.services.leads.remove(actor, input.id),
 });
 
+export const retryLeadNotifications = defineAction({
+  name: 'lead.notify_retry',
+  audit: 'mutation',
+  rateLimit: [{ limit: 12, windowSeconds: 3600 }],
+  input: z.object({}),
+  handler: async ({ actor, container }) => {
+    const requeued = await container.services.leadOutbox.retryFailed(actor);
+    return { requeued, ...(await container.services.leadOutbox.deliverDue()) };
+  },
+});
+
 export const prepareLeadExport = defineAction({
   name: 'lead.export',
   audit: 'mutation',

@@ -1,13 +1,13 @@
-import type { Route } from 'next';
-import Link from 'next/link';
 import { Fragment, type ReactNode } from 'react';
-import { CloudinaryImage, type ImageAsset } from '@/components/media/cloudinary-image';
 import { createHeadingIds, inlineText, visitBlocks } from '../rich-text/derive';
+import { SiteLink } from '@/components/site/site-link';
+import { WhatsAppLink } from '@/components/site/whatsapp-link';
 import { isInternalPath, isSafeHref } from '../rich-text/links';
 import type {
   BlockNode,
   CalloutVariant,
   HeadingNode,
+  ImageNode,
   InlineNode,
   Mark,
   RichTextDoc,
@@ -15,8 +15,8 @@ import type {
 } from '../rich-text/types';
 
 export interface RichTextContext {
-  media: ReadonlyMap<string, ImageAsset>;
   whatsappHref: (preset: string) => string | null;
+  image?: (attrs: ImageNode['attrs']) => ReactNode;
 }
 
 const calloutLabels: Record<CalloutVariant, string> = {
@@ -39,9 +39,9 @@ function SafeLink({ href, children }: { href: string; children: ReactNode }) {
   if (!isSafeHref(href)) return <>{children}</>;
   if (isInternalPath(href)) {
     return (
-      <Link href={href as Route} className={linkClass}>
+      <SiteLink href={href} className={linkClass}>
         {children}
-      </Link>
+      </SiteLink>
     );
   }
   return href.startsWith('https://') ? (
@@ -148,16 +148,11 @@ function Block({ node, context, ids }: { node: BlockNode } & Omit<BlocksProps, '
     case 'horizontalRule':
       return <hr />;
     case 'image': {
-      const asset = context.media.get(node.attrs.mediaId);
-      if (asset === undefined) return null;
+      const image = context.image?.(node.attrs) ?? null;
+      if (image === null) return null;
       return (
         <figure>
-          <CloudinaryImage
-            asset={asset}
-            alt={node.attrs.alt}
-            sizes="(min-width: 48rem) 42rem, 100vw"
-            className="h-auto max-w-full"
-          />
+          {image}
           {node.attrs.caption === null ? null : (
             <figcaption className="mt-2 text-sm text-ink-muted">{node.attrs.caption}</figcaption>
           )}
@@ -180,18 +175,14 @@ function Block({ node, context, ids }: { node: BlockNode } & Omit<BlocksProps, '
           ? node.attrs.href
           : context.whatsappHref(node.attrs.preset);
       if (href === null || !isSafeHref(href)) return null;
-      const className =
-        'inline-flex min-h-11 items-center bg-action px-4 py-2 font-medium text-action-ink no-underline';
       return (
         <p>
           {isInternalPath(href) ? (
-            <Link href={href as Route} className={className}>
+            <SiteLink href={href} className="cta cta-primary cut-plate outlined cut-sm">
               {node.attrs.label}
-            </Link>
+            </SiteLink>
           ) : (
-            <a href={href} rel="noopener noreferrer" className={className}>
-              {node.attrs.label}
-            </a>
+            <WhatsAppLink href={href}>{node.attrs.label}</WhatsAppLink>
           )}
         </p>
       );
@@ -199,11 +190,20 @@ function Block({ node, context, ids }: { node: BlockNode } & Omit<BlocksProps, '
   }
 }
 
-export function RichText({ doc, context }: { doc: RichTextDoc; context: RichTextContext }) {
+export function RichText({
+  doc,
+  context,
+  idPrefix = '',
+}: {
+  doc: RichTextDoc;
+  context: RichTextContext;
+  idPrefix?: string;
+}) {
   const ids = new Map<HeadingNode, string>();
   const nextId = createHeadingIds();
   visitBlocks(doc.content, (node) => {
-    if (node.type === 'heading') ids.set(node, nextId(inlineText(node.content).trim()));
+    if (node.type === 'heading')
+      ids.set(node, `${idPrefix}${nextId(inlineText(node.content).trim())}`);
   });
   return <Blocks nodes={doc.content} context={context} ids={ids} />;
 }

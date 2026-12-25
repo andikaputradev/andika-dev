@@ -26,6 +26,7 @@ export const services = pgTable(
     slug: text().notNull(),
     category: serviceCategory().notNull(),
     name: text().notNull(),
+    headline: text(),
     summary: text().notNull(),
     bodyJson: jsonb(),
     sortOrder: integer().notNull().default(0),

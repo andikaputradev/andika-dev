@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
-import { ThemeRoot } from '@/components/providers/theme-root';
+import { SiteShell } from '@/features/site/site-shell';
+
+export const revalidate = 300;
 
 export default function PublicLayout({ children }: Readonly<{ children: ReactNode }>) {
-  return <ThemeRoot>{children}</ThemeRoot>;
+  return <SiteShell>{children}</SiteShell>;
 }

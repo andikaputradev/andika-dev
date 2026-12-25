@@ -5,6 +5,7 @@ import { emptyArticle } from '../../src/features/articles/schemas';
 import type { RichTextDoc } from '../../src/features/content/rich-text/types';
 import { docFromText } from '../../src/features/content/rich-text/transform';
 import { emptyFaq } from '../../src/features/faq/schemas';
+import { emptyPage } from '../../src/features/pages/schemas';
 import { emptyProduct } from '../../src/features/products/schemas';
 import { emptyProject } from '../../src/features/projects/schemas';
 import { emptyPackage } from '../../src/features/services/empty-package';
@@ -12,6 +13,8 @@ import { emptyService } from '../../src/features/services/schemas';
 import { emptyTestimonial } from '../../src/features/testimonials/schemas';
 import type { ContentEntity } from '../../src/lib/routes';
 import type { DatabaseHandle } from '../../src/server/db/database';
+import { addDays, siteDay } from '../../src/lib/time';
+import { analyticsEventsDaily, webVitalsDaily } from '../../src/server/db/schema';
 import { leads } from '../../src/server/db/schema/leads';
 import { createTestApp, owner, uploadImage } from '../../tests/integration/app';
 import { pngFile } from './image';
@@ -172,6 +175,17 @@ export async function createSampleContent(handle: DatabaseHandle): Promise<void>
       },
       true,
     ),
+    page: await save(
+      'page',
+      {
+        ...emptyPage,
+        ...seo,
+        title: 'Contoh Halaman',
+        slug: 'contoh-halaman',
+        body: docFromText('Isi halaman contoh pada basis data uji lokal.'),
+      },
+      true,
+    ),
     lead: '',
   };
   await save(
@@ -205,6 +219,44 @@ export async function createSampleContent(handle: DatabaseHandle): Promise<void>
     )
     .returning({ id: leads.id });
   ids.lead = inserted.at(-1)?.id ?? '';
+
+  const today = siteDay(new Date(now));
+  await handle.db.insert(analyticsEventsDaily).values(
+    Array.from({ length: 28 }, (_, index) => {
+      const day = addDays(today, -index);
+      const path = '/jasa/contoh-layanan';
+      const shared = { day, path, service: 'contoh-layanan', device: 'mobile' as const };
+      return [
+        { ...shared, event: 'service_view', source: null, count: 40 + ((index * 7) % 23) },
+        { ...shared, event: 'price_view', source: null, count: 12 + ((index * 5) % 9) },
+        { ...shared, event: 'wa_click', source: 'instagram', count: 1 + ((index * 3) % 7) },
+        { ...shared, event: 'wa_click', source: null, count: index % 4 },
+      ];
+    })
+      .flat()
+      .filter(({ count }) => count > 0),
+  );
+  await handle.db.insert(webVitalsDaily).values(
+    (['/', '/jasa/[slug]'] as const).flatMap((template) =>
+      (
+        [
+          ['LCP', 'good', 41, 1700],
+          ['LCP', 'needs_improvement', 7, 3100],
+          ['LCP', 'poor', 3, 5200],
+          ['INP', 'good', 30, 90],
+          ['INP', 'needs_improvement', 14, 320],
+          ['CLS', 'good', 50, 0.02],
+        ] as const
+      ).map(([metric, rating, count, value]) => ({
+        day: today,
+        template,
+        metric,
+        rating,
+        count,
+        sumValue: count * value,
+      })),
+    ),
+  );
 
   mkdirSync('e2e/.auth', { recursive: true });
   writeFileSync(sampleFile, JSON.stringify(ids));

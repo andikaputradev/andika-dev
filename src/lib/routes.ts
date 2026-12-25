@@ -7,6 +7,7 @@ export const contentEntities = [
   'article',
   'testimonial',
   'faq',
+  'page',
 ] as const;
 
 export type ContentEntity = (typeof contentEntities)[number];
@@ -18,7 +19,12 @@ const detailPrefixes: Record<ContentEntity, string | null> = {
   article: '/blog',
   testimonial: null,
   faq: null,
+  page: '',
 };
+
+export const CONTACT_PATH = '/kontak';
+export const THANK_YOU_PATH = '/kontak/terima-kasih';
+const FILTERED_PORTFOLIO = '/portofolio?';
 
 export const staticPublicPaths = [
   '/',
@@ -27,19 +33,37 @@ export const staticPublicPaths = [
   '/portofolio',
   '/blog',
   '/testimoni',
-  '/tentang',
   '/faq',
-  '/kontak',
-  '/kontak/terima-kasih',
+  CONTACT_PATH,
+  THANK_YOU_PATH,
   '/hwpos',
-  '/kebijakan-privasi',
-  '/syarat-layanan',
   '/jasa/website-jawa-tengah',
 ] as const;
+
+const reservedRootSlugs: ReadonlySet<string> = new Set([
+  'admin',
+  'api',
+  'brand',
+  'design',
+  'kartu',
+  ...staticPublicPaths.map((path) => path.split('/')[1] ?? ''),
+]);
+
+export function isReservedRootSlug(slug: string): boolean {
+  return reservedRootSlugs.has(slug);
+}
 
 export function publicPathFor(entity: ContentEntity, slug: string): string | null {
   const prefix = detailPrefixes[entity];
   return prefix === null ? null : `${prefix}/${slug}`;
+}
+
+export function termPath(kind: 'category' | 'tag', slug: string): string {
+  return `/blog/${kind === 'category' ? 'kategori' : 'tag'}/${slug}`;
+}
+
+export function listPagePath(base: string, page: number): string {
+  return page === 1 ? base : `${base}/halaman/${page}`;
 }
 
 export function parseDetailPath(path: string): { entity: ContentEntity; slug: string } | undefined {
@@ -47,10 +71,16 @@ export function parseDetailPath(path: string): { entity: ContentEntity; slug: st
     const prefix = detailPrefixes[entity];
     if (prefix !== null && path.startsWith(`${prefix}/`)) {
       const slug = path.slice(prefix.length + 1);
-      if (SLUG_PATTERN.test(slug)) return { entity, slug };
+      if (SLUG_PATTERN.test(slug) && !(entity === 'page' && isReservedRootSlug(slug))) {
+        return { entity, slug };
+      }
     }
   }
   return undefined;
+}
+
+export function needsFullLoad(href: string): boolean {
+  return href.split(/[?#]/)[0] === CONTACT_PATH || href.startsWith(FILTERED_PORTFOLIO);
 }
 
 export function isStaticPublicPath(path: string): boolean {

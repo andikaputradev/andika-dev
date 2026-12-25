@@ -163,7 +163,7 @@ export const createPreviewLink = defineAction({
     if (path === null) {
       throw new ConflictError('Konten ini tidak punya halaman publik sendiri.');
     }
-    const url = new URL('/api/pratinjau', config.siteUrl);
+    const url = new URL('/api/draft', config.siteUrl);
     url.searchParams.set('token', createPreviewToken(config.previewTokenSecret, path, clock.now()));
     return { url: url.toString(), minutes: PREVIEW_TOKEN_MINUTES };
   },

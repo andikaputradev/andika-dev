@@ -1,5 +1,6 @@
 import type { Pool } from 'pg';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { pageKinds } from '../../src/features/pages/model';
 import { serviceCategories } from '../../src/features/content/entities';
 import type { DatabaseHandle } from '../../src/server/db/database';
 import { expectSqlState, migratedDatabase } from './helpers';
@@ -61,6 +62,7 @@ describe('skema database', () => {
     );
     expect(result.rows.map((row) => row.table_name)).toEqual([
       'accounts',
+      'analytics_events_daily',
       'article_categories',
       'article_tag_links',
       'article_tags',
@@ -71,15 +73,18 @@ describe('skema database', () => {
       'faqs',
       'job_runs',
       'lead_notes',
+      'lead_outbox',
       'leads',
       'media',
       'media_upload_intents',
       'media_usages',
+      'pages',
       'portfolio_gallery',
       'portfolio_projects',
       'products',
       'rate_limits',
       'redirects',
+      'search_submissions',
       'service_packages',
       'services',
       'sessions',
@@ -88,6 +93,7 @@ describe('skema database', () => {
       'two_factors',
       'users',
       'verifications',
+      'web_vitals_daily',
     ]);
   });
 
@@ -185,6 +191,10 @@ describe('skema database', () => {
     expect(result.rows.map((row) => row.name)).toEqual([...serviceCategories]);
     expect(serviceCategories).toContain('keamanan_siber');
     expect(serviceCategories).toContain('web3_blockchain');
+    const kinds = await pool.query<{ name: string }>(
+      `select unnest(enum_range(null::page_kind))::text as name`,
+    );
+    expect(kinds.rows.map((row) => row.name)).toEqual([...pageKinds]);
   });
 
   it('melarang proyek portofolio terbit tanpa izin tercatat', async () => {
@@ -216,5 +226,43 @@ describe('skema database', () => {
     ).resolves.toBeDefined();
     await expect(insertLead('website', null)).resolves.toBeDefined();
     await expectSqlState(insertLead('website', null, '081234567890'), '23514');
+  });
+
+  it('menjaga antrean pemberitahuan tetap satu per saluran dan ikut terhapus bersama leads', async () => {
+    const lead = await pool.query<{ id: string }>(
+      `insert into leads (name, whatsapp, message, consent_recorded_at, retain_until)
+       values ('Calon Klien', '6281234567890', 'Pesan uji', now(), now() + interval '12 months') returning id`,
+    );
+    const leadId = lead.rows[0]?.id;
+    const enqueue = (columns = '', values = '') =>
+      pool.query(
+        `insert into lead_outbox (lead_id, channel${columns}) values ($1, 'email'${values})`,
+        [leadId],
+      );
+    await expectSqlState(enqueue(', status', `, 'sent'`), '23514');
+    await enqueue();
+    await expectSqlState(enqueue(), '23505');
+    await pool.query('delete from leads where id = $1', [leadId]);
+    expect((await pool.query('select 1 from lead_outbox')).rowCount).toBe(0);
+  });
+
+  it('menjumlahkan pengukuran harian pada satu baris walau kolom opsionalnya kosong', async () => {
+    const upsert = () =>
+      pool.query(
+        `insert into analytics_events_daily (day, event, path, device, count)
+         values ('2026-12-01', 'lihat', '/', 'mobile', 1)
+         on conflict on constraint analytics_events_daily_key
+         do update set count = analytics_events_daily.count + 1`,
+      );
+    await upsert();
+    await upsert();
+    const events = await pool.query<{ count: number }>('select count from analytics_events_daily');
+    expect(events.rows).toEqual([{ count: 2 }]);
+    await expectSqlState(
+      pool.query(
+        `insert into web_vitals_daily (day, metric, template, rating, count) values ('2026-12-01', 'LCP', 'beranda', 'good', -1)`,
+      ),
+      '23514',
+    );
   });
 });

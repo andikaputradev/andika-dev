@@ -9,6 +9,7 @@ import {
 } from 'nuqs/server';
 import { listSorts } from '@/features/content/entities';
 import { leadStatuses } from '@/features/leads/model';
+import { eventNames, measurementRanges } from '@/features/measurement/model';
 import { mediaSorts } from '@/features/media/model';
 
 const pageParams = {
@@ -80,3 +81,9 @@ export const auditListParams = {
 };
 export const loadAuditList = createLoader(auditListParams);
 export const auditListHref = createSerializer(auditListParams);
+
+export const measurementParams = {
+  hari: parseAsNumberLiteral(measurementRanges).withDefault(30),
+  kejadian: parseAsStringLiteral(eventNames).withDefault('wa_click'),
+};
+export const loadMeasurement = createLoader(measurementParams);

@@ -12,10 +12,13 @@ describe('Button', () => {
   it('dapat dirender sebagai tautan lewat asChild', () => {
     render(
       <Button asChild>
-        <a href="/harga">Harga</a>
+        <a href="https://wa.me/">WhatsApp</a>
       </Button>,
     );
-    expect(screen.getByRole('link', { name: 'Harga' })).toHaveAttribute('href', '/harga');
+    expect(screen.getByRole('link', { name: 'WhatsApp' })).toHaveAttribute(
+      'href',
+      'https://wa.me/',
+    );
     expect(screen.queryByRole('button')).toBeNull();
   });
 });

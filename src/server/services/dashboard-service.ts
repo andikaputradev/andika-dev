@@ -100,7 +100,7 @@ export function createDashboardService(deps: {
         db,
         term.trim(),
         20,
-        ['service', 'project', 'article'] satisfies ContentEntity[],
+        ['service', 'project', 'article', 'page'] satisfies ContentEntity[],
         clock.now(),
       ),
   };

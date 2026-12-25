@@ -37,6 +37,14 @@ export function formatDate(value: Date): string {
   return dateOnly.format(value);
 }
 
+export function siteDay(value: Date): string {
+  return toInputDateTime(value).slice(0, 10);
+}
+
+export function addDays(day: string, days: number): string {
+  return new Date(Date.parse(`${day}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
+}
+
 export function startOfDay(date: string): Date {
   return new Date(`${date}T00:00:00.000${OFFSET}`);
 }

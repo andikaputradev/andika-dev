@@ -1,4 +1,5 @@
 import { docFromText } from '@/features/content/rich-text/transform';
+import { serviceContent } from './service-content';
 import type {
   faqs,
   portfolioProjects,
@@ -9,13 +10,13 @@ import type {
 
 type ServiceSeed = typeof services.$inferInsert;
 type PackageSeed = Omit<typeof servicePackages.$inferInsert, 'serviceId'> & { serviceSlug: string };
-type FaqSeed = typeof faqs.$inferInsert;
+type FaqSeed = Omit<typeof faqs.$inferInsert, 'serviceId'> & { serviceSlug?: string };
 type PortfolioSeed = typeof portfolioProjects.$inferInsert;
 type ProductSeed = typeof products.$inferInsert;
 
 const GUARANTEE = 'Garansi perbaikan 30 hari';
 
-export const serviceSeeds: ServiceSeed[] = [
+const baseServices: ServiceSeed[] = [
   {
     slug: 'pembuatan-website',
     category: 'website',
@@ -72,6 +73,13 @@ export const serviceSeeds: ServiceSeed[] = [
   },
 ];
 
+export const serviceSeeds: ServiceSeed[] = baseServices.map((service) => {
+  const content = serviceContent[service.slug];
+  if (content === undefined) return service;
+  const { headline, seoTitle, seoDescription, body } = content;
+  return { ...service, headline, seoTitle, seoDescription, bodyJson: body };
+});
+
 const HWPOS_BODY = `HW POS adalah aplikasi kasir dan back office untuk toko. Versi 1.0.0 berjalan di Windows 10 dan 11 64-bit.
 
 Aplikasi memerlukan server HW POS, yaitu API dan basis data PostgreSQL, yang dipasang terpisah. Perangkat baru harus disetujui di server sebelum dapat dipakai.
@@ -113,6 +121,7 @@ export const packageSeeds: PackageSeed[] = [
     durationText: '5 sampai 10 hari kerja',
     priceMinIdr: 750_000,
     priceMaxIdr: 2_500_000,
+    revisionCount: 2,
     sortOrder: 1,
     status: 'published',
   },
@@ -133,6 +142,7 @@ export const packageSeeds: PackageSeed[] = [
     durationText: '10 sampai 20 hari kerja',
     priceMinIdr: 3_000_000,
     priceMaxIdr: 8_000_000,
+    revisionCount: 3,
     sortOrder: 2,
     status: 'published',
   },
@@ -153,6 +163,7 @@ export const packageSeeds: PackageSeed[] = [
     durationText: '20 sampai 40 hari kerja',
     priceMinIdr: 4_500_000,
     priceMaxIdr: 12_000_000,
+    revisionCount: 3,
     sortOrder: 3,
     status: 'published',
   },
@@ -173,6 +184,7 @@ export const packageSeeds: PackageSeed[] = [
     durationText: '20 sampai 45 hari kerja',
     priceMinIdr: 3_500_000,
     priceMaxIdr: 15_000_000,
+    revisionCount: 3,
     sortOrder: 4,
     status: 'published',
   },
@@ -194,6 +206,30 @@ export const packageSeeds: PackageSeed[] = [
     status: 'published',
   },
   {
+    serviceSlug: 'pembuatan-website',
+    slug: 'penulisan-naskah',
+    name: 'Penulisan Naskah',
+    audience: 'Pemilik usaha yang belum punya teks halaman',
+    outcome: 'Teks satu halaman yang siap tayang',
+    includes: ['Naskah satu halaman'],
+    priceMinIdr: 300_000,
+    priceUnit: 'per_page',
+    sortOrder: 6,
+    status: 'published',
+  },
+  {
+    serviceSlug: 'pembuatan-website',
+    slug: 'integrasi-pembayaran',
+    name: 'Integrasi Pembayaran',
+    audience: 'Toko yang ingin menerima pembayaran daring',
+    outcome: 'Satu penyedia pembayaran tersambung ke toko',
+    includes: ['Satu integrasi pembayaran'],
+    priceMinIdr: 1_000_000,
+    priceUnit: 'per_integration',
+    sortOrder: 7,
+    status: 'published',
+  },
+  {
     serviceSlug: 'pembuatan-aplikasi-android',
     slug: 'konversi-website',
     name: 'Konversi Website',
@@ -209,6 +245,7 @@ export const packageSeeds: PackageSeed[] = [
     durationText: '3 sampai 7 hari kerja',
     priceMinIdr: 1_000_000,
     priceMaxIdr: 2_500_000,
+    revisionCount: 3,
     sortOrder: 1,
     status: 'published',
   },
@@ -228,6 +265,7 @@ export const packageSeeds: PackageSeed[] = [
     durationText: '20 sampai 45 hari kerja',
     priceMinIdr: 5_000_000,
     priceMaxIdr: 15_000_000,
+    revisionCount: 3,
     sortOrder: 2,
     status: 'published',
   },
@@ -247,6 +285,7 @@ export const packageSeeds: PackageSeed[] = [
     durationText: '30 sampai 60 hari kerja',
     priceMinIdr: 10_000_000,
     priceMaxIdr: 30_000_000,
+    revisionCount: 3,
     sortOrder: 3,
     status: 'published',
   },
@@ -266,13 +305,14 @@ export const packageSeeds: PackageSeed[] = [
     durationText: '15 sampai 40 hari kerja',
     priceMinIdr: 3_000_000,
     priceMaxIdr: 12_000_000,
+    revisionCount: 3,
     sortOrder: 4,
     status: 'published',
   },
   {
     serviceSlug: 'pembuatan-aplikasi-android',
     slug: 'integrasi-api',
-    name: 'Integrasi API (add-on)',
+    name: 'Integrasi API',
     audience: 'Pemilik aplikasi yang perlu terhubung ke layanan lain',
     outcome: 'Satu integrasi API yang berjalan dan teruji',
     includes: ['Satu integrasi API', 'Pengujian dasar', 'Dokumentasi singkat'],
@@ -407,9 +447,10 @@ export const packageSeeds: PackageSeed[] = [
   },
 ];
 
-export const faqSeeds: FaqSeed[] = [
+const generalFaqs: FaqSeed[] = [
   {
     slug: 'biaya-website',
+    groupLabel: 'Biaya',
     question: 'Berapa biaya membuat website?',
     answer:
       'Landing page mulai Rp 750.000, profil usaha mulai Rp 3.000.000. Harga akhir ditulis setelah ruang lingkup disepakati.',
@@ -417,12 +458,14 @@ export const faqSeeds: FaqSeed[] = [
   },
   {
     slug: 'yang-tidak-termasuk',
+    groupLabel: 'Biaya',
     question: 'Apa yang tidak termasuk dalam harga?',
     answer: 'Biaya domain dan hosting, foto produk, iklan berbayar, dan jaminan peringkat Google.',
     sortOrder: 2,
   },
   {
     slug: 'lama-pengerjaan',
+    groupLabel: 'Pengerjaan',
     question: 'Berapa lama pengerjaannya?',
     answer:
       'Landing page sekitar 5 sampai 10 hari kerja. Waktu sebenarnya bergantung pada kecepatan Anda mengirim isi website.',
@@ -430,12 +473,14 @@ export const faqSeeds: FaqSeed[] = [
   },
   {
     slug: 'domain-hosting',
+    groupLabel: 'Kepemilikan dan batasan',
     question: 'Domain dan hosting atas nama siapa?',
     answer: 'Atas nama Anda. Kami membantu menyiapkannya, lalu menyerahkan aksesnya.',
     sortOrder: 4,
   },
   {
     slug: 'lolos-play-store',
+    groupLabel: 'Kepemilikan dan batasan',
     question: 'Apakah aplikasi saya pasti lolos Play Store?',
     answer:
       'Tidak ada yang bisa menjamin. Google yang memutuskan. Kami memeriksa kelengkapan dan menangani revisi sesuai paket.',
@@ -443,24 +488,34 @@ export const faqSeeds: FaqSeed[] = [
   },
   {
     slug: 'tugas-kuliah',
+    groupLabel: 'Kepemilikan dan batasan',
     question: 'Bisakah mengerjakan tugas kuliah atau skripsi?',
     answer: 'Tidak. Kami hanya mengerjakan proyek pribadi dan bisnis.',
     sortOrder: 6,
   },
   {
     slug: 'cara-pembayaran',
+    groupLabel: 'Biaya',
     question: 'Bagaimana pembayarannya?',
     answer: 'Uang muka dulu, sisanya saat serah terima. Rinciannya tertulis di estimasi.',
     sortOrder: 7,
   },
   {
     slug: 'revisi',
+    groupLabel: 'Pengerjaan',
     question: 'Bagaimana jika saya ingin revisi?',
     answer:
       'Setiap paket memuat jumlah putaran revisi. Perubahan di luar kesepakatan dihitung terpisah dengan estimasi tertulis.',
     sortOrder: 8,
   },
 ];
+
+export const faqSeeds: FaqSeed[] = [
+  ...generalFaqs,
+  ...Object.entries(serviceContent).flatMap(([serviceSlug, { faqs: items }]) =>
+    items.map((item, index) => ({ ...item, serviceSlug, sortOrder: index + 1 })),
+  ),
+].map((faq) => ({ ...faq, status: 'published' }));
 
 const PERMISSION_NOTE =
   'Pemilik mengizinkan pembuatan studi kasus pada percakapan Fase 1 (2026-10-26). Izin tertulis klien belum diverifikasi dan kepemilikan proyek belum diketahui.';

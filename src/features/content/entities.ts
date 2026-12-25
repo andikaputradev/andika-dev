@@ -10,6 +10,7 @@ export interface EntityInfo {
   revisioned: boolean;
   hasSlug: boolean;
   hasSeo: boolean;
+  ordered: boolean;
 }
 
 export const entityInfo: Record<ContentEntity, EntityInfo> = {
@@ -21,6 +22,7 @@ export const entityInfo: Record<ContentEntity, EntityInfo> = {
     revisioned: true,
     hasSlug: true,
     hasSeo: true,
+    ordered: true,
   },
   product: {
     label: 'Produk',
@@ -30,6 +32,7 @@ export const entityInfo: Record<ContentEntity, EntityInfo> = {
     revisioned: false,
     hasSlug: true,
     hasSeo: true,
+    ordered: true,
   },
   project: {
     label: 'Proyek',
@@ -39,6 +42,7 @@ export const entityInfo: Record<ContentEntity, EntityInfo> = {
     revisioned: true,
     hasSlug: true,
     hasSeo: true,
+    ordered: true,
   },
   article: {
     label: 'Artikel',
@@ -48,6 +52,7 @@ export const entityInfo: Record<ContentEntity, EntityInfo> = {
     revisioned: true,
     hasSlug: true,
     hasSeo: true,
+    ordered: false,
   },
   testimonial: {
     label: 'Testimoni',
@@ -57,6 +62,7 @@ export const entityInfo: Record<ContentEntity, EntityInfo> = {
     revisioned: false,
     hasSlug: false,
     hasSeo: false,
+    ordered: true,
   },
   faq: {
     label: 'FAQ',
@@ -66,6 +72,17 @@ export const entityInfo: Record<ContentEntity, EntityInfo> = {
     revisioned: false,
     hasSlug: true,
     hasSeo: false,
+    ordered: true,
+  },
+  page: {
+    label: 'Halaman',
+    plural: 'Halaman',
+    adminPath: '/admin/halaman',
+    titleLabel: 'Judul',
+    revisioned: true,
+    hasSlug: true,
+    hasSeo: true,
+    ordered: false,
   },
 };
 
@@ -81,6 +98,10 @@ export type ListSort = (typeof listSorts)[number];
 
 export const TRASH_RETENTION_DAYS = 30;
 export const MAX_REVISIONS = 20;
+
+export function revisionLimit(entity: ContentEntity): number | null {
+  return entity === 'page' ? null : MAX_REVISIONS;
+}
 export const MAX_BULK = 50;
 
 export const serviceCategories = [

@@ -157,3 +157,21 @@ Diukur pada SHA d523739. Setelah dua perbaikan terakhir, `/portofolio`, artikel,
 ### 7.5 Yang tidak dibuktikan pengujian di atas
 
 Turnstile diuji dengan kunci uji resmi Cloudflare di CI dan penyedia tiruan di lokal. Resend, Telegram, IndexNow, dan Cloudinary seluruhnya tiruan. Semua proyek, testimoni, dan artikel bernomor pada tangkapan layar adalah data uji.
+
+## 8. Gladi preview (2026-12-25)
+
+Build dan server dijalankan lokal dengan lingkungan bersih (`env -i`): `VERCEL_ENV=preview`, `SITE_STAGE=preview`, basis data kosong, dan hanya variabel pada `menyiapkan-preview.md` bagian 3. Kredensial Cloudinary berisi nilai karangan, jadi gambar tidak diuji.
+
+| Perintah atau pemeriksaan                                                                 | Hasil                                                                                                   |
+| ----------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `pnpm build`, basis data kosong                                                           | kode 0, 38 detik; migrasi lalu seed: 6 layanan, 21 paket, 19 tanya jawab, 3 proyek draf, 4 halaman draf |
+| `pnpm build` kedua, basis data sama                                                       | kode 0; seed dilewati                                                                                   |
+| `GET /api/health/ready`                                                                   | 200, basis data terhubung                                                                               |
+| Header `/`                                                                                | `X-Robots-Tag: noindex, nofollow, noarchive`; CSP terpasang; `robots.txt` menutup semua jalur           |
+| `/`, `/jasa` dan tiga layanan, `/harga`, `/faq`, `/kontak`, `/admin/masuk`                | 200                                                                                                     |
+| `/portofolio`, `/blog`, `/testimoni`, `/tentang`, `/kebijakan-privasi`, `/syarat-layanan` | 404, sesuai ambang dan D4-35                                                                            |
+| `scripts/seo-audit.ts --mode disabled`                                                    | 13 halaman, 9 URL sitemap, 0 masalah                                                                    |
+| `pnpm exec vitest run`                                                                    | kode 0; 91 berkas, 1.004 tes lulus, termasuk tiga tes seed preview                                      |
+| `typecheck`, `lint --max-warnings 0`, `knip`, `depcruise`, `check:deploy`                 | kode 0                                                                                                  |
+
+Yang belum terbukti: deployment di Vercel, koneksi ke Neon, dan proyek Vercel itu sendiri. Belum ada yang dibuat atau diubah di akun Vercel. [Belum diketahui]

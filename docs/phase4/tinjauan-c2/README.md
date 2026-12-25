@@ -5,7 +5,7 @@
 - Sumber: build lokal cabang `claude/jolly-newton-42gf7z`, varian live terindeks dengan basis data uji
 - Alat: docs/phase4/verification-log.md bagian 7
 
-URL preview terlindungi belum ada karena repositori ini belum punya proyek Vercel (OA4-04). Brief meminta pemilik menelusuri situs di perangkat nyata sebelum menyetujui C2; langkah itu baru dapat dilakukan setelah preview ada.
+URL preview terlindungi belum ada karena repositori ini belum punya proyek Vercel; langkahnya ada di [menyiapkan-preview.md](../menyiapkan-preview.md). Brief meminta pemilik menelusuri situs di perangkat nyata sebelum menyetujui C2; langkah itu baru dapat dilakukan setelah preview ada.
 
 Semua proyek, testimoni, artikel bernomor, dan angka analitik pada gambar adalah data uji, bukan konten atau trafik nyata. Alamat `127.0.0.1:3103` pada kartu berbagi akan menjadi `andikadev.com` di produksi.
 

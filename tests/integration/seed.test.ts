@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { eq, inArray } from 'drizzle-orm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { DatabaseHandle } from '../../src/server/db/database';
 import {
   faqs,
@@ -11,9 +11,10 @@ import {
   services,
   testimonials,
 } from '../../src/server/db/schema';
+import { seedPreviewFromEnv } from '../../scripts/lib/seed-preview-from-env';
 import { runSeed } from '../../src/server/db/seed/run';
 import { createTestApp, owner } from './app';
-import { migratedDatabase } from './helpers';
+import { migratedDatabase, requireTestDatabaseUrl } from './helpers';
 
 let handle: DatabaseHandle;
 
@@ -23,6 +24,37 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await handle.close();
+});
+
+describe('seed saat build preview', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  function deployTo(environment: string): void {
+    vi.stubEnv('VERCEL_ENV', environment);
+    vi.stubEnv('DATABASE_URL_UNPOOLED', requireTestDatabaseUrl());
+  }
+
+  it.each(['production', 'development'])('menolak lingkungan %s tanpa menulis', async (name) => {
+    deployTo(name);
+    await expect(seedPreviewFromEnv()).rejects.toThrow('hanya untuk preview');
+    expect(await handle.db.select().from(services)).toHaveLength(0);
+  });
+
+  it('mengisi basis data kosong, lalu tidak menyentuhnya lagi meskipun barisnya dihapus', async () => {
+    deployTo('preview');
+    expect(await seedPreviewFromEnv()).toMatchObject({ services: 6, packages: 21, pages: 4 });
+
+    await handle.db.delete(faqs);
+    await handle.db.update(services).set({ deletedAt: new Date() });
+    expect(await seedPreviewFromEnv()).toBeUndefined();
+    expect(await handle.db.select().from(faqs)).toHaveLength(0);
+    expect(await handle.db.select().from(services)).toHaveLength(6);
+
+    await handle.close();
+    handle = await migratedDatabase();
+  });
 });
 
 describe('seed', () => {
